@@ -22,3 +22,10 @@ README.md
 .opencode
 *.bak
 *.po
+composer.json
+composer.lock
+package.json
+package-lock.json
+*.pot
+tests
+test
