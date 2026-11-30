@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.7
+Stable tag: 1.2.8
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.8 =
+* FIX: "Uncaught ReferenceError: _ is not defined" on the order pages. The front-end scripts declared `wp-api` as a dependency, but they only use jQuery. `wp-api` pulled `wp-api-request` (which needs Underscore) into the header, and with page optimizers such as WP-Optimize that file loaded before Underscore, breaking the automatic order refresh. The dependency is now just `jquery`.
 
 = 1.2.7 =
 * FIX: activation regression in 1.2.6. The capability guard added to SIQO_create_all_necessary_pages() also ran during plugin activation, so the plugin could not be activated (it returned "Accesso negato"). The guard now applies only to AJAX requests and activation runs again.

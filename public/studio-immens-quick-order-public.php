@@ -7716,7 +7716,10 @@ add_action('wp_enqueue_scripts', 'siqo_enqueue_ajax_scripts');
 // add_action('admin_enqueue_scripts', 'siqo_enqueue_ajax_scripts');
 
 function siqo_enqueue_ajax_view_orders_scripts() {
-	wp_enqueue_script('studio-immens-quick-order-ajax-view-orders', plugin_dir_url(__FILE__) . 'js/ajax-view-orders.js', array('jquery', 'wp-api'), '1.0', false);
+	// Dipendenze: solo jQuery. 'wp-api' trascina js/api-request + underscore
+	// nell'header; con WP-Optimize il bundle finisce prima di underscore e
+	// il browser lancia "_ is not defined", bloccando il refresh degli ordini.
+	wp_enqueue_script('studio-immens-quick-order-ajax-view-orders', plugin_dir_url(__FILE__) . 'js/ajax-view-orders.js', array('jquery'), '1.0', false);
     wp_localize_script('studio-immens-quick-order-ajax-view-orders', 'siqo_ajax_view_orders_vars', array(
         'ajaxurl' => admin_url('admin-ajax.php'),
         'nonce' => wp_create_nonce('siqo_ajax_view_orders_vars'),

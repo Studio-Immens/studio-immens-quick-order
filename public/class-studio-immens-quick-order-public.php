@@ -88,7 +88,7 @@ class SIQO_Public {
 	 */
 	public function enqueue_scripts() {
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/studio-immens-quick-order-public.js', array( 'jquery', 'wp-api' ), $this->version, true );
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/studio-immens-quick-order-public.js', array( 'jquery' ), $this->version, true );
 
 		if ( $this->is_operator_page() ) {
 			$path = plugin_dir_path( __FILE__ ) . 'js/siqo-operator.js';
