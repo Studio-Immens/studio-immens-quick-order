@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.12
+Stable tag: 1.2.13
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,12 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.13 =
+* FIX: the numeric keypad was unusable. Opening a table copied the card's inline style onto the table name in the footer; that style carries the map geometry (position, top, left, width, height 110px), so the name block became 110x110 inside the footer, the footer grew from 74px to 135px and pushed the keypad out of the screen. Only the status is kept now, not the geometry.
+* FIX: the keypad toggle needed two clicks. It read only the fo_show attribute, so when the column was hidden by CSS the first click hid it again. The state is now read from the computed visibility.
+* FIX: the keypad column scrolls, and keys shrink slightly on screens lower than 720px, so it stays reachable on small laptops.
+* FIX: the order summary card overflowed its column (205px inside 180px) and the product name collapsed to width 0 when the keypad was open and the column shrank to 220px. Max-width, a minimum name width and tighter padding keep the text readable.
 
 = 1.2.12 =
 * FIX: "LIBERA TAVOLO" (and every other AJAX action listed below) did nothing. `SIQO_register_ajax_action_aliases()` used `has_action()` to decide whether to register a handler, but the capability guard `siqo_ajax_capability_guard` is already attached to those hooks at priority 0. `has_action()` reported it as "already registered", so the real handler was never added, the guard passed, and admin-ajax.php answered "0". Affected: clear table, clear all tables, pay tab, insert/delete post, insert product, trash post. The check now inspects the hook and looks for a callback other than the guard.

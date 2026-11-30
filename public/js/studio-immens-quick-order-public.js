@@ -1841,7 +1841,21 @@ function SIQO_tab_Card_show( target ){
 	jQuery('.fo_pay_table_button').attr('fotableid', jQuery(target).attr('fo_tableid') );
 
 	jQuery('.fo_tab_table_name').text( jQuery(target).attr('fotable') );
-	jQuery('.fo_tab_table_name').parent().attr('style', jQuery(target).attr('style'));
+	/*
+	 * NON copiare lo stile della card sul nome tavolo del footer.
+	 *
+	 * La card in mappa porta position/top/left/width/height inline. Copiandoli
+	 * su .fo_table_name il blocco diventava 110x110 dentro il footer, che
+	 * cresceva a 135px: la barra "AVVIA ORDINE" mangiava lo spazio del
+	 * tastierino numerico, che finiva fuori schermo.
+	 *
+	 * Del colore di stato abbiamo bisogno: lo applichiamo solo come colore di
+	 * sfondo del pallino, non come geometria.
+	 */
+	var statoCard = jQuery(target).attr('fotable_status');
+	var nomeTavolo = jQuery('.fo_tab_table_name').parent();
+	nomeTavolo.removeAttr( 'style' );
+	nomeTavolo.attr( 'data-stato', statoCard );
 
 	if ( jQuery(target).attr('fotable_status') > 0 ) {
 		jQuery('.fo_pay_table_button').show();
@@ -2977,12 +2991,21 @@ function SIQO_settings_hide(){
 
 
 function SIQO_tab_show_keyboard_button(){
-	if ( jQuery('.fo_tab_col_3').attr('fo_show') == 'hide' ) {
-		jQuery('.fo_tab_col_3').show();
-		jQuery('.fo_tab_col_3').attr('fo_show','show');
-	} else{
-		jQuery('.fo_tab_col_3').hide();
-		jQuery('.fo_tab_col_3').attr('fo_show','hide');
+	/*
+	 * Toggle del tastierino.
+	 *
+	 * Prima si leggeva solo l'attributo fo_show: se la colonna era nascosta
+	 * per CSS ma senza attributo (o con l'attributo non aggiornato dopo un
+	 * errore), il primo click la NASCONDEVA invece di mostrarla e servivano
+	 * due click. Ora lo stato reale si ricava dal display calcolato.
+	 */
+	var $col = jQuery('.fo_tab_col_3');
+	var visibile = $col.is(':visible');
+
+	if ( visibile ) {
+		$col.hide().attr('fo_show', 'hide');
+	} else {
+		$col.show().attr('fo_show', 'show');
 	}
 }
 

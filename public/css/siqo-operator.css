@@ -880,16 +880,52 @@ body.siqo-table-open .FO_flash_tab_order_container {
     align-items: center;
     gap: 8px;
     flex: 0 0 auto;
+    /*
+     * width:auto + margin orizzontale lasciava che la card superasse il
+     * contenitore (205px dentro 180px): il testo finiva a filo del bordo e
+     * sembrava tagliato. Con box-sizing e max-width la card resta dentro.
+     */
+    box-sizing: border-box !important;
     width: auto !important;
+    max-width: calc(100% - 16px) !important;
     height: 58px !important;
     min-height: 58px;
     margin: 0 8px !important;
-    padding: 6px !important;
+    padding: 6px 4px 6px 6px !important;
     overflow: hidden;
     border: 1px solid var(--siqo-sand) !important;
     border-radius: 12px !important;
     background: #fbf8f4 !important;
     color: var(--siqo-espresso) !important;
+}
+
+/*
+ * Con il tastierino aperto la griglia si divide in tre colonne strette
+ * (524px + 220px + 220px su 1000px): il riepilogo scende a 220px e la card
+ * del prodotto si comprime, schiacciando il nome a larghezza 0. Sotto i 260px
+ * di colonna preferiamo impilare immagine, nome e comandi invece di comprimerli
+ * fino a renderli illeggibili.
+ */
+@media (max-width: 1180px) {
+    #SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod {
+        max-width: calc(100% - 12px) !important;
+        margin: 0 6px !important;
+        padding-right: 30px !important;
+    }
+}
+
+/* Il nome non deve mai collassare a 0: se non c'è spazio, il testo va a capo
+   dentro la propria riga invece di sparire. */
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod .FO_prod_name_manage {
+    flex: 1 1 auto;
+    min-width: 3.2em !important;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod .fo_tab_target,
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod .fo_tab_qty_wrap {
+    flex: 0 0 auto;
 }
 
 #SIQO_Front_Content .fo_column_riepilogo .FO_prod_img {
@@ -1305,13 +1341,26 @@ body.siqo-table-open .FO_flash_tab_order_container {
     background: var(--siqo-white) !important;
 }
 
-#SIQO_Front_Content .fo_table_name {
+#SIQO_Front_Content .FO_flash_tab_footer .fo_table_name {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
     flex: 0 0 auto;
+    /*
+     * `.fo_table_name` è usato in due posti diversi: la card tavolo nella
+     * griglia e il nome del tavolo nel footer del pannello ordine.
+     * La regola base della griglia impone height: calc(100% - 20px) e
+     * position, che dentro il footer si risolvono sull'altezza del footer:
+     * il blocco cresceva a 110px e trascinava tutta la barra a 135px,
+     * togliendo spazio al tastierino numerico. Qui va riportato a riga.
+     */
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    width: auto !important;
     height: auto !important;
+    min-height: 0 !important;
     margin: 0 8px 0 0 !important;
     padding: 0 14px 0 0 !important;
     border: 0;
@@ -3491,6 +3540,29 @@ body.siqo-story-open {
 /* Ordine di impilamento entro i limiti dei browser (i valori enormi vengono clampati) */
 .siqo-app-header {
     z-index: 2147483647;
+}
+
+/* Il tastierino deve restare raggiungibile anche su schermi bassi: la colonna
+   scrolla invece di spingere i tasti fuori dallo schermo. */
+#SIQO_Front_Content .fo_tab_col_3 {
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+}
+
+#SIQO_Front_Content .fo_tab_calc_keyboard {
+    margin-top: auto;
+}
+
+@media (max-height: 720px) {
+    #SIQO_Front_Content .fo_tab_calc_keyboard_key,
+    #SIQO_Front_Content .fo_tab_calc_keyboard_special {
+        min-height: 38px !important;
+    }
+
+    #SIQO_Front_Content .FO_flash_tab_footer .fo_button_fix {
+        height: 40px !important;
+        min-height: 40px;
+    }
 }
 
 .FO_flash_tab_order_container {
