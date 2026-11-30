@@ -1,4 +1,4 @@
-.git
+﻿.git
 .github
 .gitignore
 .gitattributes
@@ -15,3 +15,10 @@ includes/phpqrcode/tools
 includes/phpqrcode/bindings
 README.md
 .wordpress-org
+
+# --- Esclusioni di distribuzione (aggiunte automaticamente) ---
+# Impediscono che documentazione interna e file di sviluppo finiscano
+# nello zip scaricato dai clienti. Vedi tools/dist/README.md
+.opencode
+*.bak
+*.po
