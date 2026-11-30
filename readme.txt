@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.8
+Stable tag: 1.2.9
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,11 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.9 =
+* FIX: the table management screen could stay stuck on the loading overlay. The overlay was a full-screen element rendered inside the page and only dismissed by a jQuery handler on `window.load`; if any script failed, it covered the whole section and blocked every action. It is now a thin, non-blocking progress bar at the top, and a plain-JavaScript safety net removes it even when jQuery is not ready.
+* FIX: table updates while an order is being sent now show the spinner on the affected table only (`.FOloadingTable`), instead of dimming the entire grid.
+* FIX: the management navigation menu no longer opens by itself on page load. It appears on hover or click, as intended, so the dropdown does not hide the working area.
 
 = 1.2.8 =
 * FIX: "Uncaught ReferenceError: _ is not defined" on the order pages. The front-end scripts declared `wp-api` as a dependency, but they only use jQuery. `wp-api` pulled `wp-api-request` (which needs Underscore) into the header, and with page optimizers such as WP-Optimize that file loaded before Underscore, breaking the automatic order refresh. The dependency is now just `jquery`.

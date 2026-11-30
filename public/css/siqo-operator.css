@@ -267,13 +267,49 @@ html.siqo-operator-mode #main .entry-content {
 }
 
 #SIQO_Front_Content .FO_table_grid > .FOloadingCardPublicMain {
+    /*
+     * Overlay "a comparsa" non bloccante: copre solo la barra di stato in alto,
+     * non l'intera griglia. Prima era un full-screen inserito nel flusso della
+     * pagina: qualunque errore AJAX lo lasciava visibile e la sezione diventava
+     * inutilizzabile. Gli aggiornamenti in corso si vedono ora sul singolo
+     * tavolo, tramite .FOloadingTable.
+     */
     position: fixed !important;
-    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    inset: 0 0 auto 0 !important;
+    height: 4px !important;
     z-index: 70;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(247, 242, 236, 0.92);
+    display: block !important;
+    background: linear-gradient(
+        90deg,
+        rgba(166, 124, 82, 0) 0%,
+        rgba(166, 124, 82, 0.85) 35%,
+        rgba(166, 124, 82, 0.85) 65%,
+        rgba(166, 124, 82, 0) 100%
+    );
+    background-size: 45% 100%;
+    background-repeat: no-repeat;
+    animation: siqo-progress-slide 1.05s linear infinite;
+    pointer-events: none !important;
+}
+
+#SIQO_Front_Content .FO_table_grid > .FOloadingCardPublicMain > span {
+    display: none !important;
+}
+
+@keyframes siqo-progress-slide {
+    0%   { background-position: -45% 0; }
+    100% { background-position: 145% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #SIQO_Front_Content .FO_table_grid > .FOloadingCardPublicMain {
+        animation: none;
+        background: rgba(166, 124, 82, 0.85);
+    }
 }
 
 #SIQO_Front_Content .fo_table_cell {
@@ -416,6 +452,8 @@ html.siqo-operator-mode #main .entry-content {
     position: absolute;
     inset: 0;
     z-index: 4;
+    /* jQuery.show() imposta display:block, ma il contenuto va centrato */
+    display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(247, 242, 236, 0.9);

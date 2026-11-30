@@ -139,7 +139,7 @@ function SIQO_manage_table( $embedded = false ){
     <?php endif; ?>
 
     <div class="FO_table_grid" data-plan-grid>
-        <div class="FOloadingMessage FOloadingCardPublic FOloadingCardPublicMain tab_fix_load" style="">
+        <div class="FOloadingMessage FOloadingCardPublic FOloadingCardPublicMain tab_fix_load" style="display:none;">
             <span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
         </div>
         
@@ -221,7 +221,40 @@ function SIQO_manage_table( $embedded = false ){
 
     <?php if ( ! $embedded && function_exists( 'FOP_tab_Catering_section' ) ) { FOP_tab_Catering_section(); } ?>
 
-    <?php siqo_add_inline_js( "jQuery(window).on('load', function() { jQuery('.FOloadingCardPublicMain').fadeOut(200); });" ); ?>
+    <?php
+    /*
+     * Safety net sull'overlay di caricamento.
+     *
+     * L'overlay è ora una barra sottile non bloccante, ma questa chiusura resta
+     * come rete di sicurezza: se uno script in pagina fallisce prima di
+     * richiamare fadeOut(), l'overlay non deve poter coprire la sezione.
+     *
+     * - il timeout corto lo toglie appena il DOM è pronto
+     * - il secondo scatta solo dopo "load", senza dipendere da jQuery: se
+     *   jQuery non è ancora disponibile, il primo handler fallirebbe e la
+     *   barra resterebbe visibile per sempre (era il bug della sezione
+     *   Gestione tavoli bloccata sul caricamento).
+     */
+    ?>
+    <script>
+    (function () {
+        function siqoHideGlobalLoader() {
+            var nodes = document.querySelectorAll('.FOloadingCardPublicMain');
+            for (var i = 0; i < nodes.length; i++) {
+                nodes[i].style.display = 'none';
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', siqoHideGlobalLoader);
+        } else {
+            siqoHideGlobalLoader();
+        }
+        window.addEventListener('load', function () {
+            // margine per l'ultimo fadeOut legittimo, poi chiusura forzata.
+            window.setTimeout(siqoHideGlobalLoader, 2500);
+        });
+    })();
+    </script>
 
     <?php if ( ! empty( $tavoli ) ) : ?>
         <?php
