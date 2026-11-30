@@ -3511,3 +3511,271 @@ body.siqo-story-open {
         z-index: 1600;
     }
 }
+
+/* ======================================================================
+   Gestione tavoli — mappa della sala (2D CAD)
+   ======================================================================
+   L'header della sezione era alto 76px e ripeteva il brand già presente
+   nella barra di stato. Qui diventa una striscia compatta: la barra di
+   stato resta indipendente (login, logout, cambio sezione), questa riga
+   appartiene alla pagina e non deve rubare spazio alla mappa.
+   ====================================================================== */
+
+#SIQO_Front_Content:not(.siqo-embed) .siqo-app-header {
+    min-height: 0 !important;
+    padding: 6px 16px !important;
+    gap: 10px !important;
+    background: #fffdf9;
+    border-bottom: 1px solid var(--siqo-sand);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* Il brand è già nella barra di stato: qui serve solo il nome del piano. */
+#SIQO_Front_Content:not(.siqo-embed) .siqo-app-header .siqo-brand-logo,
+#SIQO_Front_Content:not(.siqo-embed) .siqo-app-header .siqo-brand-mark {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+}
+
+#SIQO_Front_Content:not(.siqo-embed) .siqo-app-header .siqo-brand-text strong {
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a6b4f;
+    letter-spacing: .02em;
+}
+
+#SIQO_Front_Content:not(.siqo-embed) .siqo-app-header .siqo-brand-text span {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--siqo-ink);
+}
+
+/* ======================================================================
+   Tavoli disegnati: perimetro + sedie
+   ====================================================================== */
+
+/* In mappa le sedie sporgono dal box: il ritaglio le taglierebbe. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell {
+    overflow: visible !important;
+    /* la min-height della griglia (116px) schiaccia i tavoli quadrati */
+    min-height: 0 !important;
+}
+
+/* Il contenuto interno resta ritagliato alla forma del tavolo. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell {
+    /* centrato nella forma, non allineato in alto come nella griglia */
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 8px 10px !important;
+    text-align: center;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > h6 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    line-height: 1.1;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > strong {
+    display: none !important; /* la zona è già leggibile dallo sfondo */
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_status_string {
+    margin: 4px 0 0 !important;
+    padding: 2px 7px !important;
+    font-size: 9px !important;
+    min-height: 0 !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_tab_abs_data {
+    display: none !important; /* in mappa l'ora non serve, affolla la forma */
+}
+
+/* Sulle forme piccole (tondo, quadrato) resta solo il nome: lo stato lo
+   dicono già il colore del tavolo e quello delle sedie. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="round"] > .fo_status_string,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="square"] > .fo_status_string,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] > .fo_status_string,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="hexagon"] > .fo_status_string {
+    display: none !important;
+}
+
+/* Su triangolo ed esagono il centro geometrico non coincide col centro del box. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] {
+    align-items: center !important;
+    justify-content: flex-end !important;
+    padding-bottom: 12px !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] > h6 {
+    font-size: 12px !important;
+}
+
+/* --- forme ---
+   NB: la regola base `#SIQO_Front_Content .fo_table_cell` impone border-radius
+   18px con !important. Le regole sotto devono quindi avere specificità almeno
+   pari (id + due classi) per vincere: senza, ogni tavolo resta arrotondato. */
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="round"] {
+    border-radius: 50% !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="oval"] {
+    border-radius: 50% !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="square"] {
+    border-radius: 10px !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="hexagon"] {
+    border-radius: 0 !important;
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] {
+    border-radius: 0 !important;
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+/* Su triangolo ed esagono il testo va riposizionato: il centro geometrico
+   della forma non coincide con il centro del box. */
+.siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] > h6 {
+    margin-top: 34%;
+}
+
+/* --- sedie --- */
+
+.siqo-plan-chairs {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.siqo-plan-chair {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    border-radius: 50% 50% 3px 3px;
+    background: #fffdf9;
+    border: 2px solid #a6462f;
+    box-shadow: 0 1px 2px rgba(28, 23, 20, 0.18);
+    pointer-events: none;
+}
+
+/* Tavolo libero: sedie verdi. Occupato: sedie nel terracotta del locale. */
+.siqo-plan-canvas .fo_table_cell[fotable_status="0"] .siqo-plan-chair {
+    border-color: #2f7a4f;
+}
+
+.siqo-plan-canvas .fo_table_cell[fotable_status="1"] .siqo-plan-chair {
+    border-color: #a6462f;
+}
+
+/* --- schermo intero --- */
+
+.siqo-plan-stage:fullscreen,
+.siqo-plan-stage:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    max-height: 100vh !important;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background-color: #faf7f2;
+}
+
+.siqo-plan-stage:fullscreen .siqo-plan-canvas,
+.siqo-plan-stage:-webkit-full-screen .siqo-plan-canvas {
+    margin: 0;
+}
+
+/* In fullscreen la toolbar della mappa resta raggiungibile in alto. */
+.siqo-plan-fs .siqo-plan-toolbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2147483000;
+    background: #fffdf9;
+    border-bottom: 1px solid var(--siqo-sand);
+    box-shadow: 0 2px 12px rgba(28, 23, 20, 0.08);
+}
+
+/* ======================================================================
+   Mappa: niente spazio morto
+   ====================================================================== */
+
+#SIQO_Front_Content .siqo-plan-area {
+    margin: 10px 16px 16px !important;
+}
+
+.siqo-plan-stage {
+    max-height: calc(100dvh - 210px);
+    min-height: 420px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(166, 70, 47, 0.35) transparent;
+}
+
+.siqo-plan-stage::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.siqo-plan-stage::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.siqo-plan-stage::-webkit-scrollbar-thumb {
+    background: rgba(166, 70, 47, 0.28);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+}
+
+.siqo-plan-stage::-webkit-scrollbar-thumb:hover {
+    background: rgba(166, 70, 47, 0.5);
+    background-clip: content-box;
+}
+
+@media (max-width: 782px) {
+    .siqo-plan-stage {
+        min-height: 300px;
+        max-height: calc(100dvh - 230px);
+    }
+}
+
+/* Pulsante di uscita dal fullscreen: la toolbar non viene renderizzata quando
+   lo stage è a schermo intero, quindi il comando deve stare dentro lo stage. */
+.siqo-plan-fs-exit {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 2147483001;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: #1f1a17;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.siqo-plan-fs-exit:hover {
+    background: #a6462f;
+}
+
+.siqo-plan-fs-exit .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}

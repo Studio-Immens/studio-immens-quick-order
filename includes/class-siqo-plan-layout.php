@@ -346,9 +346,10 @@ class SIQO_Plan_Layout {
 			$stored = get_post_meta( $id, '_siqo_plan_position', true );
 			$stored = is_array( $stored ) ? $stored : array();
 			$shape  = isset( $item['shape'] ) ? sanitize_key( $item['shape'] ) : '';
-			if ( ! in_array( $shape, array( 'rect', 'square', 'round' ), true ) ) {
+			$shapes = array( 'rect', 'square', 'round', 'oval', 'hexagon', 'triangle' );
+			if ( ! in_array( $shape, $shapes, true ) ) {
 				$shape = (string) get_post_meta( $id, '_siqo_plan_shape', true );
-				$shape = in_array( $shape, array( 'rect', 'square', 'round' ), true ) ? $shape : 'rect';
+				$shape = in_array( $shape, $shapes, true ) ? $shape : 'rect';
 			}
 			$seats = isset( $item['seats'] ) ? (int) $item['seats'] : (int) get_post_meta( $id, '_siqo_plan_seats', true );
 			$zone  = isset( $item['zone_id'] ) ? absint( $item['zone_id'] ) : 0;

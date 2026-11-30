@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,14 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.11 =
+* NEW: the table map is now the default view, so the room opens where it belongs instead of on the grid.
+* NEW: tables are drawn as real shapes — rectangle, square, round, oval, hexagon and triangle — selectable per table from the editor.
+* NEW: chairs are drawn around each table along the outline (evenly spaced on polygons, on the ellipse for round and oval), coloured by table status.
+* NEW: fullscreen button for the map, with an exit control available inside the fullscreen view.
+* FIX: the section header is compact again (76px to 53px). It duplicated the brand already shown in the status bar, which stays independent for login, logout and section switching.
+* FIX: the map uses the available height instead of leaving a large empty area below the grid, and the scrollbar no longer overlaps the plan.
 
 = 1.2.10 =
 * Release of the 1.2.9 fixes (the 1.2.9 tag was created from the previous commit, so the release package did not include them): non-blocking loading bar, per-table spinner, and the management nav that no longer opens by itself.

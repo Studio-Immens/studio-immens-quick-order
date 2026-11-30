@@ -100,21 +100,139 @@
         card.dataset.planZone = String(data.zone);
     }
 
-    function renderSeats(el, seats) {
-        var badge = el.querySelector('.siqo-plan-seats');
+    function renderSeats(el, seats, shape) {
+        var layer = el.querySelector('.siqo-plan-chairs');
         if (!seats) {
-            if (badge) {
-                badge.parentNode.removeChild(badge);
+            if (layer) {
+                layer.parentNode.removeChild(layer);
+            }
+            var stale = el.querySelector('.siqo-plan-seats');
+            if (stale) {
+                stale.parentNode.removeChild(stale);
             }
             return;
         }
-        if (!badge) {
-            badge = document.createElement('span');
-            badge.className = 'siqo-plan-seats';
-            badge.setAttribute('aria-hidden', 'true');
-            el.appendChild(badge);
+        if (!layer) {
+            layer = document.createElement('div');
+            layer.className = 'siqo-plan-chairs';
+            layer.setAttribute('aria-hidden', 'true');
+            el.appendChild(layer);
         }
-        badge.textContent = seats + ' posti';
+        var points = chairPoints(shape || 'rect', seats);
+        var html = '';
+        for (var i = 0; i < points.length; i++) {
+            html += '<i class="siqo-plan-chair" style="left:' + points[i].x.toFixed(2) + '%;top:' + points[i].y.toFixed(2) + '%;transform:translate(-50%,-50%) rotate(' + points[i].r.toFixed(1) + 'deg)"></i>';
+        }
+        layer.innerHTML = html;
+    }
+
+    /*
+     * Posizione delle sedie sul perimetro del tavolo, in percentuale (0-100)
+     * rispetto al box del tavolo. Ogni sedia riceve anche una rotazione, così
+     * lo schienale resta perpendicolare al bordo.
+     *
+     * - forme curve (tondo, ovale): distribuzione uniforme sull'ellisse
+     * - forme poligonali: distribuzione per lunghezza d'arco del perimetro,
+     *   così le sedie restano equidistanti anche sui lati di lunghezza diversa.
+     */
+    function chairPoints(shape, count) {
+        var n = clamp(count, 0, D.maxSeats);
+        var pts = [];
+        if (!n) {
+            return pts;
+        }
+        var i;
+
+        if (shape === 'round' || shape === 'oval') {
+            // fuori dal bordo: 50% del box è il bordo, le sedie stanno appena oltre
+            var rx = shape === 'round' ? 50 : 46;
+            var ry = shape === 'round' ? 50 : 36;
+            var push = shape === 'round' ? 13 : 11;
+            for (i = 0; i < n; i++) {
+                var a = (i / n) * Math.PI * 2 - Math.PI / 2;
+                pts.push({
+                    x: 50 + Math.cos(a) * (rx + push),
+                    y: 50 + Math.sin(a) * (ry + push * 0.8),
+                    r: (a * 180) / Math.PI + 90
+                });
+            }
+            return pts;
+        }
+
+        // poligoni: vertici in percentuale
+        var verts;
+        if (shape === 'triangle') {
+            verts = polygonVerts(3, 50, 46);
+        } else if (shape === 'hexagon') {
+            verts = polygonVerts(6, 47, 44);
+        } else {
+            verts = [
+                { x: 3, y: 3 },
+                { x: 97, y: 3 },
+                { x: 97, y: 97 },
+                { x: 3, y: 97 }
+            ];
+        }
+
+        // lunghezze dei lati e perimetro
+        var segs = [];
+        var perim = 0;
+        for (i = 0; i < verts.length; i++) {
+            var a1 = verts[i];
+            var b1 = verts[(i + 1) % verts.length];
+            var len = Math.sqrt(Math.pow(b1.x - a1.x, 2) + Math.pow(b1.y - a1.y, 2));
+            segs.push({ a: a1, b: b1, len: len, start: perim });
+            perim += len;
+        }
+
+        // distanza dal bordo: metà sedia + un filo di stacco
+        var inset = 8;
+
+        for (i = 0; i < n; i++) {
+            var t = ((i + 0.5) / n) * perim;
+            var seg = segs[0];
+            for (var s = 0; s < segs.length; s++) {
+                if (t >= segs[s].start && t <= segs[s].start + segs[s].len) {
+                    seg = segs[s];
+                    break;
+                }
+            }
+            var ratio = seg.len ? (t - seg.start) / seg.len : 0;
+            var px = seg.a.x + (seg.b.x - seg.a.x) * ratio;
+            var py = seg.a.y + (seg.b.y - seg.a.y) * ratio;
+
+            // normale uscente dal poligono (senso orario)
+            var dx = seg.b.x - seg.a.x;
+            var dy = seg.b.y - seg.a.y;
+            var len2 = Math.sqrt(dx * dx + dy * dy) || 1;
+            var nx = dy / len2;
+            var ny = -dx / len2;
+
+            // per i rettangoli allarghiamo solo in orizzontale/verticale, così
+            // le sedie sui lati corti non invadono il tavolo accanto
+            var ox = nx * inset;
+            var oy = ny * inset;
+
+            pts.push({
+                x: clamp(px + ox, -10, 110),
+                y: clamp(py + oy, -10, 110),
+                r: (Math.atan2(ny, nx) * 180) / Math.PI + 90
+            });
+        }
+        return pts;
+    }
+
+    function polygonVerts(sides, rx, ry) {
+        var verts = [];
+        var offset = sides === 3 ? -Math.PI / 2 : -Math.PI / 2;
+        for (var i = 0; i < sides; i++) {
+            var a = (i / sides) * Math.PI * 2 + offset;
+            verts.push({
+                x: 50 + Math.cos(a) * rx,
+                y: 50 + Math.sin(a) * ry
+            });
+        }
+        return verts;
     }
 
     function writeCard(card, data) {
@@ -125,7 +243,7 @@
         card.style.setProperty('height', c.h + 'px', 'important');
         card.style.borderRadius = c.shape === 'round' ? '50%' : (c.shape === 'square' ? '10px' : '');
         card.dataset.planShape = c.shape;
-        renderSeats(card, c.seats);
+        renderSeats(card, c.seats, c.shape);
     }
 
     function clearPosition(card) {
@@ -576,7 +694,7 @@
         refs.inspector.innerHTML =
             '<div class="siqo-plan-inspector-head"><strong></strong>' +
             '<button type="button" data-plan-close aria-label="Chiudi">&times;</button></div>' +
-            '<label class="siqo-plan-field">Forma<select data-plan-shape><option value="rect">Rettangolo</option><option value="square">Quadrato</option><option value="round">Rotondo</option></select></label>' +
+            '<label class="siqo-plan-field">Forma<select data-plan-shape><option value="rect">Rettangolo</option><option value="square">Quadrato</option><option value="round">Tondo</option><option value="oval">Ovale</option><option value="hexagon">Esagono</option><option value="triangle">Triangolo</option></select></label>' +
             '<label class="siqo-plan-field">Sedie<span class="siqo-plan-stepper"><button type="button" data-seats="-" aria-label="Meno sedie">&minus;</button><output data-seats-value></output><button type="button" data-seats="+" aria-label="Più sedie">+</button></span></label>' +
             '<label class="siqo-plan-field">Zona<select data-plan-zone-list>' + zoneOptions(c.zone) + '</select></label>' +
             '<p class="siqo-plan-inspector-meta"></p>';
@@ -673,7 +791,9 @@
             }
             c.w = Math.max(D.minW, Math.round(c.w / D.step) * D.step);
             c.h = Math.max(D.minH, Math.round(c.h / D.step) * D.step);
-            if (c.shape !== 'rect') {
+            // Le forme regolari restano proporzionate; l'ovale e il rettangolo
+            // devono poter essere più larghi che alti.
+            if (c.shape !== 'rect' && c.shape !== 'oval') {
                 var side = Math.max(D.minW, Math.min(c.w, c.h));
                 c.w = side;
                 c.h = side;
@@ -1308,6 +1428,84 @@
                 window.location.reload();
             });
         }
+
+        /*
+         * Schermo intero: la mappa deve poter occupare tutto il display, senza
+         * la barra di stato né l'header della sezione. Usiamo la Fullscreen API
+         * sullo stage (non sul body), così il resto della pagina non si muove.
+         */
+        var fsBtn = qs('[data-plan-fullscreen]', refs.toolbar);
+        if (fsBtn && refs.stage) {
+            fsBtn.addEventListener('click', function () {
+                var doc = document;
+                if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+                    var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+                    if (exit) {
+                        var p1 = exit.call(doc);
+                        if (p1 && p1.catch) {
+                            p1.catch(function () {});
+                        }
+                    }
+                    return;
+                }
+                var target = refs.stage;
+                var req = target.requestFullscreen || target.webkitRequestFullscreen;
+                if (!req) {
+                    setStatus('Schermo intero non supportato da questo browser', true);
+                    return;
+                }
+                var p2 = req.call(target);
+                if (p2 && p2.catch) {
+                    // Su alcuni browser il fullscreen richiede un gesto utente o
+                    // può essere bloccato da policy: niente errore in console.
+                    p2.catch(function () {
+                        setStatus('Schermo intero non disponibile', true);
+                    });
+                }
+            });
+
+            var syncFs = function () {
+                var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
+                fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                document.body.classList.toggle('siqo-plan-fs', active);
+                var label = qs('.siqo-plan-fullscreen-label', fsBtn);
+                if (label) {
+                    label.textContent = active ? 'Esci' : 'Schermo intero';
+                }
+
+                /*
+                 * In fullscreen il browser renderizza solo l'elemento a schermo
+                 * intero e i suoi discendenti: la toolbar resta fuori. Serve un
+                 * comando di uscita dentro lo stage, altrimenti l'unica via è Esc.
+                 */
+                var exitBtn = qs('[data-plan-fs-exit]', refs.stage);
+                if (active && !exitBtn) {
+                    exitBtn = document.createElement('button');
+                    exitBtn.type = 'button';
+                    exitBtn.setAttribute('data-plan-fs-exit', '');
+                    exitBtn.className = 'siqo-plan-fs-exit';
+                    exitBtn.innerHTML = '<span class="dashicons dashicons-no-alt" aria-hidden="true"></span><span>Esci</span>';
+                    exitBtn.addEventListener('click', function () {
+                        var d = document;
+                        var ex = d.exitFullscreen || d.webkitExitFullscreen;
+                        if (ex) {
+                            var pr = ex.call(d);
+                            if (pr && pr.catch) {
+                                pr.catch(function () {});
+                            }
+                        }
+                    });
+                    refs.stage.appendChild(exitBtn);
+                } else if (!active && exitBtn && exitBtn.parentNode) {
+                    exitBtn.parentNode.removeChild(exitBtn);
+                }
+
+                // ricalcola lo zoom sullo spazio ora disponibile
+                window.setTimeout(fitZoom, 60);
+            };
+            document.addEventListener('fullscreenchange', syncFs);
+            document.addEventListener('webkitfullscreenchange', syncFs);
+        }
         if (refs.file) {
             refs.file.addEventListener('change', function () {
                 var file = refs.file.files && refs.file.files[0];
@@ -1414,11 +1612,14 @@
         state.cards.forEach(function (card) {
             writeCard(card);
         });
-        refs.area.hidden = true;
+        // La sala è una mappa: si parte dalla disposizione, non dalla griglia.
+        // La griglia resta un toggle esplicito in toolbar.
+        setView('plan');
         renderTabs();
         renderZones();
         renderManager();
         applyCanvas();
+        fitZoom();
         bind();
         window.SIQO_plan = {
             setView: setView,

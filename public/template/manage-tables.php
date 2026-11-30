@@ -122,6 +122,10 @@ function SIQO_manage_table( $embedded = false ){
                 <button type="button" data-plan-zoom="fit"><?php esc_html_e( 'Adatta', 'studio-immens-quick-order' ); ?></button>
             </div>
             <button type="button" data-plan-reload><?php esc_html_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?></button>
+            <button type="button" data-plan-fullscreen aria-pressed="false" title="<?php esc_attr_e( 'Schermo intero', 'studio-immens-quick-order' ); ?>">
+                <span class="dashicons dashicons-fullscreen-alt2" aria-hidden="true"></span>
+                <span class="siqo-plan-fullscreen-label"><?php esc_html_e( 'Schermo intero', 'studio-immens-quick-order' ); ?></span>
+            </button>
             <span class="siqo-plan-status" data-plan-status aria-live="polite"></span>
             <div class="siqo-plan-tabs" data-plan-tabs role="tablist" aria-label="<?php esc_attr_e( 'Piani', 'studio-immens-quick-order' ); ?>"></div>
             <p class="siqo-plan-hint" data-plan-hint hidden><?php esc_html_e( 'Modifica da computer o tablet', 'studio-immens-quick-order' ); ?></p>
@@ -166,7 +170,7 @@ function SIQO_manage_table( $embedded = false ){
         $plan_floor = SIQO_Plan_Layout::table_floor( $tavolo->ID );
         $plan_zone = SIQO_Plan_Layout::table_zone( $tavolo->ID );
         $plan_shape = get_post_meta( $tavolo->ID, '_siqo_plan_shape', true );
-        $plan_shape = in_array( $plan_shape, array( 'rect', 'square', 'round' ), true ) ? $plan_shape : 'rect';
+        $plan_shape = in_array( $plan_shape, array( 'rect', 'square', 'round', 'oval', 'hexagon', 'triangle' ), true ) ? $plan_shape : 'rect';
         $plan_seats = (int) get_post_meta( $tavolo->ID, '_siqo_plan_seats', true );
         // SIQO_debug($status);
         if ( $macro_status != false ) {
