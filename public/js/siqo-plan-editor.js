@@ -916,7 +916,15 @@
         if (typeof window.SIQO_tab_Card_show === 'function') {
             event.preventDefault();
             event.stopPropagation();
-            setView('grid');
+            /*
+             * Non cambiare vista qui.
+             *
+             * Prima si chiamava setView('grid') prima di aprire il pannello del
+             * tavolo: la mappa veniva smontata e, alla chiusura del pannello,
+             * restava visibile la griglia. Da fuori sembrava un "mash up" tra le
+             * due viste. Il pannello ordine è una modale: si apre sopra la mappa
+             * e, chiudendola, si torna esattamente dove si era.
+             */
             window.SIQO_tab_Card_show(card);
         }
     }

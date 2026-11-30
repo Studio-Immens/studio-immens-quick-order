@@ -220,8 +220,19 @@ function SIQO_manage_table( $embedded = false ){
             </div>
         <?php } ?>
         <span class="siqo-plan-anchor" hidden></span>
-        <?php SIQO_flash_tab_order( $tavoli );?>
     </div>
+
+    <?php
+    /*
+     * Il pannello ordine va FUORI da .FO_table_grid.
+     *
+     * Era renderizzato dentro la griglia: in vista mappa la griglia ha
+     * `hidden`, quindi il pannello finiva in un contenitore display:none e
+     * risultava alto 0x0 — visibile a schermo solo per via della posizione
+     * fissa, ma con i bottoni non cliccabili (dimensioni zero).
+     */
+    SIQO_flash_tab_order( $tavoli );
+    ?>
 
     <?php if ( ! $embedded && function_exists( 'FOP_tab_Catering_section' ) ) { FOP_tab_Catering_section(); } ?>
 

@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.11
+Stable tag: 1.2.12
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,14 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.12 =
+* FIX: "LIBERA TAVOLO" (and every other AJAX action listed below) did nothing. `SIQO_register_ajax_action_aliases()` used `has_action()` to decide whether to register a handler, but the capability guard `siqo_ajax_capability_guard` is already attached to those hooks at priority 0. `has_action()` reported it as "already registered", so the real handler was never added, the guard passed, and admin-ajax.php answered "0". Affected: clear table, clear all tables, pay tab, insert/delete post, insert product, trash post. The check now inspects the hook and looks for a callback other than the guard.
+* FIX: the order panel is rendered outside `.FO_table_grid`. In map view the grid is hidden, so the panel ended up inside a `display:none` container: it was 0x0 and its buttons could not be clicked.
+* FIX: the confirmation dialog (SIQO_confirm) was unusable. Its backdrop `.Advanced_Card_background` is position:fixed with inset:0 and a huge z-index, and it rendered above the buttons: every click hit the backdrop and the confirmation never ran. The dialog is now a centred flex layer above the order panel, with the message above the backdrop.
+* FIX: after a successful clear, the table stayed "Occupato" on screen. The callback targeted `.FO_table_grid [fo_tableid]`, but in map view the cards live inside `.siqo-plan-canvas`.
+* FIX: opening a table from the map forced the grid view, so closing the panel left the wrong view on screen (the "mash up" between grid and map). The panel is a modal and no longer changes the view.
+* FIX: several confirmation and alert texts read elements with the old `SIQO_*` ids (renamed to `fo_*`), so the dialogs showed an empty message.
 
 = 1.2.11 =
 * NEW: the table map is now the default view, so the room opens where it belongs instead of on the grid.

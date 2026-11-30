@@ -3779,3 +3779,85 @@ body.siqo-story-open {
     width: 16px;
     height: 16px;
 }
+
+/* ======================================================================
+   Finestra di conferma (SIQO_confirm / SIQO_alert)
+   ======================================================================
+   `.Advanced_Card_background` è position:fixed; inset:0 con z-index enorme.
+   Nella conferma viene generato PRIMA del messaggio e, senza z-index,
+   finiva sopra i bottoni: il click su "si"/"no" colpiva lo sfondo e la
+   conferma non partiva mai (tavolo non liberato, azioni non eseguite).
+   ====================================================================== */
+
+.SIQO_confirm_container {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.SIQO_confirm_container .Advanced_Card_background {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.SIQO_confirm_container .SIQO_confirm_message {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(420px, calc(100vw - 32px));
+    margin: 0;
+    padding: 22px 24px;
+    background: #fffdf9;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 16px;
+    box-shadow: 0 30px 70px -30px rgba(28, 23, 20, 0.55);
+}
+
+.SIQO_confirm_container .SIQO_confirm_message p {
+    flex: 1 0 100%;
+    margin: 0 0 6px;
+    color: var(--siqo-espresso);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.SIQO_confirm_container .SIQO_confirm_message button {
+    position: relative;
+    z-index: 3;
+    cursor: pointer;
+    padding: 9px 20px;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--siqo-espresso);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.SIQO_confirm_container .SIQO_confirm_message button:hover {
+    border-color: var(--siqo-terracotta);
+    color: var(--siqo-terracotta);
+}
+
+.SIQO_confirm_container .SIQO_confirm_message button:first-of-type {
+    background: var(--siqo-terracotta);
+    border-color: var(--siqo-terracotta);
+    color: #fff;
+}
+
+.SIQO_confirm_container .SIQO_confirm_message button:first-of-type:hover {
+    background: #8f3a28;
+}

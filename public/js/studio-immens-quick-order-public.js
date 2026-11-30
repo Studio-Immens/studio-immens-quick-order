@@ -405,7 +405,7 @@ function FOtouchdrop(event) {
 
 function SIQO_add_prod_to_favorites(input){
 	if (jQuery('.SIQO_favourites_container').find('.foProdCard[foname="'+jQuery(input).attr('foname')+'"]').length > 0 ) {
-		SIQO_alert('',jQuery('#SIQO_favourite_alert').text());
+		SIQO_alert('',jQuery('#FO_favourite_alert').text());
 		return;
 	}
 
@@ -931,8 +931,8 @@ function SIQO_check_warehouse(item){
 		SIQO_ajax_Add_Item_to_Order(item);
 		jQuery(item).closest('.foProdCard').find('.fovariation_card').slideUp();
 	}else{
-		SIQO_alert( '', jQuery('#SIQO_warehouse_alert').text() );
-		// alert(jQuery('#SIQO_warehouse_alert').text());
+		SIQO_alert( '', jQuery('#FO_warehouse_alert').text() );
+		// alert(jQuery('#FO_warehouse_alert').text());
 		// return false;
 	}
 }
@@ -953,8 +953,8 @@ function SIQO_ajax_selectVarAfter_Add_Item_to_Order(item){
 	if ( check ) {
 		SIQO_check_warehouse(item);
 	} else{
-	// SIQO_alert( '', jQuery('#SIQO_select_variant_alert').text() );
-		// alert(jQuery('#SIQO_select_variant_alert').text());
+	// SIQO_alert( '', jQuery('#FO_select_variant_alert').text() );
+		// alert(jQuery('#FO_select_variant_alert').text());
 		// return false;
 	}
 }
@@ -1055,7 +1055,7 @@ function SIQO_show_variant_tag(input){
 function SIQO_validate_order_form_ajax( target ){
 	if(jQuery('#SIQOSetting_UserLoggedIn').text() == 0) {
         event.preventDefault();
-        SIQO_alert( '', jQuery('#SIQO_access_alert').text() );
+        SIQO_alert( '', jQuery('#FO_access_alert').text() );
         // alert('Per poter effettuare ordini su questa pagina, Ã© neccessario Effettuare l\'accesso!');
 		Hide_SIQO_Front_Float();
 		jQuery('.FO_logIn_popUp').fadeIn();
@@ -1898,9 +1898,16 @@ function SIQO_alert( call_b, text, text_v = '' ){
 
 function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 	if ( def_confirm == false ) {
-		text = jQuery('#SIQO_tab_clear_table_text').text();
-		// if ( !SIQO_confirm('SIQO_tab_clear_table(true)',text) ) { return false; }
-		SIQO_confirm('SIQO_tab_clear_table(true)',text);
+		/*
+		 * Gli id dei testi di conferma sono stati rinominati da SIQO_* a fo_*
+		 * durante il refactor, ma qui era rimasto il vecchio prefisso: .text()
+		 * su un elemento inesistente restituiva stringa vuota, quindi la
+		 * conferma non compariva e il tavolo non veniva mai liberato.
+		 * Ora legge il nuovo id e, se manca, usa un testo di riserva: questa
+		 * funzione non deve poter fallire in silenzio.
+		 */
+		var clearText = jQuery('#fo_tab_clear_table_text').text() || jQuery('#SIQO_tab_clear_table_text').text() || 'Sicuro di voler LIBERARE il tavolo?';
+		SIQO_confirm('SIQO_tab_clear_table(true)', clearText);
 		return false;
 	}
 	// jQuery('.FOloadingCardPublic').show();
@@ -1925,18 +1932,23 @@ function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 		},
 		success: function (response) {
 			console.log(response);
-			// console.log(jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]'));
-			// jQuery('.SIQO_order_list_summary').empty();
-			// var strong = jQuery('.fo_column_story strong').clone();
+			/*
+			 * Selettore senza prefisso .FO_table_grid.
+			 *
+			 * In vista mappa le card vengono spostate dentro .siqo-plan-canvas,
+			 * quindi `.FO_table_grid [fo_tableid=...]` non trovava nulla e il
+			 * tavolo restava "Occupato" a schermo anche dopo una liberazione
+			 * andata a buon fine lato server.
+			 */
+			var $cella = jQuery('.fo_table_cell[fo_tableid="' + response.table_id + '"]');
 			jQuery('.fo_order_table_story[fotableid="'+response.table_id+'"][fo_order_id]').remove();
 			jQuery('.fo_tab_prod[fo_type="story"][fotableid="'+response.table_id+'"]').remove();
-			// jQuery('.fo_column_story').append(strong);
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').attr('fotable_status','0');
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').css('backgroundColor','var(--fo-tab-1)');
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').find('.fo_status_string')
-				.text(jQuery('#fo_tab_table_status_free_text').text());
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').find('.fo_tab_notify').hide();
-				
+			$cella.attr('fotable_status','0');
+			$cella.attr('data-table-status-label', jQuery('#fo_tab_table_status_free_text').text());
+			$cella.css('backgroundColor','var(--fo-tab-1)');
+			$cella.find('.fo_status_string').text(jQuery('#fo_tab_table_status_free_text').text());
+			$cella.find('.fo_tab_notify').hide();
+
 			// jQuery('.FO_flash_tab_order_container').find('.FOloadingCardPublic').fadeOut();
 			// SIQO_tab_Card_hide();
 			jQuery(".FOloadingCardPublicMain").fadeOut(200);

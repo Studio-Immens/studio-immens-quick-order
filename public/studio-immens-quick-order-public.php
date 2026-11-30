@@ -7765,12 +7765,57 @@ function SIQO_register_ajax_action_aliases() {
 		'SIQO_delete_QR_images'           => array( 'SIQO_delete_QR_images', false ),
 	);
 	foreach ( $aliases as $action => $alias ) {
-		if ( ! has_action( 'wp_ajax_' . $action ) ) {
-			add_action( 'wp_ajax_' . $action, $alias[0] );
+		/*
+		 * has_action() non è un buon test qui.
+		 *
+		 * Sulle stesse azioni è registrato anche siqo_ajax_capability_guard()
+		 * (priorità 0, solo per il controllo dei permessi). has_action()
+		 * restituiva la priorità del guard e quindi considerava l'azione
+		 * "già registrata": l'handler vero non veniva mai aggiunto e
+		 * admin-ajax.php chiudeva con "0" a ogni richiesta.
+		 *
+		 * Il controllo corretto considera se ESISTE un callback diverso dal
+		 * guard: si ispeziona la lista dell'hook, non solo la sua presenza.
+		 */
+		$hook  = 'wp_ajax_' . $action;
+		$hookn = 'wp_ajax_nopriv_' . $action;
+
+		if ( ! SIQO_ajax_hook_has_handler( $hook, $alias[0] ) ) {
+			add_action( $hook, $alias[0] );
 		}
-		if ( $alias[1] && ! has_action( 'wp_ajax_nopriv_' . $action ) ) {
-			add_action( 'wp_ajax_nopriv_' . $action, $alias[0] );
+		if ( $alias[1] && ! SIQO_ajax_hook_has_handler( $hookn, $alias[0] ) ) {
+			add_action( $hookn, $alias[0] );
 		}
+	}
+}
+
+if ( ! function_exists( 'SIQO_ajax_hook_has_handler' ) ) {
+	/**
+	 * Verifica se sull'hook esiste già il callback indicato, ignorando
+	 * il guard dei permessi che occupa la priorità 0.
+	 *
+	 * @param string $hook     Nome completo dell'hook (wp_ajax_*).
+	 * @param string $callback Nome della funzione handler.
+	 * @return bool
+	 */
+	function SIQO_ajax_hook_has_handler( $hook, $callback ) {
+		global $wp_filter;
+
+		if ( empty( $wp_filter[ $hook ] ) ) {
+			return false;
+		}
+
+		foreach ( $wp_filter[ $hook ]->callbacks as $list ) {
+			foreach ( $list as $cb ) {
+				$fn = $cb['function'];
+				$name = is_string( $fn ) ? $fn : ( is_array( $fn ) ? ( is_object( $fn[0] ) ? get_class( $fn[0] ) : $fn[0] ) . '::' . $fn[1] : '' );
+				if ( $name === $callback ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
 	}
 }
 SIQO_register_ajax_action_aliases();
