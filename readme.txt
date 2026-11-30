@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.9
+Stable tag: 1.2.10
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.10 =
+* Release of the 1.2.9 fixes (the 1.2.9 tag was created from the previous commit, so the release package did not include them): non-blocking loading bar, per-table spinner, and the management nav that no longer opens by itself.
 
 = 1.2.9 =
 * FIX: the table management screen could stay stuck on the loading overlay. The overlay was a full-screen element rendered inside the page and only dismissed by a jQuery handler on `window.load`; if any script failed, it covered the whole section and blocked every action. It is now a thin, non-blocking progress bar at the top, and a plain-JavaScript safety net removes it even when jQuery is not ready.
