@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.13
+Stable tag: 1.2.14
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.14 =
+* FIX: the keypad showed the decimal separator twice in the bottom row (.' 0 .'). The first key is a spacer now, so the row reads [space] 0 .
 
 = 1.2.13 =
 * FIX: the numeric keypad was unusable. Opening a table copied the card's inline style onto the table name in the footer; that style carries the map geometry (position, top, left, width, height 110px), so the name block became 110x110 inside the footer, the footer grew from 74px to 135px and pushed the keypad out of the screen. Only the status is kept now, not the geometry.

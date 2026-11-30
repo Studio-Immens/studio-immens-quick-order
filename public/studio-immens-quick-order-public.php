@@ -5225,8 +5225,8 @@ JS
 						</div>
 					</div>
 					<div class="fo_tab_calc_keyboard_row">
-						<div class="fo_tab_calc_keyboard_key" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_price('.')}">
-							<strong>.</strong>
+						<div class="fo_tab_calc_keyboard_key fo_tab_calc_keyboard_empty" aria-hidden="true" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_price('.')}">
+							<strong>&nbsp;</strong>
 						</div>
 						<div class="fo_tab_calc_keyboard_key" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_price('0')}">
 							<strong>0</strong>
