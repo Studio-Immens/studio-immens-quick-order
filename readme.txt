@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.16
+Stable tag: 1.2.17
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,15 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.17 =
+* FIX: the tables toolbar disappeared when switching to grid view. It lived inside `.siqo-plan-area`, which is hidden in grid mode. The toolbar is now an independent bar, visible in both views and in fullscreen (the script moves it inside the stage only while fullscreen is active).
+* FIX: "Paga tavolo" could not be used. The panel was rendered inside the order footer, which is `display:none`, so it measured 0x0: buttons invisible and text doubled. It now lives outside the order panel. Its "Paga tavolo" button was also hidden by a theme rule meant for the footer, and is forced visible inside the panel.
+* FIX: paying a table left it "Occupato". The success callback targeted `.FO_table_grid [fo_tableid]`, but in map view the cards live in `.siqo-plan-canvas`. Paying now frees the table.
+* FIX: order lines in the pay panel were 19px tall with 48px thumbnails clipped in half, and had no remove button. Lines are 66px with full thumbnails, and every line has one. The quantity separator used a corrupted character (`�-`) and is now a proper ×.
+* FIX: the numeric keypad could not fit on short screens. Rows were fixed at 46px; they are now fluid with a touchable minimum, and the column scrolls.
+* FIX: theme hover on history rows painted them dark grey, unreadable. History now uses a light hover that matches the palette.
+* FIX: 20 strings were double-encoded (`ÃƒÆ'Ã‚Â ` instead of `à`), including menu labels.
 
 = 1.2.16 =
 * FIX: the map toolbar floated over the tables. Moving it inside the stage gave it `position:sticky; top:76px`, so it covered 4 of 6 tables and swallowed clicks. It is now a static row at the top of the stage: measured 0 tables covered.
