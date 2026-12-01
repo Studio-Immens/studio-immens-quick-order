@@ -1581,30 +1581,22 @@
                 }
 
                 /*
-                 * In fullscreen il browser renderizza solo l'elemento a schermo
-                 * intero e i suoi discendenti: la toolbar resta fuori. Serve un
-                 * comando di uscita dentro lo stage, altrimenti l'unica via è Esc.
+                 * La toolbar vive fuori dalla vista (per restare visibile anche
+                 * in griglia). In fullscreen il browser renderizza solo
+                 * l'elemento a schermo intero e i suoi discendenti: quindi la
+                 * spostiamo DENTRO lo stage solo mentre siamo in fullscreen, e
+                 * la riportiamo al suo posto all'uscita.
                  */
-                var exitBtn = qs('[data-plan-fs-exit]', refs.stage);
-                if (active && !exitBtn) {
-                    exitBtn = document.createElement('button');
-                    exitBtn.type = 'button';
-                    exitBtn.setAttribute('data-plan-fs-exit', '');
-                    exitBtn.className = 'siqo-plan-fs-exit';
-                    exitBtn.innerHTML = '<span class="dashicons dashicons-no-alt" aria-hidden="true"></span><span>Esci</span>';
-                    exitBtn.addEventListener('click', function () {
-                        var d = document;
-                        var ex = d.exitFullscreen || d.webkitExitFullscreen;
-                        if (ex) {
-                            var pr = ex.call(d);
-                            if (pr && pr.catch) {
-                                pr.catch(function () {});
-                            }
-                        }
-                    });
-                    refs.stage.appendChild(exitBtn);
-                } else if (!active && exitBtn && exitBtn.parentNode) {
-                    exitBtn.parentNode.removeChild(exitBtn);
+                if (!refs.toolbarHome) {
+                    refs.toolbarHome = refs.toolbar.parentNode;
+                    refs.toolbarNext = refs.toolbar.nextSibling;
+                }
+                if (active) {
+                    if (refs.toolbar.parentNode !== refs.stage) {
+                        refs.stage.insertBefore(refs.toolbar, refs.stage.firstChild);
+                    }
+                } else if (refs.toolbar.parentNode !== refs.toolbarHome) {
+                    refs.toolbarHome.insertBefore(refs.toolbar, refs.toolbarNext);
                 }
 
                 // ricalcola lo zoom sullo spazio ora disponibile

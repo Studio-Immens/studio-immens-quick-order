@@ -2158,13 +2158,23 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			if (action != 'SIQO_flash_tab_pay_ajax') {
 				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').attr('fotable_status','1');
 			} else{
-				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').attr('fotable_status','0');
+				/*
+				 * Pagamento riuscito: il tavolo torna LIBERO.
+				 * Il selettore era `.FO_table_grid [fo_tableid]`, ma in vista
+				 * mappa le card vivono in .siqo-plan-canvas: il tavolo restava
+				 * "Occupato" a schermo anche se il pagamento era andato a buon
+				 * fine. Ora si aggiorna la card ovunque si trovi.
+				 */
+				jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]')
+					.attr('fotable_status','0')
+					.attr('data-table-status-label', jQuery('#fo_tab_table_status_free_text').text())
+					.css('backgroundColor','var(--fo-tab-1)');
+				jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]').find('.fo_status_string')
+					.text(jQuery('#fo_tab_table_status_free_text').text());
+				jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]').find('.fo_tab_notify').hide();
+
 				jQuery('.fo_order_table_story[fotableid="'+response.table_id+'"][fo_order_id]').remove();
 				jQuery('.fo_tab_prod[fo_type="story"][fotableid="'+response.table_id+'"]').remove();
-				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').css('backgroundColor','var(--fo-tab-1)');
-				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').find('.fo_status_string')
-					.text(jQuery('#fo_tab_table_status_free_text').text());
-				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').find('.fo_tab_notify').hide();
 			}
 
 			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]').attr('onclick','SIQO_tab_Card_show(this)');
@@ -2275,36 +2285,48 @@ function SIQO_pay_tab_Card_show( input ){
 	jQuery('.fo_tab_prod').removeClass('fo_tab_prod_story');
 	SIQO_toggle_header_footer();
 	SIQO_set_theme_chrome( false );
-	
+
 	jQuery('.fo_list_items').empty();
 	jQuery('.fo_list_final_order').empty();
 	jQuery('.fo_pay_total').empty();
 	jQuery('.fo_pay_count').empty();
 var tot = 0.00;
 var pay_items_count = 0;
-	jQuery('.fo_tab_prod[fotableid="'+jQuery(input).attr('fotableid')+'"]').each(function(i,e){
-		var item_clone = jQuery(e).clone();
-		var item_price = parseFloat( jQuery(e).find('[fo_tab_target="price"]').val() ) || 0;
-		var item_qty = parseInt( jQuery(e).find('[fo_tab_target="qty"]').val(), 10 ) || 1;
+
+	/*
+	 * Costruisce una riga del conto.
+	 *
+	 * Prima la riga veniva solo clonata: non aveva il pulsante per togliere
+	 * l'articolo (esisteva solo nel carrello) e la quantita' usava un carattere
+	 * corrotto ("\uFFFD-"). Qui la riga viene completata esplicitamente.
+	 */
+	function siqo_build_pay_row( source ) {
+		var item_clone = jQuery( source ).clone();
+		var item_price = parseFloat( jQuery( source ).find('[fo_tab_target="price"]').val() ) || 0;
+		var item_qty = parseInt( jQuery( source ).find('[fo_tab_target="qty"]').val(), 10 ) || 1;
 		var item_line_total = item_price * item_qty;
-		tot = parseFloat( tot ) + item_line_total;
-		item_clone.attr('style','');
+
+		item_clone.attr('style', '');
 		item_clone.removeAttr('onclick');
-		item_clone.append('<span class="fo_pay_line_qty">×'+item_qty+'</span><span class="fo_pay_line_price">'+item_line_total.toFixed(2)+'</span>');
-		jQuery('.fo_list_items').append(item_clone);
+		item_clone.find('.fo_pay_line_qty, .fo_pay_line_price, .siqo-pay-line-remove').remove();
+
+		item_clone.append( '<span class="fo_pay_line_qty">\u00d7' + item_qty + '</span>' );
+		item_clone.append( '<span class="fo_pay_line_price">' + item_line_total.toFixed( 2 ) + '</span>' );
+		item_clone.append(
+			'<button type="button" class="siqo-pay-line-remove" aria-label="Rimuovi articolo" title="Rimuovi articolo">' +
+			'<span class="dashicons dashicons-trash" aria-hidden="true"></span></button>'
+		);
+
+		tot = parseFloat( tot ) + item_line_total;
 		pay_items_count++;
+		return item_clone;
+	}
+
+	jQuery('.fo_tab_prod[fotableid="'+jQuery(input).attr('fotableid')+'"]').each(function(i,e){
+		jQuery('.fo_list_items').append( siqo_build_pay_row( e ) );
 	});
 	jQuery('.fo_column_riepilogo .fo_tab_prod').each(function(i,e){
-		var item_clone = jQuery(e).clone();
-		var item_price = parseFloat( jQuery(e).find('[fo_tab_target="price"]').val() ) || 0;
-		var item_qty = parseInt( jQuery(e).find('[fo_tab_target="qty"]').val(), 10 ) || 1;
-		var item_line_total = item_price * item_qty;
-		tot = parseFloat( tot ) + item_line_total;
-		item_clone.attr('style','');
-		item_clone.removeAttr('onclick');
-		item_clone.append('<span class="fo_pay_line_qty">×'+item_qty+'</span><span class="fo_pay_line_price">'+item_line_total.toFixed(2)+'</span>');
-		jQuery('.fo_list_items').append(item_clone);
-		pay_items_count++;
+		jQuery('.fo_list_items').append( siqo_build_pay_row( e ) );
 	});
 var index = 10000;
 	jQuery('.fo_order_table_story[fotableid="'+jQuery(input).attr('fotableid')+'"]').each(function(i,e){
@@ -2317,6 +2339,32 @@ var index = 10000;
 		.text( parseFloat(tot).toFixed(2) + jQuery('.fo_woo_symb').text() );
 	jQuery('.fo_pay_count').text( pay_items_count );
 	SIQO_init_pay_discounts();
+
+	/*
+	 * Rimozione di un articolo dal conto.
+	 * Toglie la riga, ricalcola il totale dalle righe rimaste e aggiorna il
+	 * contatore: prima non esisteva alcun modo di togliere un articolo qui.
+	 */
+	jQuery('.FO_flash_tab_order_pay_container .fo_list_items')
+		.off('click.siqoPayRemove', '.siqo-pay-line-remove')
+		.on('click.siqoPayRemove', '.siqo-pay-line-remove', function (event) {
+			event.preventDefault();
+			event.stopPropagation();
+			var $row = jQuery(this).closest('.fo_tab_prod, .siqo-pay-line');
+			$row.remove();
+
+			var nuovoTot = 0;
+			var nuoveRighe = 0;
+			jQuery('.FO_flash_tab_order_pay_container .fo_list_items > *').each(function () {
+				var q = parseInt(jQuery(this).find('.fo_pay_line_qty').first().text().replace(/[^0-9]/g, ''), 10) || 1;
+				var prezzo = parseFloat(jQuery(this).find('.fo_pay_line_price').first().text()) || 0;
+				// il prezzo mostrato è già il totale riga
+				nuovoTot += prezzo;
+				nuoveRighe++;
+			});
+			jQuery('.fo_pay_total').text(nuovoTot.toFixed(2) + jQuery('.fo_woo_symb').text());
+			jQuery('.fo_pay_count').text(nuoveRighe);
+		});
 }
 function SIQO_pay_tab_Card_hide( input ){
 	jQuery('.fo_list_items').empty();

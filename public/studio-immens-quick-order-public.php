@@ -722,7 +722,7 @@ if ( ! function_exists('SIQO_Catering_cpt') ) {
 			'set_featured_image'    => esc_html__( 'Imposta immagine in evidenza', 'studio-immens-quick-order' ),
 			'remove_featured_image' => esc_html__( 'Rimuovi immagine in evidenza', 'studio-immens-quick-order' ),
 			'use_featured_image'    => esc_html__( 'Usa come immagine in evidenza', 'studio-immens-quick-order' ),
-			'insert_into_item'      => esc_html__( 'Inserisci nellÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢evento', 'studio-immens-quick-order' ),
+			'insert_into_item'      => esc_html__( 'Inserisci nell\'evento', 'studio-immens-quick-order' ),
 			'uploaded_to_this_item' => esc_html__( 'Caricato per questo evento', 'studio-immens-quick-order' ),
 			'items_list'            => esc_html__( 'Elenco eventi catering', 'studio-immens-quick-order' ),
 			'items_list_navigation' => esc_html__( 'Navigazione elenco eventi', 'studio-immens-quick-order' ),
@@ -766,7 +766,7 @@ function SIQO_add_data_metabox() {
         'SIQO_show_data_metabox',   // Callback per visualizzare il contenuto della metabox
         'siqo_catering',               // Screen (CPT) dove visualizzare la metabox
         'normal',                 // Contesto della metabox (normal, side, ecc.)
-        'high'                    // PrioritÃƒÆ’Ã‚Â  della metabox (high, low)
+        'high'                    // Priorità della metabox (high, low)
     );
 }
 add_action('add_meta_boxes', 'SIQO_add_data_metabox');
@@ -813,7 +813,7 @@ function SIQO_custom_taxonomy_ingredients() {
 		'view_item'                  => esc_html__( 'Visualizza Ingrediente', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa gli Ingredienti con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Ingredienti', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli fra i piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra i più usati', 'studio-immens-quick-order' ),
 		'popular_items'              => esc_html__( 'Ingredienti Popolari', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca Ingredienti', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
@@ -862,7 +862,7 @@ function SIQO_custom_taxonomy_allergens() {
 		'view_item'                  => esc_html__( 'Visualizza Allergene', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa gli Allergeni con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Allergeni', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli fra i piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra i più usati', 'studio-immens-quick-order' ),
 		'popular_items'              => esc_html__( 'Allergeni Popolari', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca Allergeni', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
@@ -911,7 +911,7 @@ function SIQO_custom_taxonomy_temperature() {
 		'view_item'                  => esc_html__( 'Visualizza Temperatura', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa le Temperature con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Temperature', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli fra i piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra i più usati', 'studio-immens-quick-order' ),
 		'popular_items'              => esc_html__( 'Temperature Popolari', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca Temperature', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
@@ -961,7 +961,7 @@ function SIQO_custom_taxonomy_sticker() {
 		'view_item'                  => esc_html__( 'Visualizza Sticker', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa gli Sticker con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Sticker', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli fra i piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra i più usati', 'studio-immens-quick-order' ),
 		'popular_items'              => esc_html__( 'Sticker Popolari', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca Sticker', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
@@ -1015,7 +1015,7 @@ function SIQO_custom_taxonomy_macro_categories() {
 		'view_item'                  => esc_html__( 'Visualizza Macro Categoria', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa le Macro Categorie con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Macro Categoria', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli fra le piÃƒÆ’Ã‚Â¹ usate', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra le più usate', 'studio-immens-quick-order' ),
 		'popular_items'              => esc_html__( 'Macro Categorie Popolari', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca Macro Categoria', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
@@ -1126,8 +1126,8 @@ function SIQOP_custom_taxonomy_status() {
 		'view_item'                  => esc_html__( 'Visualizza stato tavolo', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa gli stati con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o rimuovi stati', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli tra i piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
-		'popular_items'              => esc_html__( 'Stati piÃƒÆ’Ã‚Â¹ usati', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli tra i più usati', 'studio-immens-quick-order' ),
+		'popular_items'              => esc_html__( 'Stati più usati', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca stato tavolo', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessuno stato trovato', 'studio-immens-quick-order' ),
 		'no_terms'                   => esc_html__( 'Nessuno stato', 'studio-immens-quick-order' ),
@@ -1169,8 +1169,8 @@ function SIQOP_custom_taxonomy_zone() {
 		'view_item'                  => esc_html__( 'Visualizza zona', 'studio-immens-quick-order' ),
 		'separate_items_with_commas' => esc_html__( 'Separa le zone con la virgola', 'studio-immens-quick-order' ),
 		'add_or_remove_items'        => esc_html__( 'Aggiungi o rimuovi zone', 'studio-immens-quick-order' ),
-		'choose_from_most_used'      => esc_html__( 'Scegli tra le piÃƒÆ’Ã‚Â¹ usate', 'studio-immens-quick-order' ),
-		'popular_items'              => esc_html__( 'Zone piÃƒÆ’Ã‚Â¹ usate', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli tra le più usate', 'studio-immens-quick-order' ),
+		'popular_items'              => esc_html__( 'Zone più usate', 'studio-immens-quick-order' ),
 		'search_items'               => esc_html__( 'Cerca zona', 'studio-immens-quick-order' ),
 		'not_found'                  => esc_html__( 'Nessuna zona trovata', 'studio-immens-quick-order' ),
 		'no_terms'                   => esc_html__( 'Nessuna zona', 'studio-immens-quick-order' ),
@@ -1812,7 +1812,7 @@ function SIQO_soft_access_denied(){
 		<div id="SIQOSetting_UserLoggedIn" style="display:none!important;">0</div>
 	<div class="siqo-access-notice" style="width:calc(100% - 60px);margin:20px;padding:10px;">
 		<div class="title">
-			<?php esc_html_e( 'Per poter effettuare ordini su questa pagina, ÃƒÆ’Ã‚Â¨ necessario effettuare l\'accesso.', 'studio-immens-quick-order' ); ?>
+			<?php esc_html_e( 'Per poter effettuare ordini su questa pagina, è necessario effettuare l\'accesso.', 'studio-immens-quick-order' ); ?>
 			<a href="<?php echo esc_url(get_permalink( get_option('woocommerce_myaccount_page_id') )); ?>"><?php esc_html_e( ' Clicca qui per Accedere ', 'studio-immens-quick-order' ); ?> </a>
 		</div>
 	</div>
@@ -3954,7 +3954,7 @@ function SIQO_flash_tab_order_ajax( $poste = '', $clear = false, $verified = fal
 		global $wpdb;
 		$last_table = $wpdb->get_row( $wpdb->prepare( "SELECT status FROM {$wpdb->prefix}siqo_tables WHERE table_id = %s ORDER BY last_update DESC, id DESC LIMIT 1", $requested_table_id ) );
 		if ( $last_table && (int) $last_table->status === 10 ) {
-			wp_send_json_error( array( 'message' => __( 'Il tavolo risulta giÃƒÆ’Ã‚Â  chiuso.', 'studio-immens-quick-order' ) ), 409 );
+			wp_send_json_error( array( 'message' => __( 'Il tavolo risulta già chiuso.', 'studio-immens-quick-order' ) ), 409 );
 		}
 	}
 
@@ -4353,7 +4353,7 @@ if ( ! $verified && $order->get_items()!=null) {
 		);
 		if ( 0 === $siqo_transitioned ) {
 			$order->update_meta_data( '_siqo_approval', 'rejected' );
-			$order->update_status( 'cancelled', __( 'Sessione del tavolo non piÃƒÆ’Ã‚Â¹ attiva.', 'studio-immens-quick-order' ) );
+			$order->update_status( 'cancelled', __( 'Sessione del tavolo non più attiva.', 'studio-immens-quick-order' ) );
 			$order->save();
 			SIQO_Table_Sessions::release_order( (int) $siqo_session->id );
 			wp_send_json_error( array( 'message' => __( 'Tavolo non attivo. Chiama un operatore.', 'studio-immens-quick-order' ) ), 403 );
@@ -4381,7 +4381,7 @@ if ( ! $verified && $order->get_items()!=null) {
 				continue;
 			}
 			/* translators: %d: order ID. */
-			$siqo_previous_order->add_order_note( sprintf( __( 'Unito allÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ordine #%d.', 'studio-immens-quick-order' ), $order_id ) );
+			$siqo_previous_order->add_order_note( sprintf( __( 'Unito all\'ordine #%d.', 'studio-immens-quick-order' ), $order_id ) );
 			$siqo_previous_order->set_status( 'cancelled' );
 			$siqo_previous_order->save();
 		}
@@ -5008,7 +5008,7 @@ JS
 	<!-- VARIANTI: -->
 			<div class="FO_flash_tab_column fo_tab_col_2" style="">
 				<strong class="fo_col_2_name" style=""><?php esc_html_e('VARIANTI:','studio-immens-quick-order'); ?></strong>
-				<div class="FO_flash_tab_qty" style="display:none;"> QuantitÃƒÆ’Ã‚Â Ãƒâ€šÃ‚Â 
+				<div class="FO_flash_tab_qty" style="display:none;"> Quantitàà‚Â 
 					<div class="spinner-button-big" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_qty_value(-1)}">-</div>
 						<input class="fo_target_qty_prod" type="number" name="qty" step="1" value="1" fo_modificable="" onchange="siqo_tab_parse_qty(this);">
 					<div class="spinner-button-big" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_qty_value(+1)}">+</div>
@@ -5267,14 +5267,15 @@ JS
 <?php esc_html_e('PAGA TAVOLO','studio-immens-quick-order');?>
 </div>
 
-<?php SIQO_pay_this_order_tab();?>
+<?php /* Il paga è una vista a schermo intero: vive FUORI dal pannello ordine,
+         altrimenti eredita display:none e misura 0x0. */ ?>
 
 <div class="fo_button_fix siqo-primary" style="margin-left:auto;" role="button" tabindex="0" fo_order_type="new_order" onclick="SIQO_tab_go_order(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_go_order(this);}"><?php esc_html_e('AVVIA ORDINE','studio-immens-quick-order');?></div>
 
 <div class="fo_button_fix fo_variant_show_button" style="bottom:220px!important;" role="button" tabindex="0" aria-label="<?php esc_attr_e('Apri varianti','studio-immens-quick-order'); ?>" onclick="SIQO_tab_show_variation_button()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_show_variation_button();}">
 <span class="dashicons dashicons-table-col-after" aria-hidden="true"></span>
 </div>
-<div class="fo_button_fix fo_pay_show_keyboard_button" style="" role="button" tabindex="0" aria-label="<?php esc_attr_e('Apri tastierino quantitÃƒÆ’Ã‚Â ','studio-immens-quick-order'); ?>" onclick="SIQO_tab_show_keyboard_button()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_show_keyboard_button();}">
+<div class="fo_button_fix fo_pay_show_keyboard_button" style="" role="button" tabindex="0" aria-label="<?php esc_attr_e('Apri tastierino quantità','studio-immens-quick-order'); ?>" onclick="SIQO_tab_show_keyboard_button()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_show_keyboard_button();}">
 <span class="dashicons dashicons-editor-table" aria-hidden="true"></span>
 </div>
 
@@ -5293,6 +5294,16 @@ JS
 		</div>
 
 	</div>
+
+	<?php
+	/*
+	 * "Paga tavolo" fuori dal pannello ordine: è una vista a schermo intero.
+	 * Dentro ereditava display:none, misurava 0x0 e i suoi pulsanti non erano
+	 * cliccabili (testi doppi e bordi rotti).
+	 */
+	SIQO_pay_this_order_tab();
+	?>
+
 	<div class="Advanced_Card_background fo_tab_show" style="display:none;"></div>
 	<?php siqo_add_inline_css( '#eltdf-back-to-top{visibility:hidden!important;}' ); ?>
 
@@ -5546,10 +5557,10 @@ function SIQO_pay_this_order_tab(){
 					<span class="fo_pay_optional" data-siqo-pay-discount-count><?php echo esc_html( count( $siqo_pay_coupons ) ); ?></span>
 				</div>
 
-				<p class="fo_pay_hint"><?php esc_html_e( 'Aggiungi uno o piÃƒÆ’Ã‚Â¹ coupon. Se selezioni un cliente, vedrai anche gli sconti associati al suo indirizzo email.', 'studio-immens-quick-order' ); ?></p>
+				<p class="fo_pay_hint"><?php esc_html_e( 'Aggiungi uno o più coupon. Se selezioni un cliente, vedrai anche gli sconti associati al suo indirizzo email.', 'studio-immens-quick-order' ); ?></p>
 
 				<div class="siqo-pay-coupon-search">
-					<input type="search" data-siqo-pay-coupon-search placeholder="<?php esc_attr_e( 'Cerca un couponÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¦', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Cerca un coupon', 'studio-immens-quick-order' ); ?>">
+					<input type="search" data-siqo-pay-coupon-search placeholder="<?php esc_attr_e( 'Cerca un coupon…', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Cerca un coupon', 'studio-immens-quick-order' ); ?>">
 				</div>
 
 				<div class="siqo-pay-applied" data-siqo-pay-applied hidden>
@@ -5824,7 +5835,7 @@ function SIQO_load_images_from_front( $in_file ){
 	);
 	$attach_id = wp_insert_attachment( $attachment, $movefile['file'], 0 );
 	if ( is_wp_error( $attach_id ) || ! $attach_id ) {
-		$response['message'] = __( 'Impossibile creare lÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢allegato.', 'studio-immens-quick-order' );
+		$response['message'] = __( 'Impossibile creare l\'allegato.', 'studio-immens-quick-order' );
 		return $response;
 	}
 

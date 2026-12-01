@@ -110,16 +110,15 @@ function SIQO_manage_table( $embedded = false ){
     <?php if ( ! empty( $tavoli ) ) : ?>
         <?php
         /*
-         * La toolbar sta DENTRO lo stage.
+         * La toolbar è INDIPENDENTE dalla vista.
          *
-         * In schermo intero il browser renderizza solo l'elemento che va in
-         * fullscreen e i suoi discendenti: con la toolbar fuori, zoom, toggle
-         * griglia/mappa e pulsante di uscita sparivano e la mappa restava
-         * ingrandita a caso, senza controlli.
+         * Deve restare visibile sia in griglia sia in disposizione, e anche in
+         * schermo intero. Per questo vive fuori da .siqo-plan-area (che viene
+         * nascosta in vista griglia) e, quando si entra in fullscreen, viene
+         * spostata dentro lo stage dal JS: il browser renderizza solo
+         * l'elemento a schermo intero e i suoi discendenti.
          */
         ?>
-        <div class="siqo-plan-area" data-plan-area role="region" aria-label="<?php esc_attr_e( 'Disposizione tavoli', 'studio-immens-quick-order' ); ?>" hidden>
-        <div class="siqo-plan-stage" data-plan-stage>
         <div class="siqo-plan-toolbar" data-plan-toolbar>
             <div class="siqo-plan-switch" role="group" aria-label="<?php esc_attr_e( 'Vista tavoli', 'studio-immens-quick-order' ); ?>">
                 <button type="button" class="is-active" data-plan-view="grid" aria-pressed="true"><?php esc_html_e( 'Griglia', 'studio-immens-quick-order' ); ?></button>
@@ -142,6 +141,8 @@ function SIQO_manage_table( $embedded = false ){
             <div class="siqo-plan-tabs" data-plan-tabs role="tablist" aria-label="<?php esc_attr_e( 'Piani', 'studio-immens-quick-order' ); ?>"></div>
             <p class="siqo-plan-hint" data-plan-hint hidden><?php esc_html_e( 'Modifica da computer o tablet', 'studio-immens-quick-order' ); ?></p>
         </div>
+        <div class="siqo-plan-area" data-plan-area role="region" aria-label="<?php esc_attr_e( 'Disposizione tavoli', 'studio-immens-quick-order' ); ?>" hidden>
+        <div class="siqo-plan-stage" data-plan-stage>
                 <div class="siqo-plan-canvas" id="siqo-plan-canvas" data-plan-canvas role="tabpanel" tabindex="-1">
                     <div class="siqo-plan-zones" data-plan-zones></div>
                 </div>

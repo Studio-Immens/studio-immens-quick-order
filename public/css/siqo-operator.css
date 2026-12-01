@@ -1253,15 +1253,23 @@ body.siqo-table-open .FO_flash_tab_order_container {
 #SIQO_Front_Content .fo_tab_calc_keyboard {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-auto-rows: 46px;
-    align-content: start;
-    gap: 6px;
-    flex: 0 0 auto !important;
+    /*
+     * Righe fluide: prima erano fisse a 46px e, su schermi bassi, il tastierino
+     * (6 righe + display) usciva dalla viewport e i numeri sparivano.
+     * Ora l'altezza si adatta allo spazio disponibile, con un minimo toccabile.
+     */
+    grid-auto-rows: minmax(34px, 1fr);
+    align-content: stretch;
+    gap: 5px;
+    flex: 1 1 auto !important;
     width: 100% !important;
-    height: auto !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100%;
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
+    overflow: hidden;
 }
 
 #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_keyboard_row {
@@ -1279,7 +1287,8 @@ body.siqo-table-open .FO_flash_tab_order_container {
 #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_keyboard_row > .fo_tab_calc_keyboard_key {
     flex: 1 1 0;
     height: auto !important;
-    min-height: 46px;
+    min-height: 34px;
+    max-height: none;
 }
 
 #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_keyboard_row > .fo_tab_calc_display {
@@ -2274,21 +2283,40 @@ body.siqo-table-open .FO_flash_tab_order_container {
 
 .FO_flash_tab_order_pay_container .fo_list_items > .fo_tab_prod {
     display: grid !important;
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-rows: auto;
     align-items: center;
-    gap: 2px 12px;
+    gap: 4px 12px;
     width: 100% !important;
+    /*
+     * L'altezza era determinata dalle righe della griglia e collassava a 19px:
+     * l'immagine da 48px veniva tagliata e il nome dell'articolo restava
+     * schiacciato. Un'altezza minima garantisce la riga leggibile.
+     */
     height: auto !important;
-    min-height: 0 !important;
+    min-height: 66px !important;
     margin: 0 !important;
-    padding: 9px 12px !important;
-    overflow: hidden;
+    padding: 9px 10px 9px 12px !important;
+    overflow: visible;
     border: 1px solid var(--siqo-sand) !important;
     border-radius: 13px !important;
     background: var(--siqo-cream) !important;
     color: var(--siqo-espresso) !important;
     cursor: default;
+}
+
+/* Immagine sempre intera, mai tagliata a metà. */
+.FO_flash_tab_order_pay_container .fo_list_items .FO_prod_img {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.FO_flash_tab_order_pay_container .fo_list_items .FO_prod_img img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
 }
 
 .FO_flash_tab_order_pay_container .fo_list_items > .fo_tab_prod:hover {
@@ -3480,6 +3508,32 @@ body.siqo-story-open {
     border-left: 3px solid var(--siqo-terracotta) !important;
 }
 
+/*
+ * L'hover è ciò che "distrugge il design": la regola del tema
+ * `.fo_button:hover { background: var(--fo-bg3-color) }` (#303030) rendeva le
+ * righe dello storico scure con testo scuro, quindi illeggibili e fuori palette.
+ * Nello storico l'hover deve solo accennare, restando coerente col resto.
+ */
+#SIQO_Front_Content .fo_column_story .fo_order_table_story:hover,
+#SIQO_Front_Content .fo_column_story .fo_order_table_story:focus,
+#SIQO_Front_Content .fo_column_story .fo_order_table_story:focus-visible,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:hover,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:focus {
+    background: #f6efe5 !important;
+    background-image: none !important;
+    color: var(--siqo-espresso) !important;
+    box-shadow: inset 0 0 0 1px rgba(166, 70, 47, 0.35);
+}
+
+/* Anche le righe degli articoli dentro il dettaglio ordine non devono
+   diventare scure al passaggio del mouse. */
+#SIQO_Front_Content .fo_column_story .fo_tab_prod:hover,
+#SIQO_Front_Content .fo_list_items > *:hover,
+#SIQO_Front_Content .fo_flex.fo_list_items > div:hover {
+    background: #faf6f0 !important;
+    color: var(--siqo-espresso) !important;
+}
+
 #SIQO_Front_Content .fo_order_table_story {
     flex-direction: column;
     align-items: flex-start;
@@ -4153,4 +4207,46 @@ body.siqo-story-open {
 .siqo-plan-stage:fullscreen .siqo-plan-shell,
 .siqo-plan-stage:-webkit-full-screen .siqo-plan-shell {
     margin: 0;
+}
+
+/* Pulsante "rimuovi articolo" nel conto del paga: prima non esisteva. */
+.FO_flash_tab_order_pay_container .siqo-pay-line-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--siqo-terracotta);
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-remove:hover {
+    background: #fdf1ed;
+    border-color: var(--siqo-terracotta);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-remove .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+/* Il pulsante "Paga tavolo" DENTRO il pannello paga deve essere sempre visibile.
+   Il tema nasconde .fo_pay_table_button quando nell'attributo style compare
+   "display: none" (regola pensata per il footer dell'ordine): nel pannello paga
+   lo stesso pulsante veniva nascosto e non era possibile incassare. */
+.FO_flash_tab_order_pay_container .fo_pay_table_button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_footer_actions .fo_pay_table_button {
+    display: inline-flex !important;
 }
