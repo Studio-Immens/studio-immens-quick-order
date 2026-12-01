@@ -3471,13 +3471,21 @@ body.siqo-story-open {
 }
 
 #SIQO_Front_Content .fo_order_table_story {
-    display: flex !important;
+    /*
+     * display:flex !important qui vinceva sul display:none inline che il
+     * filtro per tavolo applica alle righe degli altri tavoli: lo storico
+     * restava globale. Il flex lo applichiamo solo alle righe visibili.
+     */
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
     height: auto !important;
     min-height: 34px;
     padding: 6px 10px !important;
+}
+
+#SIQO_Front_Content .fo_order_table_story:not([style*="display: none"]) {
+    display: flex !important;
 }
 
 #SIQO_Front_Content .fo_order_table_story .siqo-history-id {
@@ -3727,6 +3735,16 @@ body.siqo-story-open {
     pointer-events: none;
 }
 
+/*
+ * Le sedie appartengono alla mappa, non alla griglia.
+ * Il layer vive dentro la card e la card viene spostata tra i due contenitori:
+ * in vista griglia va nascosto, altrimenti 25 cerchietti assoluti finiscono
+ * sopra le card compatte (e sui tavoli senza posti restano attaccati al bordo).
+ */
+#SIQO_Front_Content .FO_table_grid .siqo-plan-chairs {
+    display: none !important;
+}
+
 .siqo-plan-chair {
     position: absolute;
     width: 15px;
@@ -3747,10 +3765,20 @@ body.siqo-story-open {
     border-color: #a6462f;
 }
 
-/* --- schermo intero --- */
+/* --- schermo intero ---
+   La toolbar ora è DENTRO lo stage: in fullscreen il browser renderizza solo
+   l'elemento a schermo intero e i discendenti, quindi solo così i controlli
+   (zoom, vista, esci) restano disponibili. */
+
+.siqo-plan-stage {
+    display: flex;
+    flex-direction: column;
+}
 
 .siqo-plan-stage:fullscreen,
 .siqo-plan-stage:-webkit-full-screen {
+    display: flex;
+    flex-direction: column;
     width: 100vw;
     height: 100vh;
     max-height: 100vh !important;
@@ -3761,21 +3789,35 @@ body.siqo-story-open {
     background-color: #faf7f2;
 }
 
+.siqo-plan-stage:fullscreen .siqo-plan-toolbar,
+.siqo-plan-stage:-webkit-full-screen .siqo-plan-toolbar {
+    flex: 0 0 auto;
+    width: 100%;
+    border-radius: 0;
+    border-bottom: 1px solid var(--siqo-sand);
+    background: #fffdf9;
+    box-shadow: 0 2px 12px rgba(28, 23, 20, 0.08);
+}
+
 .siqo-plan-stage:fullscreen .siqo-plan-canvas,
 .siqo-plan-stage:-webkit-full-screen .siqo-plan-canvas {
     margin: 0;
 }
 
+/* In fullscreen la soglia di altezza della pagina non vale più. */
+.siqo-plan-stage:fullscreen,
+.siqo-plan-stage:-webkit-full-screen {
+    max-height: 100vh !important;
+    overflow: auto;
+}
+
 /* In fullscreen la toolbar della mappa resta raggiungibile in alto. */
 .siqo-plan-fs .siqo-plan-toolbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 2147483000;
-    background: #fffdf9;
-    border-bottom: 1px solid var(--siqo-sand);
-    box-shadow: 0 2px 12px rgba(28, 23, 20, 0.08);
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    z-index: 10;
 }
 
 /* ======================================================================
@@ -3932,4 +3974,82 @@ body.siqo-story-open {
 
 .SIQO_confirm_container .SIQO_confirm_message button:first-of-type:hover {
     background: #8f3a28;
+}
+
+/* ======================================================================
+   Mappa disposizione — leggibilità
+   ====================================================================== */
+
+/* Griglia di sfondo molto più discreta: era la prima cosa che rubava l'occhio. */
+#SIQO_Front_Content .siqo-plan-stage {
+    background-image:
+        linear-gradient(rgba(166, 70, 47, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(166, 70, 47, 0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+}
+
+/* Il nome del tavolo deve leggersi a ogni zoom: era chiaro su chiaro. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > h6 {
+    color: #241c17 !important;
+    font-weight: 800 !important;
+    font-size: 15px !important;
+    letter-spacing: 0 !important;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Le maniglie di ridimensionamento compaiono solo in modifica. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell .siqo-plan-handle {
+    display: none !important;
+}
+
+#SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-canvas .fo_table_cell .siqo-plan-handle {
+    display: block !important;
+}
+
+/* In modifica il tavolo si distingue, senza puntini invasivi quando non serve. */
+#SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-canvas .fo_table_cell {
+    outline: 2px dashed rgba(166, 70, 47, 0.5);
+    outline-offset: 3px;
+}
+
+/* La toolbar deve restare compatta e su una riga sola quando c'è spazio. */
+#SIQO_Front_Content .siqo-plan-toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    background: #fffdf9;
+    border-bottom: 1px solid var(--siqo-sand);
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar button {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--siqo-sand);
+    background: #fff;
+    color: var(--siqo-espresso);
+    cursor: pointer;
+    line-height: 1.2;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar button:hover {
+    border-color: var(--siqo-terracotta);
+    color: var(--siqo-terracotta);
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar button.is-active,
+#SIQO_Front_Content .siqo-plan-toolbar button[aria-pressed="true"] {
+    background: var(--siqo-terracotta);
+    border-color: var(--siqo-terracotta);
+    color: #fff;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar [data-plan-zoom-value] {
+    min-width: 40px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--siqo-muted);
 }

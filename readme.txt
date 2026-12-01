@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.14
+Stable tag: 1.2.15
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,13 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.15 =
+* FIX: the order history was global instead of per table. The style rule `#SIQO_Front_Content .fo_order_table_story { display:flex !important }` beat the inline `display:none` that the per-table filter writes on the rows of the other tables, so opening table 2 showed the orders of 1, 3 and 4. The flex layout now applies only to rows that are not hidden.
+* FIX: chairs were visible in the grid view. The chair layer lives inside the card and the card is moved between the map and the grid, so 25 absolutely positioned circles ended up on the compact cards. The layer is now hidden inside `.FO_table_grid`.
+* FIX: fullscreen lost every control and forced the zoom to 40%. The map toolbar sat outside the element that goes fullscreen, so the browser did not render it. The toolbar now lives inside the stage, the zoom calculation measures the stage (minus the toolbar) and refuses to shrink below 85%.
+* FIX: the map wasted vertical space. The canvas was a fixed 1200x960 box while the tables occupied 830x400, leaving 520px of dead space below. The canvas is now sized on the real content, and the background grid is much lighter.
+* The table name is dark and bold so it reads at any zoom; resize handles only appear in edit mode.
 
 = 1.2.14 =
 * FIX: the keypad showed the decimal separator twice in the bottom row (.' 0 .'). The first key is a spacer now, so the row reads [space] 0 .

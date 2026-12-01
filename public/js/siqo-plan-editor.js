@@ -266,6 +266,45 @@
         });
     }
 
+    /*
+     * Ricalcola l'area minima che contiene davvero tutti i tavoli.
+     * Il canvas di default è 1200x800/960 e lasciava centinaia di pixel vuoti
+     * sotto e a destra: la mappa sembrava una stanza enorme con i tavoli
+     * ammassati in un angolo. Questa funzione stringe il canvas sul contenuto,
+     * con un margine per le sedie che sporgono.
+     */
+    function fitCanvasToContent() {
+        var margine = 70;
+        var maxX = 0;
+        var maxY = 0;
+        var trovati = 0;
+
+        forEachFloorCard(function (card, isVisible) {
+            if (!isVisible) {
+                return;
+            }
+            var c = cardData(card);
+            if (!c) {
+                return;
+            }
+            trovati++;
+            maxX = Math.max(maxX, c.x + c.w);
+            maxY = Math.max(maxY, c.y + c.h);
+        });
+
+        if (!trovati) {
+            return;
+        }
+
+        var nuovoW = Math.max(320, Math.ceil((maxX + margine) / 10) * 10);
+        var nuovoH = Math.max(240, Math.ceil((maxY + margine) / 10) * 10);
+
+        if (nuovoW !== state.canvas.w || nuovoH !== state.canvas.h) {
+            state.canvas.w = nuovoW;
+            state.canvas.h = nuovoH;
+        }
+    }
+
     function applyCanvas() {
         if (!refs.canvas || !refs.stage) {
             return;
@@ -273,8 +312,16 @@
         refs.canvas.style.width = state.canvas.w + 'px';
         refs.canvas.style.height = state.canvas.h + 'px';
         refs.canvas.style.transform = 'scale(' + state.zoom + ')';
+        refs.canvas.style.transformOrigin = '0 0';
+
+        /*
+         * Non forziamo più l'altezza dello stage: prima veniva impostata
+         * all'altezza del canvas intero (960px), creando una lunghissima area
+         * vuota sotto i tavoli. Lo stage prende l'altezza del contenuto scalato.
+         */
         refs.stage.style.width = Math.round(state.canvas.w * state.zoom) + 'px';
         refs.stage.style.height = Math.round(state.canvas.h * state.zoom) + 'px';
+
         if (refs.zoomValue) {
             refs.zoomValue.textContent = Math.round(state.zoom * 100) + '%';
         }
@@ -732,11 +779,35 @@
         if (!refs.area) {
             return;
         }
-        var rect = refs.area.getBoundingClientRect();
-        var zx = (rect.width - 32) / state.canvas.w;
-        var zy = (rect.height - 32) / state.canvas.h;
-        setZoom(Math.min(zx, zy, 1));
-        refs.stage.scrollTop = 0;
+        /*
+         * Prima si misurava refs.area: in fullscreen l'area conserva l'altezza
+         * ridotta della pagina e il calcolo scendeva al 40%, lasciando la mappa
+         * minuscola in alto a sinistra. Si misura lo stage realmente visibile e
+         * si toglie lo spazio della toolbar, che ora vive dentro lo stage.
+         */
+        var stage = refs.stage || refs.area;
+        var rect = stage.getBoundingClientRect();
+        var toolbar = refs.toolbar ? refs.toolbar.getBoundingClientRect().height : 0;
+        var disponibileH = Math.max(120, rect.height - toolbar - 24);
+        var disponibileW = Math.max(120, rect.width - 24);
+
+        var zx = disponibileW / state.canvas.w;
+        var zy = disponibileH / state.canvas.h;
+        var z = Math.min(zx, zy, 1);
+
+        /*
+         * Soglia di leggibilità.
+         * Con il canvas 1200x800 e uno stage da 490px l'adattamento scendeva al
+         * 40-60%: i tavoli diventavano miniature illeggibili. Sotto una certa
+         * soglia conviene lo scorrimento invece di rimpicciolire all'infinito.
+         */
+        z = Math.max(z, 0.85);
+
+        setZoom(z);
+        if (stage) {
+            stage.scrollTop = 0;
+            stage.scrollLeft = 0;
+        }
     }
 
     function pointToCanvas(event) {
@@ -1478,7 +1549,7 @@
                 document.body.classList.toggle('siqo-plan-fs', active);
                 var label = qs('.siqo-plan-fullscreen-label', fsBtn);
                 if (label) {
-                    label.textContent = active ? 'Esci' : 'Schermo intero';
+                    label.textContent = active ? 'Esci' : 'Mappa intera';
                 }
 
                 /*
@@ -1623,6 +1694,7 @@
         // La sala è una mappa: si parte dalla disposizione, non dalla griglia.
         // La griglia resta un toggle esplicito in toolbar.
         setView('plan');
+        fitCanvasToContent();
         renderTabs();
         renderZones();
         renderManager();

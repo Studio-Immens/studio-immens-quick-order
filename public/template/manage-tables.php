@@ -108,6 +108,18 @@ function SIQO_manage_table( $embedded = false ){
     <?php endif; ?>
 
     <?php if ( ! empty( $tavoli ) ) : ?>
+        <?php
+        /*
+         * La toolbar sta DENTRO lo stage.
+         *
+         * In schermo intero il browser renderizza solo l'elemento che va in
+         * fullscreen e i suoi discendenti: con la toolbar fuori, zoom, toggle
+         * griglia/mappa e pulsante di uscita sparivano e la mappa restava
+         * ingrandita a caso, senza controlli.
+         */
+        ?>
+        <div class="siqo-plan-area" data-plan-area role="region" aria-label="<?php esc_attr_e( 'Disposizione tavoli', 'studio-immens-quick-order' ); ?>" hidden>
+        <div class="siqo-plan-stage" data-plan-stage>
         <div class="siqo-plan-toolbar" data-plan-toolbar>
             <div class="siqo-plan-switch" role="group" aria-label="<?php esc_attr_e( 'Vista tavoli', 'studio-immens-quick-order' ); ?>">
                 <button type="button" class="is-active" data-plan-view="grid" aria-pressed="true"><?php esc_html_e( 'Griglia', 'studio-immens-quick-order' ); ?></button>
@@ -122,16 +134,14 @@ function SIQO_manage_table( $embedded = false ){
                 <button type="button" data-plan-zoom="fit"><?php esc_html_e( 'Adatta', 'studio-immens-quick-order' ); ?></button>
             </div>
             <button type="button" data-plan-reload><?php esc_html_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?></button>
-            <button type="button" data-plan-fullscreen aria-pressed="false" title="<?php esc_attr_e( 'Schermo intero', 'studio-immens-quick-order' ); ?>">
+            <button type="button" data-plan-fullscreen aria-pressed="false" title="<?php esc_attr_e( 'Mappa a schermo intero', 'studio-immens-quick-order' ); ?>">
                 <span class="dashicons dashicons-fullscreen-alt2" aria-hidden="true"></span>
-                <span class="siqo-plan-fullscreen-label"><?php esc_html_e( 'Schermo intero', 'studio-immens-quick-order' ); ?></span>
+                <span class="siqo-plan-fullscreen-label"><?php esc_html_e( 'Mappa intera', 'studio-immens-quick-order' ); ?></span>
             </button>
             <span class="siqo-plan-status" data-plan-status aria-live="polite"></span>
             <div class="siqo-plan-tabs" data-plan-tabs role="tablist" aria-label="<?php esc_attr_e( 'Piani', 'studio-immens-quick-order' ); ?>"></div>
             <p class="siqo-plan-hint" data-plan-hint hidden><?php esc_html_e( 'Modifica da computer o tablet', 'studio-immens-quick-order' ); ?></p>
         </div>
-        <div class="siqo-plan-area" data-plan-area role="region" aria-label="<?php esc_attr_e( 'Disposizione tavoli', 'studio-immens-quick-order' ); ?>" hidden>
-            <div class="siqo-plan-stage" data-plan-stage>
                 <div class="siqo-plan-canvas" id="siqo-plan-canvas" data-plan-canvas role="tabpanel" tabindex="-1">
                     <div class="siqo-plan-zones" data-plan-zones></div>
                 </div>

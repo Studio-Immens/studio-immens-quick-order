@@ -1821,8 +1821,27 @@ function SIQO_tab_Card_show( target ){
 
 	jQuery('.fo_story').hide();
 	jQuery('.fo_story').removeClass('fo_tab_prod_story');
-	jQuery('.fo_story[fotableid="'+jQuery(target).attr('fo_tableid')+'"]').show();
-	jQuery('.fo_story[fotableid="'+jQuery(target).attr('fo_tableid')+'"]').addClass('fo_tab_prod_story');
+
+	/*
+	 * Lo storico è PER TAVOLO.
+	 *
+	 * `.fo_story` contiene le sezioni di tutti i tavoli: titolo "STORIA" ed
+	 * elenco ordini. Mostrarle tutte rendeva lo storico globale: aprendo il
+	 * tavolo 2 si vedevano anche gli ordini del 1, del 3 e del 4.
+	 * Qui non basta mostrare i figli del tavolo scelto: va nascosto tutto ciò
+	 * che appartiene agli altri, comprese le righe già rese visibili in
+	 * precedenza da un'apertura precedente.
+	 */
+	var tavoloScelto = String( jQuery(target).attr('fo_tableid') );
+
+	jQuery('.fo_story, .fo_order_table_story').each(function () {
+		var idRiga = String( jQuery(this).attr('fotableid') || '' );
+		if ( idRiga === tavoloScelto ) {
+			jQuery(this).show().addClass('fo_tab_prod_story');
+		} else {
+			jQuery(this).hide().removeClass('fo_tab_prod_story');
+		}
+	});
 
 	jQuery('input[name="table_name_cpt"]').val( jQuery(target).attr('fotable') );
 	jQuery('input[name="table_ID"]').val( jQuery(target).attr('fo_tableid') );
