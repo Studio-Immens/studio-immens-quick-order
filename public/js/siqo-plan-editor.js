@@ -309,18 +309,46 @@
         if (!refs.canvas || !refs.stage) {
             return;
         }
+
+        /*
+         * Zoom = scala del CANVAS, non del contenitore.
+         *
+         * `transform: scale()` non occupa spazio nel layout: senza un
+         * contenitore che riservi l'ingombro scalato, lo stage restava largo
+         * quanto il canvas non scalato (864px) e sembrava che lo zoom
+         * rimpicciolisse la finestra invece di ingrandire i tavoli.
+         * Qui il canvas viene avvolto in un guscio (creato una volta sola)
+         * che dichiara la dimensione scalata: lo zoom ora ingrandisce
+         * davvero il contenuto e lo stage scorre di conseguenza.
+         */
         refs.canvas.style.width = state.canvas.w + 'px';
         refs.canvas.style.height = state.canvas.h + 'px';
         refs.canvas.style.transform = 'scale(' + state.zoom + ')';
         refs.canvas.style.transformOrigin = '0 0';
+        refs.canvas.style.position = 'absolute';
+        refs.canvas.style.top = '0';
+        refs.canvas.style.left = '0';
 
-        /*
-         * Non forziamo più l'altezza dello stage: prima veniva impostata
-         * all'altezza del canvas intero (960px), creando una lunghissima area
-         * vuota sotto i tavoli. Lo stage prende l'altezza del contenuto scalato.
-         */
-        refs.stage.style.width = Math.round(state.canvas.w * state.zoom) + 'px';
-        refs.stage.style.height = Math.round(state.canvas.h * state.zoom) + 'px';
+        var shell = refs.shell;
+        if (!shell) {
+            shell = document.getElementById('siqo-plan-shell');
+            if (!shell) {
+                shell = document.createElement('div');
+                shell.id = 'siqo-plan-shell';
+                shell.className = 'siqo-plan-shell';
+                if (refs.canvas.parentNode) {
+                    refs.canvas.parentNode.insertBefore(shell, refs.canvas);
+                }
+                shell.appendChild(refs.canvas);
+            }
+            refs.shell = shell;
+        }
+
+        shell.style.width = Math.round(state.canvas.w * state.zoom) + 'px';
+        shell.style.height = Math.round(state.canvas.h * state.zoom) + 'px';
+
+        refs.stage.style.removeProperty('width');
+        refs.stage.style.removeProperty('height');
 
         if (refs.zoomValue) {
             refs.zoomValue.textContent = Math.round(state.zoom * 100) + '%';
@@ -1663,6 +1691,7 @@
         refs.area = qs('[data-plan-area]');
         refs.stage = qs('[data-plan-stage]');
         refs.canvas = qs('[data-plan-canvas]');
+        refs.shell = qs('.siqo-plan-shell');
         refs.zones = qs('[data-plan-zones]');
         refs.grid = qs('[data-plan-grid]');
         refs.tabs = qs('[data-plan-tabs]');

@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.15
+Stable tag: 1.2.16
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,12 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.16 =
+* FIX: the map toolbar floated over the tables. Moving it inside the stage gave it `position:sticky; top:76px`, so it covered 4 of 6 tables and swallowed clicks. It is now a static row at the top of the stage: measured 0 tables covered.
+* FIX: zoom was fake. `transform: scale()` does not occupy layout space, so the canvas stayed 864px wide and "zoom" resized the window instead of enlarging the tables. The canvas now sits in a shell that declares the scaled size: going 90% -> 100% makes a table grow from 99 to 110px.
+* FIX: the order history was painted `--fo-tab-3`, which on this site is `#9300f5` (electric purple): every history row was a solid violet block. Rows are now cream on white with a coloured left border.
+* The toolbar was reduced from 166px to under 100px by shortening two labels and moving the floor tabs to their own compact row.
 
 = 1.2.15 =
 * FIX: the order history was global instead of per table. The style rule `#SIQO_Front_Content .fo_order_table_story { display:flex !important }` beat the inline `display:none` that the per-table filter writes on the rows of the other tables, so opening table 2 showed the orders of 1, 3 and 4. The flex layout now applies only to rows that are not hidden.

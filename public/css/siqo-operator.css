@@ -3470,12 +3470,17 @@ body.siqo-story-open {
     line-height: 1.2;
 }
 
-#SIQO_Front_Content .fo_order_table_story {
+#SIQO_Front_Content .fo_tab_prod_story {
     /*
-     * display:flex !important qui vinceva sul display:none inline che il
-     * filtro per tavolo applica alle righe degli altri tavoli: lo storico
-     * restava globale. Il flex lo applichiamo solo alle righe visibili.
+     * La regola del tema colorava TUTTE le righe dello storico con
+     * var(--fo-tab-3), che su questo sito è #9300f5 (viola elettrico):
+     * il pannello diventava un blocco colorato che copriva la vista.
      */
+    background-color: #fffdf9 !important;
+    border-left: 3px solid var(--siqo-terracotta) !important;
+}
+
+#SIQO_Front_Content .fo_order_table_story {
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
@@ -4012,7 +4017,89 @@ body.siqo-story-open {
     outline-offset: 3px;
 }
 
-/* La toolbar deve restare compatta e su una riga sola quando c'è spazio. */
+/* La toolbar sta DENTRO lo stage ma NON deve galleggiare sopra i tavoli:
+   position:sticky + top la faceva sovrapporre alle card, rendendo impossibile
+   cliccarle. Ora è una riga statica in cima allo stage. */
+#SIQO_Front_Content .siqo-plan-stage > .siqo-plan-toolbar {
+    position: static !important;
+    top: auto !important;
+    z-index: 1 !important;
+    flex: 0 0 auto;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0 !important;
+    padding: 8px 12px !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid var(--siqo-sand);
+    background: #fffdf9;
+    box-shadow: none;
+}
+
+/* I tab dei piani vanno su una riga propria, sotto i comandi: così la toolbar
+   resta alta una sola riga e non ruba spazio alla mappa. */
+#SIQO_Front_Content .siqo-plan-toolbar {
+    flex-wrap: wrap !important;
+    row-gap: 6px;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-tabs {
+    flex: 1 1 100% !important;
+    order: 50;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px;
+    margin: 0 !important;
+    padding: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-tabs button {
+    padding: 3px 9px !important;
+    font-size: 11px !important;
+    white-space: nowrap;
+    flex: 0 0 auto;
+}
+
+/* Lo status è un messaggio, non deve occupare una riga. */
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-status {
+    flex: 1 1 100%;
+    order: 99;
+    min-height: 0;
+    font-size: 11px;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-status:empty {
+    display: none !important;
+}
+
+/* Lo stage non deve avere larghezza/altezza forzate: le scrive il JS per lo
+   zoom, ma il contenitore deve restare fluido nel pannello. */
+#SIQO_Front_Content .siqo-plan-area {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#SIQO_Front_Content .siqo-plan-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    height: auto !important;
+    max-height: calc(100dvh - 220px);
+    overflow: auto;
+    box-sizing: border-box;
+}
+
+#SIQO_Front_Content .siqo-plan-stage > .siqo-plan-canvas {
+    flex: 0 0 auto;
+    margin: 0;
+}
 #SIQO_Front_Content .siqo-plan-toolbar {
     flex-wrap: wrap;
     gap: 8px;
@@ -4052,4 +4139,18 @@ body.siqo-story-open {
     font-size: 12px;
     font-weight: 700;
     color: var(--siqo-muted);
+}
+
+/* Guscio del canvas: dichiara l'ingombro scalato, così lo zoom ingrandisce
+   davvero la mappa invece di ridimensionare il contenitore. */
+.siqo-plan-shell {
+    position: relative;
+    flex: 0 0 auto;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.siqo-plan-stage:fullscreen .siqo-plan-shell,
+.siqo-plan-stage:-webkit-full-screen .siqo-plan-shell {
+    margin: 0;
 }

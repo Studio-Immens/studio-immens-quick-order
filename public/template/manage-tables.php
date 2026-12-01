@@ -125,7 +125,7 @@ function SIQO_manage_table( $embedded = false ){
                 <button type="button" class="is-active" data-plan-view="grid" aria-pressed="true"><?php esc_html_e( 'Griglia', 'studio-immens-quick-order' ); ?></button>
                 <button type="button" data-plan-view="plan" aria-pressed="false"><?php esc_html_e( 'Disposizione', 'studio-immens-quick-order' ); ?></button>
             </div>
-            <button type="button" class="siqo-plan-edit" data-plan-edit aria-pressed="false"><?php esc_html_e( 'Modifica disposizione', 'studio-immens-quick-order' ); ?></button>
+            <button type="button" class="siqo-plan-edit" data-plan-edit aria-pressed="false" title="<?php esc_attr_e( 'Modifica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Modifica', 'studio-immens-quick-order' ); ?></button>
             <button type="button" class="siqo-plan-manage" data-plan-manage aria-expanded="false" aria-controls="siqo-plan-manager"><?php esc_html_e( 'Gestisci', 'studio-immens-quick-order' ); ?></button>
             <div class="siqo-plan-zoom" role="group" aria-label="<?php esc_attr_e( 'Zoom', 'studio-immens-quick-order' ); ?>">
                 <button type="button" data-plan-zoom="out" aria-label="<?php esc_attr_e( 'Riduci zoom', 'studio-immens-quick-order' ); ?>">&minus;</button>
@@ -133,7 +133,7 @@ function SIQO_manage_table( $embedded = false ){
                 <button type="button" data-plan-zoom="in" aria-label="<?php esc_attr_e( 'Aumenta zoom', 'studio-immens-quick-order' ); ?>">+</button>
                 <button type="button" data-plan-zoom="fit"><?php esc_html_e( 'Adatta', 'studio-immens-quick-order' ); ?></button>
             </div>
-            <button type="button" data-plan-reload><?php esc_html_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?></button>
+            <button type="button" data-plan-reload title="<?php esc_attr_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ricarica', 'studio-immens-quick-order' ); ?></button>
             <button type="button" data-plan-fullscreen aria-pressed="false" title="<?php esc_attr_e( 'Mappa a schermo intero', 'studio-immens-quick-order' ); ?>">
                 <span class="dashicons dashicons-fullscreen-alt2" aria-hidden="true"></span>
                 <span class="siqo-plan-fullscreen-label"><?php esc_html_e( 'Mappa intera', 'studio-immens-quick-order' ); ?></span>
