@@ -15,6 +15,44 @@
     --siqo-shadow: 0 18px 50px -28px rgba(28, 23, 20, 0.45);
 }
 
+/*
+ * Il plugin "vecchio stile" (quello del tema) usa variabili pensate per un
+ * gestionale su fondo scuro: --fo-tab-3 e' #9300f5 (viola elettrico),
+ * --fo-tab-5 e' #1a63f4 (blu elettrico), --fo-invert-color #0091ff.
+ * Bastava una sola classe (fo_tab_prod_story, fo_story_menu_ajax,
+ * FO_story_background...) perche' lo storico diventasse blu o viola.
+ *
+ * Qui le riallineo alla palette del bistrot, cosi' anche il codice legacy
+ * (che non possiamo riscrivere tutto) resta coerente col design.
+ */
+#SIQO_Front_Content,
+body:has(#SIQO_Front_Content) {
+    --fo-tab-1: #2f7a3f;
+    --fo-tab-2: #b4453a;
+    --fo-tab-3: #a6462f;
+    --fo-tab-4: #c98a00;
+    --fo-tab-5: #a6462f;
+    --fo-tab-6: #2f7a3f;
+    --fo-invert-color: #a6462f;
+    --fo-modified: #c98a00;
+    --fo-bg3-color: #f0e9df;
+    --fo-bg4-color: #f7f2ec;
+    --fo-bg5-color: #fffdf9;
+    --fo-text-color: #1c1714;
+    --fo-main-color: #e6ddd2;
+}
+
+/*
+ * Nessun testo del gestionale deve diventare blu quando viene selezionato:
+ * il tema impone `body ::selection` con il suo colore, che sulle righe dello
+ * storico si legge come un blocco acceso.
+ */
+#SIQO_Front_Content ::selection,
+body:has(#SIQO_Front_Content) ::selection {
+    background: rgba(166, 70, 47, 0.22) !important;
+    color: #1c1714 !important;
+}
+
 html.siqo-operator-mode,
 html.siqo-operator-mode body {
     background: var(--siqo-cream) !important;
@@ -1025,6 +1063,17 @@ body.siqo-table-open .FO_flash_tab_order_container {
 #SIQO_Front_Content .fo_tab_col_3 {
     display: flex !important;
     flex-direction: column;
+    /*
+     * `flex-wrap: nowrap` e' OBBLIGATORIO.
+     *
+     * Il CSS base lasciava `flex-wrap: wrap`: quando il contenuto della colonna
+     * era piu' alto della colonna stessa (tastierino su schermi bassi) il
+     * browser creava una SECONDA colonna dentro la prima. Gli elementi
+     * finivano sovrapposti (display sopra i tasti 7 8 9) e parte dei numeri
+     * risultava invisibile o non cliccabile.
+     */
+    flex-wrap: nowrap !important;
+    align-items: stretch;
     align-self: flex-start;
     gap: 9px;
     min-height: 0;
@@ -1032,6 +1081,13 @@ body.siqo-table-open .FO_flash_tab_order_container {
     margin: 0 !important;
     padding: 13px !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
+    /*
+     * `overscroll-behavior: contain` evita che lo scroll del tastierino
+     * "trascini" la pagina sotto: su mobile e' la causa piu' comune di tasti
+     * che sembrano sparire mentre si digita.
+     */
+    overscroll-behavior: contain;
     border: 1px solid var(--siqo-sand) !important;
     border-radius: 16px !important;
     background: var(--siqo-white) !important;
@@ -1238,6 +1294,16 @@ body.siqo-table-open .FO_flash_tab_order_container {
     flex: 0 0 auto;
     width: 100% !important;
     height: 48px !important;
+    /*
+     * Il display veniva posizionato SOPRA la prima riga del tastierino
+     * (stessa coordinata, 48px di sovrapposizione): i tasti 7 8 9 restavano
+     * coperti e sembrava che il tastierino non ci fosse. Un elemento della
+     * colonna non deve sovrapporsi al successivo.
+     */
+    position: relative !important;
+    inset: auto !important;
+    z-index: 1;
+    order: -1;
     margin: 0 !important;
     padding: 0 12px !important;
     border: 1px solid var(--siqo-sand) !important;
@@ -1256,20 +1322,30 @@ body.siqo-table-open .FO_flash_tab_order_container {
     /*
      * Righe fluide: prima erano fisse a 46px e, su schermi bassi, il tastierino
      * (6 righe + display) usciva dalla viewport e i numeri sparivano.
-     * Ora l'altezza si adatta allo spazio disponibile, con un minimo toccabile.
+     *
+     * ATTENZIONE, qui c'era il vero bug del tastierino che "sparisce":
+     * `height:100%` + `overflow:hidden` costringevano 5 righe di tasti in un box
+     * piu' basso delle righe stesse. Il browser le disegnava oltre il bordo e
+     * `overflow:hidden` le tagliava a meta': su un telefono in orizzontale
+     * restavano visibili solo 6 tasti su 15 (0, virgola, backspace e invio
+     * sparivano del tutto).
+     *
+     * Un tastierino non deve MAI comprimersi: l'altezza la detta il contenuto
+     * (5 righe da almeno 42px) e, se non ci sta, ad adattarsi e' la colonna che
+     * scorre. Cosi' i numeri ci sono sempre, su qualunque dispositivo.
      */
-    grid-auto-rows: minmax(34px, 1fr);
-    align-content: stretch;
+    grid-auto-rows: minmax(42px, auto);
+    align-content: start;
     gap: 5px;
-    flex: 1 1 auto !important;
+    flex: 0 0 auto !important;
     width: 100% !important;
     min-height: 0 !important;
-    height: 100% !important;
-    max-height: 100%;
+    height: auto !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     background: transparent !important;
-    overflow: hidden;
+    overflow: visible !important;
 }
 
 #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_keyboard_row {
@@ -1822,13 +1898,23 @@ body.siqo-table-open .FO_flash_tab_order_container {
         inset: auto 0 0 0 !important;
         z-index: 1001;
         display: none !important;
+        flex-wrap: nowrap !important;
+        flex-direction: column !important;
         width: 100% !important;
-        max-height: 72dvh;
+        /*
+         * `max-height: 72dvh` senza un minimo rendeva la colonna piu' bassa
+         * del tastierino (5 righe). Su un telefono in orizzontale restavano
+         * ~270px per un contenuto di ~430px e i tasti venivano tagliati.
+         * Il minimo garantisce almeno 4 righe toccabili; il resto si scorre.
+         */
+        min-height: min(58dvh, 320px);
+        max-height: 82dvh;
         padding: 13px 13px calc(13px + env(safe-area-inset-bottom)) !important;
         border: 0 !important;
         border-radius: 20px 20px 0 0 !important;
         box-shadow: 0 -14px 46px rgba(28, 23, 20, 0.32);
         overflow-y: auto !important;
+        overscroll-behavior: contain;
     }
 
     #SIQO_Front_Content .fo_tab_col_2[fo_show="show"],
@@ -3512,26 +3598,60 @@ body.siqo-story-open {
  * L'hover è ciò che "distrugge il design": la regola del tema
  * `.fo_button:hover { background: var(--fo-bg3-color) }` (#303030) rendeva le
  * righe dello storico scure con testo scuro, quindi illeggibili e fuori palette.
- * Nello storico l'hover deve solo accennare, restando coerente col resto.
+ *
+ * Ora lo storico NON cambia colore al passaggio del mouse: le righe restano
+ * esattamente come sono. Un elenco di ordini non deve "accendersi" quando ci
+ * passi sopra, deve solo essere leggibile.
  */
 #SIQO_Front_Content .fo_column_story .fo_order_table_story:hover,
 #SIQO_Front_Content .fo_column_story .fo_order_table_story:focus,
 #SIQO_Front_Content .fo_column_story .fo_order_table_story:focus-visible,
+#SIQO_Front_Content .fo_column_story .fo_order_table_story:active,
 #SIQO_Front_Content .fo_column_story .fo_tab_prod_story:hover,
-#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:focus {
-    background: #f6efe5 !important;
+#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:focus,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:focus-visible,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod_story:active {
+    background: #f0e9df !important;
+    background-color: #f0e9df !important;
     background-image: none !important;
     color: var(--siqo-espresso) !important;
-    box-shadow: inset 0 0 0 1px rgba(166, 70, 47, 0.35);
+    box-shadow: none !important;
+    outline: none !important;
+    transform: none !important;
 }
 
 /* Anche le righe degli articoli dentro il dettaglio ordine non devono
-   diventare scure al passaggio del mouse. */
+   diventare scure (o blu) al passaggio del mouse. */
 #SIQO_Front_Content .fo_column_story .fo_tab_prod:hover,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod:focus,
+#SIQO_Front_Content .fo_column_story .fo_tab_prod:focus-visible,
 #SIQO_Front_Content .fo_list_items > *:hover,
 #SIQO_Front_Content .fo_flex.fo_list_items > div:hover {
     background: #faf6f0 !important;
+    background-image: none !important;
     color: var(--siqo-espresso) !important;
+    box-shadow: none !important;
+    outline: none !important;
+    transform: none !important;
+}
+
+/*
+ * Nessuna traccia blu/viola dalle classi legacy dello storico.
+ * `fo_story_menu_ajax` colorava il bordo con --fo-tab-5 (#1a63f4) e
+ * `FO_story_background` dipingeva un gradiente con --fo-tab-3 (#9300f5):
+ * entrambi erano "un pugno in un occhio".
+ */
+#SIQO_Front_Content .fo_column_story .fo_story_menu_ajax,
+#SIQO_Front_Content .fo_column_story .fo_story_menu_ajax:hover {
+    border-color: var(--siqo-sand) !important;
+    background-color: #f0e9df !important;
+    background-image: none !important;
+}
+
+#SIQO_Front_Content .FO_story_background,
+#SIQO_Front_Content .FO_new_background {
+    background: transparent !important;
+    background-image: none !important;
 }
 
 #SIQO_Front_Content .fo_order_table_story {
@@ -3618,6 +3738,61 @@ body.siqo-story-open {
 
 #SIQO_Front_Content .fo_tab_calc_keyboard {
     margin-top: auto;
+}
+
+/*
+ * Schermi bassi (telefono in orizzontale, finestre piccole).
+ *
+ * Il minimo di 42px per riga e' comodo con il dito, ma su ~375px di altezza
+ * significava 5 righe da 42px + display + intestazione: il tastierino non ci
+ * stava e si vedeva solo la prima fila. Qui le righe si stringono quanto basta
+ * per stare tutte dentro la colonna, senza togliere nessun tasto.
+ */
+@media (max-height: 480px) {
+    /*
+     * Su un telefono in orizzontale la colonna e' alta ~300px: i 140px
+     * riservati al footer lasciavano ~160px utili, meno del tastierino.
+     * Qui il margine si riduce all'altezza reale del footer.
+     */
+    #SIQO_Front_Content .fo_tab_col_2[fo_show="show"],
+    #SIQO_Front_Content .fo_tab_col_3[fo_show="show"] {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+        max-height: 96dvh !important;
+        min-height: 0 !important;
+    }
+
+    #SIQO_Front_Content .fo_tab_calc_keyboard {
+        grid-auto-rows: minmax(28px, auto);
+        gap: 3px;
+    }
+
+    #SIQO_Front_Content .fo_tab_col_3 .fo_tab_calc_keyboard_key,
+    #SIQO_Front_Content .fo_tab_col_3 .fo_tab_calc_keyboard_special {
+        height: 30px !important;
+        min-height: 30px !important;
+        font-size: 14px !important;
+        border-radius: 7px !important;
+    }
+
+    #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_display {
+        height: 32px !important;
+        font-size: 15px !important;
+    }
+
+    #SIQO_Front_Content .fo_tab_col_3 > .siqo-sheet-head {
+        display: none !important;
+    }
+
+    #SIQO_Front_Content .fo_tab_col_3 > .fo_tab_calc_keyboard_row {
+        margin-bottom: 2px !important;
+        min-height: 0 !important;
+        height: 34px !important;
+    }
+
+    #SIQO_Front_Content .fo_tab_col_3 {
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom)) !important;
+        gap: 4px !important;
+    }
 }
 
 @media (max-height: 720px) {

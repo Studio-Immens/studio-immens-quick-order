@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.17
+Stable tag: 1.2.18
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,16 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.18 =
+* FIX: the numeric keypad lost its numbers. The keyboard had `height:100%` + `overflow:hidden`, so 5 rows of 42px were drawn into a shorter box and clipped: on a phone in landscape only 6 of 15 keys were visible and `0`, `.`, backspace and confirm disappeared entirely. The keyboard now sets its own height and the column scrolls instead of the keys being cut.
+* FIX: the price display overlapped the keyboard by 48px (both started at the same coordinate), so `7 8 9` were covered and not clickable. The column was also `flex-wrap: wrap`, which created a second internal column whenever the content was taller than the panel. Both are now pinned: single column, no overlap.
+* FIX: on a landscape phone the panel reserved 140px for the footer on a ~300px panel, leaving no room for the keys. Under 480px of height the keyboard switches to a compact mode (30px keys, no sheet header) and all 15 keys are shown.
+* FIX: the order history turned blue on hover. The Pro script painted rows with `var(--fo-tab-5)`, which is `#1a63f4` on this site. Removed.
+* FIX: history rows also had `border-color: var(--fo-tab-5)` via the `fo_story_menu_ajax` class and a violet gradient via `FO_story_background` (`--fo-tab-3`, `#9300f5`). Both neutralised.
+* CHANGE: the history list no longer changes colour on hover at all. It used to jump to a different background (and, through the theme, to a dark one) whenever the mouse passed over a row. A list of orders should not light up; it just has to be readable.
+* CHANGE: the legacy `--fo-*` colour tokens (`--fo-tab-3` violet, `--fo-tab-5` blue, `--fo-invert-color` cyan) are realigned to the bistrot palette inside the plugin container, so no box (history, tables, legacy components) can ever paint itself electric blue or violet again.
+* FIX: text selection inside the operator used the theme selection colour; it now uses the palette.
 
 = 1.2.17 =
 * FIX: the tables toolbar disappeared when switching to grid view. It lived inside `.siqo-plan-area`, which is hidden in grid mode. The toolbar is now an independent bar, visible in both views and in fullscreen (the script moves it inside the stage only while fullscreen is active).
