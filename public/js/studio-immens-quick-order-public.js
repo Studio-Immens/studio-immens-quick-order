@@ -3004,12 +3004,17 @@ function SIQO_toggle_inverted_checkbox(input){
 	}
 }
 function SIQO_customer_pay(input){
+	/*
+	 * Classe invece di slideUp/slideDown: jQuery ripristina `display:block`
+	 * inline, che sovrascriveva il grid/flex del pannello. Con la classe lo
+	 * stato è deterministico e il blocco "Nuovo cliente" sparisce davvero.
+	 */
 	if ( jQuery(input).is(":checked") ) {
-		jQuery('.fot_pay_new_customer').slideUp();
-		jQuery('.fot_pay_search_customer').slideDown();
-	} else{
-		jQuery('.fot_pay_new_customer').slideDown();
-		jQuery('.fot_pay_search_customer').slideUp();
+		jQuery('.fot_pay_new_customer').css('display', '').addClass('siqo-pay-hidden');
+		jQuery('.fot_pay_search_customer').css('display', '').removeClass('siqo-pay-hidden');
+	} else {
+		jQuery('.fot_pay_new_customer').css('display', '').removeClass('siqo-pay-hidden');
+		jQuery('.fot_pay_search_customer').css('display', '').addClass('siqo-pay-hidden');
 	}
 }
 

@@ -5554,7 +5554,7 @@ function SIQO_pay_this_order_tab(){
 
 				<div class="fot_pay_search_customer" style="display:none;">
 					<strong><?php esc_html_e('Cerca un cliente','studio-immens-quick-order');?></strong>
-					<input type="search" onkeyup="SIQO_search_for_target(this,'.FO_customer_target_search');jQuery('.FO_customer_list').show()" onclick="SIQO_search_for_target(this,'.FO_customer_target_search');jQuery('.FO_customer_list').show()" class="focatsearchall FO_list_height" style="width: 200px!important;" placeholder="<?php esc_html_e('Cerca cliente...','studio-immens-quick-order' );?>">
+					<input type="search" onkeyup="SIQO_search_for_target(this,'.FO_customer_target_search');jQuery('.FO_customer_list').show()" onclick="SIQO_search_for_target(this,'.FO_customer_target_search');jQuery('.FO_customer_list').show()" class="focatsearchall FO_list_height" placeholder="<?php esc_html_e('Cerca cliente...','studio-immens-quick-order' );?>">
 					<div class="FO_clear_input" onclick="jQuery(this).prev().val('');jQuery(this).next().hide();">X</div>
 
 					<div class="FO_customer_list" style="display:none;">

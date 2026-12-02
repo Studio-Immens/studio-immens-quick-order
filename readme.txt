@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.26
+Stable tag: 1.2.27
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,11 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.27 =
+* FIX: payment panel — the "Nuovo cliente" block stayed visible when "Cliente esistente" was checked. The CSS forced `display: grid !important`, which beat jQuery's `slideUp()`. The switch now uses a class, so the block really hides and the customer search takes its place.
+* FIX: payment panel — product names were unreadable because they inherited the 8-direction black text-shadow (and absolute positioning) of `.fo_text_fix`. Names are now static, with no shadow, and read cleanly on the cream row.
+* FIX: payment panel — the delete (trash) button was auto-placed by the grid and landed in the wrong cell. It is now pinned to the last column, vertically centred.
 
 = 1.2.26 =
 * NEW: the lifecycle commands in the table panel footer are always visible and shorter: LIBERA, PAGA and APRI/CHIUDI. APRI opens the table for customer orders coming from the QR menu; CHIUDI ends the session. LIBERA and PAGA dim (but stay in place) when the table is free.
