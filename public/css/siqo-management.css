@@ -1488,11 +1488,12 @@ body.siqo-customer-mode .entry-content {
 .siqo-plan-canvas .fo_table_cell:focus-visible {
 	outline: 2px solid #1f6feb;
 }
-/* keep the plan toolbar reachable under the sticky app header */
+/* La toolbar scorre con la pagina: non deve restare incollata in alto.
+   Su mobile, da sticky, occupava quasi tutto lo schermo e copriva la mappa. */
 .siqo-plan-toolbar {
-	position: sticky;
-	top: 76px;
-	z-index: 9;
+	position: relative;
+	top: auto;
+	z-index: 1;
 	background: var(--siqo-bg, #f7efe5);
 	padding-bottom: 12px;
 }

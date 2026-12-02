@@ -19,6 +19,7 @@ class SIQO_Management {
 		add_action( 'admin_menu', array( __CLASS__, 'admin_menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'handle_settings_save' ) );
 		add_action( 'admin_init', array( __CLASS__, 'redirect_legacy_pages' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'redirect_standalone_tables' ) );
 		add_action( 'admin_post_siqo_create_pages', array( __CLASS__, 'handle_create_pages' ) );
 		add_action( 'wp_ajax_siqo_management_dashboard', array( __CLASS__, 'ajax_dashboard' ) );
 		add_action( 'wp_ajax_siqo_save_table_layout', array( __CLASS__, 'ajax_save_table_layout' ) );
@@ -27,8 +28,30 @@ class SIQO_Management {
 		add_filter( 'siqo_management_modules', array( __CLASS__, 'default_modules' ) );
 	}
 
-	public static function install() {
-		self::ensure_page();
+	/**
+	 * La pagina autonoma /manage-tables/ è stata assorbita da Gestione → Sala.
+	 * Vecchi link e segnalibri vengono portati lì, senza duplicare la pagina.
+	 */
+	public static function redirect_standalone_tables() {
+		if ( is_admin() || wp_doing_ajax() ) {
+			return;
+		}
+
+		$request_path = isset( $_SERVER['REQUEST_URI'] )
+			? (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH )
+			: '';
+
+		$is_standalone = is_page( 'manage-tables' ) || ( is_404() && false !== strpos( $request_path, 'manage-tables' ) );
+
+		if ( ! $is_standalone ) {
+			return;
+		}
+
+		wp_safe_redirect( self::page_url( array( 'view' => 'tables' ) ), 302 );
+		exit;
+	}
+
+	public static function install() {		self::ensure_page();
 		update_option( 'siqo_management_db_version', self::PAGE_VERSION );
 	}
 

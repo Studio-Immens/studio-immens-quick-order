@@ -181,6 +181,36 @@
         }
     }
 
+    /*
+     * Toccando "Avvia ordine" a carrello vuoto il tocco veniva ignorato in
+     * silenzio: sembrava che gli ordini non funzionassero. Ora il motivo
+     * compare sotto la barra per qualche secondo.
+     */
+    var cartHintTimer = null;
+    function showCartHint() {
+        var footer = document.querySelector('.FO_flash_tab_footer');
+        if (!footer) {
+            return;
+        }
+
+        var hint = footer.querySelector('.siqo-footer-hint');
+        if (!hint) {
+            hint = document.createElement('p');
+            hint.className = 'siqo-footer-hint';
+            footer.appendChild(hint);
+        }
+
+        hint.textContent = 'Aggiungi almeno un articolo: tocca un prodotto dal menu.';
+        hint.classList.add('is-visible');
+
+        if (cartHintTimer) {
+            window.clearTimeout(cartHintTimer);
+        }
+        cartHintTimer = window.setTimeout(function () {
+            hint.classList.remove('is-visible');
+        }, 3200);
+    }
+
     function updateVariantState() {
         var $col = $('#SIQO_Front_Content .fo_tab_col_2');
         if (!$col.length) {
@@ -689,6 +719,7 @@
             if (event.target.closest('.siqo-pay-disabled')) {
                 event.preventDefault();
                 event.stopImmediatePropagation();
+                showCartHint();
                 return;
             }
 

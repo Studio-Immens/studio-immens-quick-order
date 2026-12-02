@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.31
+Stable tag: 1.2.34
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,18 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.32 =
+* NEW: the standalone /manage-tables/ page is retired. Table management lives only in Gestione → Sala; the old URL now redirects there (302), so bookmarks and old links keep working and there is no second page to maintain.
+* FIX: the table toolbar (Griglia/Disposizione/Modifica/zoom/…) no longer sticks to the top. It scrolls with the page: on mobile it was covering almost the whole screen and hiding the map.
+
+= 1.2.34 =
+* FIX: staff with a plugin role (worker/supervisor/manager) but a WordPress "customer" account could not create orders, clear or pay a table, or update the stations: a security guard on the AJAX endpoints only accepted the WordPress `manage_woocommerce` capability, which only administrators and shop managers have. The guard now falls back to the plugin's own capabilities (`manage_tables`, `view_stations`), so the plugin roles actually work.
+* FIX: tapping "Avvia ordine" with an empty cart was silently ignored; now a short message explains that a product must be added first.
+
+= 1.2.33 =
+* FIX: the table toolbar scrolls with the page (it was sticky and on mobile covered almost the whole screen).
+* NEW: the standalone /manage-tables/ page redirects to Gestione → Sala; there is only one place to manage tables.
 
 = 1.2.31 =
 * NEW: order status is now per preparation point. An order that touches Bar and Cucina has two independent states: the bar can be "Pronto" while the kitchen is still "In preparazione". Each station row has its own badge, its own next-step button and a back arrow; the header summarises "2/3 consegnati". A "Tutto consegnato" button closes every station in one tap.

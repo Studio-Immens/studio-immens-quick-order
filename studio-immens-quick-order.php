@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Studio Immens Quick Order
  * Plugin URI:        https://github.com/Studio-Immens/studio-immens-quick-order
  * Description:       Manage restaurant orders, tables, kitchen stations, QR menus and table sessions from WooCommerce.
- * Version:           1.2.31
+ * Version:           1.2.34
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Studio Immens
@@ -44,7 +44,7 @@ define( 'SIQO_PLUGIN_FILE', __FILE__ );
  * Currently plugin version.
  * Start at version 1.0.0
  */
-define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.31' );
+define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.34' );
 
 /**
  * Currently database version for siqo_meta table.
@@ -248,9 +248,40 @@ if ( ! function_exists( 'siqo_ajax_capability_guard' ) ) {
 		}
 		$capability = $guards[ $action ];
 		$allowed    = current_user_can( $capability );
-		if ( ! $allowed && 'manage_tables' === $capability && class_exists( 'SIQO_Management' ) ) {
-			$allowed = SIQO_Management::can( $capability );
+
+		/*
+		 * I ruoli del plugin (worker/supervisor/manager) non hanno i permessi
+		 * WooCommerce: senza questo fallback solo gli amministratori potevano
+		 * creare ordini, incassare o gestire i reparti.
+		 */
+		if ( ! $allowed && class_exists( 'SIQO_Management' ) ) {
+			$plugin_caps = array(
+				'siqo_flash_list_order_ajax'            => 'manage_tables',
+				'SIQO_flash_tab_order_ajax'             => 'manage_tables',
+				'SIQO_flash_tab_clear_table'            => 'manage_tables',
+				'SIQO_flash_tab_clear_all_tables'       => 'manage_tables',
+				'SIQO_flash_tab_pay_ajax'               => 'manage_tables',
+				'SIQO_pay_coupon_quote'                 => 'manage_tables',
+				'SIQO_get_order_info_button_tab_string' => 'manage_tables',
+				'SIQO_check_for_orders'                 => 'manage_tables',
+				'SIQO_ajax_change_order_status'         => 'manage_tables',
+				'SIQO_station_orders'                   => 'view_stations',
+				'SIQO_station_update_status'            => 'view_stations',
+				'siqo_order_approve'                    => 'view_stations',
+				'siqo_order_reject'                     => 'view_stations',
+				'siqo_table_open'                       => 'manage_tables',
+				'siqo_table_close'                      => 'manage_tables',
+				'siqo_station_order_stage'              => 'view_stations',
+				'siqo_station_qr'                       => 'manage_tables',
+			);
+
+			if ( isset( $plugin_caps[ $action ] ) ) {
+				$allowed = SIQO_Management::can( $plugin_caps[ $action ] );
+			} elseif ( 'manage_tables' === $capability ) {
+				$allowed = SIQO_Management::can( 'manage_tables' );
+			}
 		}
+
 		if ( ! $allowed ) {
 			wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
 		}
