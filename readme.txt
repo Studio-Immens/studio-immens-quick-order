@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.25
+Stable tag: 1.2.26
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,11 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.26 =
+* NEW: the lifecycle commands in the table panel footer are always visible and shorter: LIBERA, PAGA and APRI/CHIUDI. APRI opens the table for customer orders coming from the QR menu; CHIUDI ends the session. LIBERA and PAGA dim (but stay in place) when the table is free.
+* NEW: table cards show whether the table is open or closed ("Aperto"/"Chiuso") next to the free/occupied state, both in grid and in map view.
+* NEW: the session bar listing every table with its Apri/Chiudi toggle is now rendered on the /manage-tables/ operator page too, not only inside Gestione → Sala. Opening or closing from the bar updates the matching card and the panel button instantly.
 
 = 1.2.25 =
 * FIX: the dashboard hero title ("Natilla Bistrot") was black on the dark gradient. The theme forces `#1C1714` on every `h1`, which won over the white inherited from `.siqo-hero`. The hero title is now explicitly white.

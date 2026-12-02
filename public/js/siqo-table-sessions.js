@@ -21,6 +21,44 @@
         }
     }
 
+    /*
+     * Tiene allineate le card dei tavoli (e il footer del pannello ordine)
+     * quando l'apertura viene cambiata dalla barra.
+     */
+    function syncCards(tableId, isActive) {
+        if (!tableId) {
+            return;
+        }
+
+        Array.prototype.forEach.call(document.querySelectorAll('.fo_table_cell[fo_tableid="' + tableId + '"]'), function (card) {
+            card.setAttribute('data-session-active', isActive ? '1' : '0');
+            var badge = card.querySelector('.fo_session_state');
+            if (badge) {
+                badge.classList.toggle('is-open', isActive);
+                badge.textContent = isActive
+                    ? (card.getAttribute('data-session-open-label') || 'Aperto')
+                    : (card.getAttribute('data-session-closed-label') || 'Chiuso');
+            }
+        });
+
+        var footer = document.querySelector('.FO_flash_tab_footer');
+        var footerButton = footer ? footer.querySelector('.fo_session_button') : null;
+        var currentInput = document.querySelector('input[name="table_ID"]');
+        if (!footerButton || !currentInput || String(currentInput.value) !== String(tableId)) {
+            return;
+        }
+
+        footerButton.setAttribute('data-active', isActive ? '1' : '0');
+        footerButton.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        footerButton.classList.toggle('is-open-session', isActive);
+        var label = footerButton.querySelector('.fo_session_button_label');
+        if (label) {
+            label.textContent = isActive
+                ? (footer.getAttribute('data-label-close') || 'CHIUDI')
+                : (footer.getAttribute('data-label-open') || 'APRI');
+        }
+    }
+
     function request(bar, data) {
         var body = new FormData();
 
@@ -80,6 +118,7 @@
 
             setStatus(bar, isActive ? 'Tavolo aperto.' : 'Tavolo chiuso.', false);
             syncCloseAll(bar);
+            syncCards(chip.getAttribute('data-table-id') || '', isActive);
         }).catch(function (error) {
             setStatus(bar, error.message || 'Errore di comunicazione.', true);
         }).then(function () {
@@ -114,6 +153,7 @@
             Array.prototype.forEach.call(bar.querySelectorAll('.siqo-table-chip'), function (chip) {
                 chip.classList.remove('is-active');
                 chip.setAttribute('data-expires', '');
+                syncCards(chip.getAttribute('data-table-id') || '', false);
 
                 var toggle = chip.querySelector('.siqo-table-toggle');
                 if (toggle) {

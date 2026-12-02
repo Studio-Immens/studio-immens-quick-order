@@ -234,7 +234,12 @@ class SIQO_Management {
 			siqo_station_enqueue_assets();
 		}
 
-		if ( is_page( self::PAGE_SLUG ) && isset( $_GET['view'] ) && 'tables' === sanitize_key( wp_unslash( $_GET['view'] ) ) ) {
+		$is_tables_view = is_page( self::PAGE_SLUG ) && isset( $_GET['view'] ) && 'tables' === sanitize_key( wp_unslash( $_GET['view'] ) );
+		if ( ! $is_tables_view && ! is_page( self::PAGE_SLUG ) && false !== strpos( $content, 'SIQO_manage_tables_section' ) ) {
+			$is_tables_view = true; // barra sessioni anche nella pagina operatore /manage-tables/
+		}
+
+		if ( $is_tables_view ) {
 			wp_enqueue_script(
 				'siqo-table-sessions',
 				plugins_url( 'public/js/siqo-table-sessions.js', SIQO_PLUGIN_FILE ),

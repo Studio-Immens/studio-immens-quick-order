@@ -4533,3 +4533,231 @@ body.siqo-story-open {
 #SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .siqo-plan-chairs {
     z-index: 1;
 }
+
+/* ---------- stato apertura tavolo (sessione clienti) ---------- */
+
+#SIQO_Front_Content .fo_session_state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    align-self: flex-start;
+    margin-top: 5px;
+    padding: 3px 8px;
+    border: 1px solid #e2d8ca;
+    border-radius: 999px;
+    background: #f4eee6;
+    color: #6f6258;
+    font-size: 9px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+#SIQO_Front_Content .fo_session_state::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.7;
+}
+
+#SIQO_Front_Content .fo_session_state.is-open {
+    border-color: #cbe3c3;
+    background: var(--siqo-green-soft);
+    color: #1e6b12;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_session_state {
+    position: relative;
+    z-index: 2;
+    margin-top: 2px;
+    padding: 2px 6px;
+    font-size: 8px;
+}
+
+/* ---------- bottone APRI/CHIUDI nel footer ---------- */
+
+.FO_flash_tab_footer .fo_session_button {
+    display: flex !important;
+    border-color: #e2d8ca !important;
+    background: #fff !important;
+    color: var(--siqo-espresso, #1c1714) !important;
+}
+
+.FO_flash_tab_footer .fo_session_button.is-open-session {
+    border-color: #cbe3c3 !important;
+    background: var(--siqo-green-soft) !important;
+    color: #1e6b12 !important;
+}
+
+.FO_flash_tab_footer .fo_session_button.is-busy {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.FO_flash_tab_footer .fo_button_fix.is-inactive {
+    opacity: 0.42;
+    pointer-events: none;
+    box-shadow: none !important;
+}
+
+/* ---------- barra sessioni tavoli nella pagina operatore ---------- */
+
+#SIQO_Front_Content .siqo-operator-session {
+    margin: 0 auto 18px;
+    width: 100%;
+    max-width: 1180px;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-bar {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #e2d8ca;
+    border-radius: 16px;
+    background: #fffdf9;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-bottom: 12px;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-title {
+    margin: 0;
+    color: #1c1714;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-help {
+    margin: 2px 0 0;
+    color: #6f6258;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-close-all {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #e2d8ca;
+    border-radius: 999px;
+    background: #f4eee6;
+    color: #1c1714;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-close-all:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 58px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid #e2d8ca;
+    border-radius: 12px;
+    background: #fff;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip.is-active {
+    border-color: #cbe3c3;
+    background: #f3f9f1;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip-name {
+    color: #1c1714;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip-status {
+    color: #6f6258;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-chip.is-active .siqo-table-chip-status {
+    color: #1e6b12;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-toggle {
+    flex: 0 0 auto;
+    min-width: 76px;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid #a6462f;
+    border-radius: 999px;
+    background: #a6462f;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-toggle.is-close {
+    border-color: #e2d8ca;
+    background: #f4eee6;
+    color: #1c1714;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-status {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #6f6258;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-status:empty {
+    display: none;
+}
+
+@media (max-width: 782px) {
+    #SIQO_Front_Content .siqo-operator-session .siqo-table-grid {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+
+    #SIQO_Front_Content .siqo-operator-session .siqo-table-toggle {
+        min-height: 44px;
+        padding: 0 14px;
+    }
+}
+
+/* Il comando PAGA resta nella barra anche quando il tavolo è libero:
+   prima veniva nascosto via style inline e la barra cambiava larghezza. */
+.FO_flash_tab_footer .fo_pay_table_button {
+    display: flex !important;
+}

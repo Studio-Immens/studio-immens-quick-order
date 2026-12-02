@@ -153,6 +153,18 @@ function SIQO_manage_table( $embedded = false ){
         <input type="file" accept="image/jpeg,image/png,image/webp" data-plan-file hidden>
     <?php endif; ?>
 
+    <?php
+    /*
+     * Pagina operatore: barra con tutti i tavoli e il loro stato di apertura.
+     * Nella vista gestione la barra è già renderizzata dalla shell.
+     */
+    if ( ! $embedded && function_exists( 'siqo_table_session_render_bar' ) ) {
+        echo '<div class="siqo-operator-session">';
+        echo wp_kses( siqo_table_session_render_bar( true ), siqo_allowed_html() );
+        echo '</div>';
+    }
+    ?>
+
     <div class="FO_table_grid" data-plan-grid>
         <div class="FOloadingMessage FOloadingCardPublic FOloadingCardPublicMain tab_fix_load" style="display:none;">
             <span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
@@ -183,6 +195,8 @@ function SIQO_manage_table( $embedded = false ){
         $plan_shape = get_post_meta( $tavolo->ID, '_siqo_plan_shape', true );
         $plan_shape = in_array( $plan_shape, array( 'rect', 'square', 'round', 'oval', 'hexagon', 'triangle' ), true ) ? $plan_shape : 'rect';
         $plan_seats = (int) get_post_meta( $tavolo->ID, '_siqo_plan_seats', true );
+        $session_active = class_exists( 'SIQO_Table_Sessions' ) ? SIQO_Table_Sessions::is_active( $tavolo->ID ) : false;
+        $session_label  = $session_active ? __( 'Aperto', 'studio-immens-quick-order' ) : __( 'Chiuso', 'studio-immens-quick-order' );
         // SIQO_debug($status);
         if ( $macro_status != false ) {
             if ($macro_status[0]->name == 'Libero' || $macro_status[0]->name == 'Aperto' || $macro_status[0]->name == 'Open') {
@@ -207,7 +221,7 @@ function SIQO_manage_table( $embedded = false ){
             // $tab_info = FO_get_table_by_table_id_status_last($tavolo->ID);
             // SIQO_debug( $tab_info);
             ?>
-            <div class="fo_table_cell relative" fotable="<?php echo esc_attr($tavolo->post_title);?>" fo_tableid="<?php echo esc_attr($tavolo->ID);?>" fotable_status="<?php echo esc_attr($status);?>" style="<?php echo esc_attr($Style);?>" onclick="SIQO_tab_Card_show( this )" table_start_time="" table_last_update="" table_orders="" table_info="" table_receipt="" table_other="" table_totals="" table_end_time="" table_table_tableid="" data-plan-id="<?php echo esc_attr($tavolo->ID);?>" data-plan-x="<?php echo esc_attr($plan_x);?>" data-plan-y="<?php echo esc_attr($plan_y);?>" data-plan-w="<?php echo esc_attr($plan_w);?>" data-plan-h="<?php echo esc_attr($plan_h);?>" data-plan-floor="<?php echo esc_attr($plan_floor);?>" data-plan-zone="<?php echo esc_attr($plan_zone);?>" data-plan-shape="<?php echo esc_attr($plan_shape);?>" data-plan-seats="<?php echo esc_attr($plan_seats);?>" data-table-name="<?php echo esc_attr($tavolo->post_title);?>" data-table-status-label="<?php echo esc_attr($status_string);?>">
+            <div class="fo_table_cell relative" fotable="<?php echo esc_attr($tavolo->post_title);?>" fo_tableid="<?php echo esc_attr($tavolo->ID);?>" fotable_status="<?php echo esc_attr($status);?>" style="<?php echo esc_attr($Style);?>" onclick="SIQO_tab_Card_show( this )" table_start_time="" table_last_update="" table_orders="" table_info="" table_receipt="" table_other="" table_totals="" table_end_time="" table_table_tableid="" data-plan-id="<?php echo esc_attr($tavolo->ID);?>" data-plan-x="<?php echo esc_attr($plan_x);?>" data-plan-y="<?php echo esc_attr($plan_y);?>" data-plan-w="<?php echo esc_attr($plan_w);?>" data-plan-h="<?php echo esc_attr($plan_h);?>" data-plan-floor="<?php echo esc_attr($plan_floor);?>" data-plan-zone="<?php echo esc_attr($plan_zone);?>" data-plan-shape="<?php echo esc_attr($plan_shape);?>" data-plan-seats="<?php echo esc_attr($plan_seats);?>" data-table-name="<?php echo esc_attr($tavolo->post_title);?>" data-table-status-label="<?php echo esc_attr($status_string);?>" data-session-active="<?php echo $session_active ? '1' : '0'; ?>" data-session-open-label="<?php esc_attr_e( 'Aperto', 'studio-immens-quick-order' ); ?>" data-session-closed-label="<?php esc_attr_e( 'Chiuso', 'studio-immens-quick-order' ); ?>">
 
                 <span class="fo_tab_notify" fo_not_counter="" onclick="" style="display:none;">0</span>
                 
@@ -224,6 +238,7 @@ function SIQO_manage_table( $embedded = false ){
                     <strong> <?php echo esc_attr($zona->name);?> </strong>
                 <?php } } ?>
                 <p class="fo_status_string"> <?php echo esc_attr($status_string);?> </p>
+                <span class="fo_session_state<?php echo $session_active ? ' is-open' : ''; ?>" title="<?php esc_attr_e( 'Tavolo aperto agli ordini dei clienti', 'studio-immens-quick-order' ); ?>"><?php echo esc_html( $session_label ); ?></span>
 
                 <?php $date = new DateTime($tavolo->last_update); ?>
 

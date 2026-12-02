@@ -5301,16 +5301,25 @@ JS
 		if ( function_exists('FOP_order_info_tab') ) {
 			FOP_order_info_tab();
 		}?>
-		<div class="FO_flash_tab_footer">
+		<div class="FO_flash_tab_footer"
+			data-session-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+			data-session-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_session' ) ); ?>"
+			data-label-open="<?php esc_attr_e( 'APRI', 'studio-immens-quick-order' ); ?>"
+			data-label-close="<?php esc_attr_e( 'CHIUDI', 'studio-immens-quick-order' ); ?>">
 <div class="fo_table_name" role="button" tabindex="0" aria-label="<?php esc_attr_e('Chiudi il tavolo','studio-immens-quick-order'); ?>" onclick="SIQO_tab_Card_hide()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_Card_hide();}">
 <strong> <?php esc_html_e('TAVOLO: ','studio-immens-quick-order'); ?> </strong>
 <strong class="fo_tab_table_name"> - - - - </strong>
 </div>
 
-<div class="fo_button_fix fo_clear_table_button siqo-secondary" style="margin: 0 auto 0 15px;" role="button" tabindex="0" onclick="SIQO_tab_clear_table()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_clear_table();}"><?php esc_html_e('LIBERA TAVOLO','studio-immens-quick-order');?></div>
+<div class="fo_button_fix fo_clear_table_button siqo-secondary" style="margin: 0 auto 0 15px;" role="button" tabindex="0" onclick="SIQO_tab_clear_table()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_clear_table();}"><?php esc_html_e('LIBERA','studio-immens-quick-order');?></div>
 <!-- <textarea class="fo_tab_fix_order_note" name="order_note" placeholder="Note..." style=""></textarea> -->
-<div class="fo_button_fix fo_pay_table_button siqo-secondary" style="margin-left:auto;display:none;" fotableid="" role="button" tabindex="0" onclick="SIQO_pay_tab_Card_show(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_pay_tab_Card_show(this);}">
-<?php esc_html_e('PAGA TAVOLO','studio-immens-quick-order');?>
+<div class="fo_button_fix fo_pay_table_button siqo-secondary" style="margin-left:6px;" fotableid="" role="button" tabindex="0" onclick="SIQO_pay_tab_Card_show(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_pay_tab_Card_show(this);}">
+<?php esc_html_e('PAGA','studio-immens-quick-order');?>
+</div>
+
+<?php /* Apre/chiude il tavolo per gli ordini dei clienti (sessione QR). */ ?>
+<div class="fo_button_fix fo_session_button siqo-secondary" style="margin-left:6px;" fotableid="" data-active="0" role="button" tabindex="0" aria-pressed="false" onclick="SIQO_tab_toggle_session(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_toggle_session(this);}">
+<span class="fo_session_button_label"><?php esc_html_e('APRI','studio-immens-quick-order');?></span>
 </div>
 
 <?php /* Il paga è una vista a schermo intero: vive FUORI dal pannello ordine,

@@ -1858,6 +1858,7 @@ function SIQO_tab_Card_show( target ){
 	jQuery('.fo_actual_table').text( jQuery(target).attr('fo_tableid') );
 	// if (true) {}fo_order_table_story 
 	jQuery('.fo_pay_table_button').attr('fotableid', jQuery(target).attr('fo_tableid') );
+	jQuery('.fo_session_button').attr('fotableid', jQuery(target).attr('fo_tableid') );
 
 	jQuery('.fo_tab_table_name').text( jQuery(target).attr('fotable') );
 	/*
@@ -1876,14 +1877,108 @@ function SIQO_tab_Card_show( target ){
 	nomeTavolo.removeAttr( 'style' );
 	nomeTavolo.attr( 'data-stato', statoCard );
 
-	if ( jQuery(target).attr('fotable_status') > 0 ) {
-		jQuery('.fo_pay_table_button').show();
-		jQuery('.fo_clear_table_button').show();
-	} else { 
-		jQuery('.fo_pay_table_button').hide(); 
-		jQuery('.fo_clear_table_button').hide(); 
-	}
+	/*
+	 * I tre comandi restano sempre visibili: LIBERA e PAGA diventano
+	 * inattivi quando il tavolo è libero, così la barra non cambia forma
+	 * (prima sparivano e restava solo AVVIA ORDINE).
+	 */
+	var sessioneAttiva = String( jQuery(target).attr('data-session-active') || '0' ) === '1';
+	SIQO_tab_update_footer_buttons( statoCard, sessioneAttiva );
+
 	SIQO_calc_totals();
+}
+
+/**
+ * Aggiorna stato dei comandi LIBERA / PAGA / APRI nel footer del pannello.
+ */
+function SIQO_tab_update_footer_buttons( status, sessionActive ){
+	var occupato = String( status ) !== '0' && String( status ) !== '';
+
+	jQuery('.fo_clear_table_button').toggleClass('is-inactive', ! occupato).attr('aria-disabled', occupato ? 'false' : 'true');
+	jQuery('.fo_pay_table_button').toggleClass('is-inactive', ! occupato).attr('aria-disabled', occupato ? 'false' : 'true');
+
+	var $session = jQuery('.fo_session_button');
+	if ( ! $session.length ) {
+		return;
+	}
+	var footer = jQuery('.FO_flash_tab_footer');
+	var labelOpen = footer.attr('data-label-open') || 'APRI';
+	var labelClose = footer.attr('data-label-close') || 'CHIUDI';
+
+	$session.attr('data-active', sessionActive ? '1' : '0');
+	$session.attr('aria-pressed', sessionActive ? 'true' : 'false');
+	$session.toggleClass('is-open-session', sessionActive);
+	$session.find('.fo_session_button_label').text(sessionActive ? labelClose : labelOpen);
+}
+
+/**
+ * Apre o chiude la sessione del tavolo (ordini dei clienti dal QR).
+ */
+function SIQO_tab_toggle_session( button ){
+	var $button = jQuery(button);
+	if ( $button.hasClass('is-busy') ) {
+		return;
+	}
+
+	var footer = jQuery('.FO_flash_tab_footer');
+	var ajaxUrl = footer.attr('data-session-ajax') || ( window.siqo_ajax_view_orders_vars && siqo_ajax_view_orders_vars.ajaxurl ) || '';
+	var nonce = footer.attr('data-session-nonce') || '';
+	var tableId = $button.attr('fotableid') || jQuery('input[name="table_ID"]').val();
+	var attivo = String( $button.attr('data-active') ) === '1';
+
+	if ( ! ajaxUrl || ! nonce || ! tableId ) {
+		return;
+	}
+
+	$button.addClass('is-busy').attr('aria-disabled', 'true');
+
+	jQuery.ajax({
+		type: 'POST',
+		url: ajaxUrl,
+		data: {
+			action: attivo ? 'siqo_table_close' : 'siqo_table_open',
+			do: attivo ? 'close' : 'open',
+			table_id: tableId,
+			_siqo_nonce: nonce
+		},
+		success: function( response ){
+			if ( ! response || ! response.success ) {
+				$button.removeClass('is-busy').attr('aria-disabled', 'false');
+				if ( response && response.data && response.data.message ) {
+					SIQO_alert( '', response.data.message );
+				}
+				return;
+			}
+			var nuovoStato = !! response.data.active;
+			$button.attr('data-active', nuovoStato ? '1' : '0');
+			SIQO_tab_update_footer_buttons( jQuery('.fo_table_cell[fo_tableid="' + tableId + '"]').attr('fotable_status'), nuovoStato );
+
+			var $card = jQuery('.fo_table_cell[fo_tableid="' + tableId + '"]');
+			$card.attr('data-session-active', nuovoStato ? '1' : '0');
+			$card.find('.fo_session_state')
+				.toggleClass('is-open', nuovoStato)
+				.text( nuovoStato ? ( $card.attr('data-session-open-label') || 'Aperto' ) : ( $card.attr('data-session-closed-label') || 'Chiuso' ) );
+
+			jQuery('.siqo-table-chip[data-table-id="' + tableId + '"]').each(function(){
+				var $chip = jQuery(this);
+				$chip.toggleClass('is-active', nuovoStato);
+				$chip.find('.siqo-table-toggle')
+					.toggleClass('is-open', ! nuovoStato)
+					.toggleClass('is-close', nuovoStato)
+					.attr('data-do', nuovoStato ? 'close' : 'open')
+					.attr('aria-pressed', nuovoStato ? 'true' : 'false')
+					.text( nuovoStato ? 'Chiudi' : 'Apri' );
+				if ( response.data.label ) {
+					$chip.find('.siqo-table-chip-status').text( response.data.label );
+				}
+			});
+
+			$button.removeClass('is-busy').attr('aria-disabled', 'false');
+		},
+		error: function(){
+			$button.removeClass('is-busy').attr('aria-disabled', 'false');
+		}
+	});
 }
 function SIQO_tab_Card_hide(){
 	jQuery('.fo_tab_show').hide();
