@@ -1056,7 +1056,7 @@ function SIQO_validate_order_form_ajax( target ){
 	if(jQuery('#SIQOSetting_UserLoggedIn').text() == 0) {
         event.preventDefault();
         SIQO_alert( '', jQuery('#FO_access_alert').text() );
-        // alert('Per poter effettuare ordini su questa pagina, Ã© neccessario Effettuare l\'accesso!');
+        // alert('Per poter effettuare ordini su questa pagina, é neccessario Effettuare l\'accesso!');
 		Hide_SIQO_Front_Float();
 		jQuery('.FO_logIn_popUp').fadeIn();
 		return false;
@@ -1431,7 +1431,7 @@ function SIQO_filter_tab_variant( input, slug_target ){
 
 //name ---------------------------------------------
 	var name = jQuery(input).find('.FO_prod_name_manage').text();
-	var order_text = 'ORD nÂ°'+jQuery(input).attr('fo_index_story')+'  |  ';
+	var order_text = 'ORD n°'+jQuery(input).attr('fo_index_story')+'  |  ';
 	if ( parseInt(jQuery(input).attr('fo_index_story')) >= 999999 ) { order_text = '' }
 	jQuery('.fo_col_2_name').text( order_text + name );
 

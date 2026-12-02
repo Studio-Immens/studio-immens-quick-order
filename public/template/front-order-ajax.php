@@ -81,13 +81,13 @@ if ( $table_link_id ) {
 		}
 	}
 	if ( ! $table_id_valid && '0' !== (string) $table_link_id ) {
-		$table_notice = __( 'Il tavolo richiesto non Ã¨ disponibile. Selezionalo qui sotto.', 'studio-immens-quick-order' );
+		$table_notice = __( 'Il tavolo richiesto non è disponibile. Selezionalo qui sotto.', 'studio-immens-quick-order' );
 	}
 }
 
 $table_session_active = ( $table_id_valid && class_exists( 'SIQO_Table_Sessions' ) ) ? SIQO_Table_Sessions::is_active( $table_id_valid ) : false;
 if ( $table_id_valid && ! $table_session_active ) {
-	$table_notice = __( 'Questo tavolo non Ã¨ ancora attivo. Chiama un operatore per farti aprire il tavolo.', 'studio-immens-quick-order' );
+	$table_notice = __( 'Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo.', 'studio-immens-quick-order' );
 }
 
 // La chiave va inviata col form solo quando ha risolto proprio il tavolo selezionato.
@@ -214,12 +214,12 @@ CSS
 			data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_session' ) ); ?>"
 			data-table-id="<?php echo esc_attr( $table_id_valid ); ?>"
 			data-table-name="<?php echo esc_attr( $table_name ); ?>">
-			<p class="siqo-arm-eyebrow"><?php esc_html_e( 'ModalitÃ  operatore', 'studio-immens-quick-order' ); ?></p>
+			<p class="siqo-arm-eyebrow"><?php esc_html_e( 'Modalità operatore', 'studio-immens-quick-order' ); ?></p>
 			<h2 class="siqo-arm-title"><?php echo esc_html( $table_name ); ?></h2>
 			<?php if ( $table_session_active ) : ?>
-				<p class="siqo-arm-note"><?php esc_html_e( 'Questo tavolo Ã¨ giÃ  attivo.', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-arm-note"><?php esc_html_e( 'Questo tavolo è già attivo.', 'studio-immens-quick-order' ); ?></p>
 			<?php else : ?>
-				<p class="siqo-arm-note"><?php esc_html_e( 'Questo tavolo non Ã¨ attivo: aprilo per consentire gli ordini.', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-arm-note"><?php esc_html_e( 'Questo tavolo non è attivo: aprilo per consentire gli ordini.', 'studio-immens-quick-order' ); ?></p>
 				<button type="button" class="siqo-arm-open"><?php esc_html_e( 'Apri questo tavolo', 'studio-immens-quick-order' ); ?></button>
 			<?php endif; ?>
 			<p class="siqo-arm-status" role="status" aria-live="polite"></p>
@@ -246,7 +246,7 @@ CSS
 
 					button.disabled = true;
 					status.classList.remove('is-error');
-					status.textContent = 'Aperturaâ€¦';
+					status.textContent = 'Apertura…';
 
 					fetch(panel.getAttribute('data-ajax-url'), {
 						method: 'POST',
@@ -291,10 +291,10 @@ JS
 
 	<div style="display:none!important;">
 		<div id="FO_select_variant_alert"><?php esc_html_e( 'Seleziona prima la variante', 'studio-immens-quick-order' );?></div>
-		<div id="FO_warehouse_alert"><?php esc_html_e( 'Siamo spiacenti ma il prodotto non Ã© al momento disponibile', 'studio-immens-quick-order' );?></div>
-		<div id="FO_access_alert"><?php esc_html_e( 'Per poter effettuare ordini su questa pagina, Ã© necessario Effettuare l\'accesso!', 'studio-immens-quick-order' );?></div>
+		<div id="FO_warehouse_alert"><?php esc_html_e( 'Siamo spiacenti ma il prodotto non é al momento disponibile', 'studio-immens-quick-order' );?></div>
+		<div id="FO_access_alert"><?php esc_html_e( 'Per poter effettuare ordini su questa pagina, é necessario Effettuare l\'accesso!', 'studio-immens-quick-order' );?></div>
 
-		<div id="FO_favourite_alert"><?php esc_html_e( 'Il prodotto Ã© giÃ  tra i favoriti', 'studio-immens-quick-order' );?></div>
+		<div id="FO_favourite_alert"><?php esc_html_e( 'Il prodotto é già tra i favoriti', 'studio-immens-quick-order' );?></div>
 
 		<div id="FO_home_url"><?php echo esc_attr(get_home_url());?></div>
 
@@ -306,9 +306,9 @@ JS
 	<div class="siqo-customer-shell">
 		<section class="siqo-customer-hero">
 			<div class="siqo-customer-hero-copy">
-				<p class="siqo-eyebrow"><?php echo $table_name ? esc_html( $table_name ) : esc_html__( 'MenÃ¹ digitale', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-eyebrow"><?php echo $table_name ? esc_html( $table_name ) : esc_html__( 'Menù digitale', 'studio-immens-quick-order' ); ?></p>
 				<h1><?php esc_html_e( 'Cosa desideri?', 'studio-immens-quick-order' ); ?></h1>
-				<p class="siqo-customer-sub"><?php esc_html_e( 'Sfoglia il menÃ¹, aggiungi i piatti e invia lâ€™ordine dal tuo tavolo.', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-customer-sub"><?php esc_html_e( 'Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo.', 'studio-immens-quick-order' ); ?></p>
 			</div>
 			<?php if ( $table_name ) { ?>
 				<span class="siqo-hero-table">
@@ -321,7 +321,7 @@ JS
 		<div class="siqo-customer-toolbar">
 			<label class="siqo-search-field">
 				<span class="dashicons dashicons-search" aria-hidden="true"></span>
-				<input id="siqo-menu-search" type="search" oninput="SIQO_search_for_all(this)" placeholder="<?php esc_attr_e( 'Cerca nel menÃ¹â€¦', 'studio-immens-quick-order' ); ?>" autocomplete="off">
+				<input id="siqo-menu-search" type="search" oninput="SIQO_search_for_all(this)" placeholder="<?php esc_attr_e( 'Cerca nel menù…', 'studio-immens-quick-order' ); ?>" autocomplete="off">
 			</label>
 			<span class="siqo-toolbar-note"><?php echo esc_html( $product_count ); ?> <?php esc_html_e( 'prodotti', 'studio-immens-quick-order' ); ?></span>
 		</div>
@@ -329,25 +329,35 @@ JS
 		<div class="siqo-customer-layout">
 			<aside class="siqo-customer-sidebar">
 				<p class="siqo-sidebar-label"><?php esc_html_e( 'Categorie', 'studio-immens-quick-order' ); ?></p>
-				<nav class="siqo-category-nav" aria-label="<?php esc_attr_e( 'Categorie del menÃ¹', 'studio-immens-quick-order' ); ?>">
+				<nav class="siqo-category-nav" aria-label="<?php esc_attr_e( 'Categorie del menù', 'studio-immens-quick-order' ); ?>">
 					<a class="siqo-cat-link" data-category-link="FO_favourite" data-fav-link href="#FO_favourite" hidden>
 						<span class="siqo-cat-icon dashicons dashicons-heart" aria-hidden="true"></span>
 						<span class="siqo-cat-name"><?php esc_html_e( 'Preferiti', 'studio-immens-quick-order' ); ?></span>
 					</a>
 					<?php foreach ( $products as $key => $value ) {
-						$term = get_term_by( 'name', $key, 'product_cat' );
+						/*
+						 * `$key` e' lo SLUG della categoria, non il nome.
+						 * Cercarlo con `get_term_by( 'name', ... )` falliva sempre:
+						 * nessuna thumbnail e il menu mostrava lo slug grezzo
+						 * ("pizze-bianche-e-speciali" invece di "Pizze Bianche e Speciali").
+						 */
+						$term = get_term_by( 'slug', $key, 'product_cat' );
+						if ( ! $term ) {
+							$term = get_term_by( 'name', $key, 'product_cat' );
+						}
 						$term_meta = ( SIQOcheck( $term ) ) ? get_term_meta( $term->term_id ) : false;
 						$image = ( isset( $term_meta['thumbnail_id'] ) ) ? wp_get_attachment_image_src( $term_meta['thumbnail_id'][0] ) : array( '0' );
 						$thumb_url = ( ! empty( $image[0] ) && '0' !== (string) $image[0] ) ? $image[0] : '';
+						$cat_label = ( $term && ! is_wp_error( $term ) && '' !== $term->name ) ? $term->name : $key;
 						$cat_id = 'cat-' . sanitize_title( $key );
 						?>
 						<a class="siqo-cat-link" data-category-link="<?php echo esc_attr( $cat_id ); ?>" href="#<?php echo esc_attr( $cat_id ); ?>">
 							<?php if ( $thumb_url ) { ?>
 								<img class="siqo-cat-thumb" src="<?php echo esc_url( $thumb_url ); ?>" alt="" loading="lazy">
 							<?php } else { ?>
-								<span class="siqo-cat-dot" aria-hidden="true"></span>
+								<span class="siqo-cat-dot" aria-hidden="true"><?php echo esc_html( mb_substr( $cat_label, 0, 1 ) ); ?></span>
 							<?php } ?>
-							<span class="siqo-cat-name"><?php echo esc_html( $key ); ?></span>
+							<span class="siqo-cat-name"><?php echo esc_html( $cat_label ); ?></span>
 							<small><?php echo esc_html( count( $value ) ); ?></small>
 						</a>
 					<?php } ?>
@@ -436,7 +446,7 @@ JS
 					foreach ( $tavoli as $tavolo ) {
 						$is_table_active = in_array( (int) $tavolo->ID, $active_ids, true );
 						?>
-						<option value="<?php echo esc_attr( $tavolo->ID ); ?>"<?php selected( $table_id_valid, $tavolo->ID ); ?><?php disabled( ! $is_table_active ); ?>><?php echo esc_html( $tavolo->post_title ); ?><?php echo $is_table_active ? '' : ' â€” ' . esc_html__( 'non attivo', 'studio-immens-quick-order' ); ?></option>
+						<option value="<?php echo esc_attr( $tavolo->ID ); ?>"<?php selected( $table_id_valid, $tavolo->ID ); ?><?php disabled( ! $is_table_active ); ?>><?php echo esc_html( $tavolo->post_title ); ?><?php echo $is_table_active ? '' : ' — ' . esc_html__( 'non attivo', 'studio-immens-quick-order' ); ?></option>
 					<?php } ?>
 					</select>
 				</div>

@@ -3713,9 +3713,20 @@ body.siqo-story-open {
     box-shadow: 0 0 0 3px rgba(166, 70, 47, 0.22), 0 10px 24px rgba(28, 23, 20, 0.18);
 }
 
-/* Barra di stato sempre visibile sopra la finestra ordine */
+/*
+ * Impilamento della barra di sezione.
+ *
+ * `.siqo-app-header` stava a 2147483647 (il massimo possibile). La barra di
+ * stato `.siqo-bar` crea uno stacking context a z-index 100, quindi i suoi
+ * menu a tendina (z-index 110) restavano SEMPRE sotto l'header di sezione:
+ * aprendo "Sala / Catalogo / Sistema" il menu finiva dietro la riga
+ * "GESTIONE TAVOLI".
+ *
+ * L'header di sezione deve stare sopra i contenuti (card, mappa, toolbar) ma
+ * sotto la barra di stato. 90 lascia spazio ai modali (sheet 1000+).
+ */
 .siqo-app-header {
-    z-index: 10000000000;
+    z-index: 90;
 }
 
 .FO_flash_tab_order_container {
@@ -3739,9 +3750,9 @@ body.siqo-story-open {
     white-space: nowrap;
 }
 
-/* Ordine di impilamento entro i limiti dei browser (i valori enormi vengono clampati) */
+/* Ordine di impilamento: la barra di stato resta sopra la sezione. */
 .siqo-app-header {
-    z-index: 2147483647;
+    z-index: 90;
 }
 
 /* Il tastierino deve restare raggiungibile anche su schermi bassi: la colonna

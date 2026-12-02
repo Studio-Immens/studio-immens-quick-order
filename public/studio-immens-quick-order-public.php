@@ -2759,10 +2759,18 @@ function SIQO_product_to_table( $product, $cat_slug ){
 }
 function SIQO_products_for_div_loop( $object ){
 	foreach ( $object as $key => $value) {
-		$term = get_term_by('name', $key, 'product_cat');
+		/*
+		 * `$key` e' lo slug della categoria: la ricerca per nome falliva e la
+		 * sezione mostrava lo slug ("pizze-bianche-e-speciali") come titolo.
+		 */
+		$term = get_term_by( 'slug', $key, 'product_cat' );
+		if ( ! $term ) {
+			$term = get_term_by( 'name', $key, 'product_cat' );
+		}
 		$term_meta = (SIQOcheck($term))? get_term_meta($term->term_id):false;
 		$image = ( isset($term_meta['thumbnail_id']) )? wp_get_attachment_image_src($term_meta['thumbnail_id'][0] ):array('0');
 		$image_url = ( ! empty( $image[0] ) && '0' !== (string) $image[0] ) ? $image[0] : '';
+		$cat_label = ( $term && ! is_wp_error( $term ) && '' !== $term->name ) ? $term->name : $key;
 		$cat_id = 'cat-' . sanitize_title( $key );
 		?>
 	<section class="siqo-menu-section" id="<?php echo esc_attr( $cat_id ); ?>" data-category="<?php echo esc_attr( $key ); ?>">
@@ -2772,7 +2780,7 @@ function SIQO_products_for_div_loop( $object ){
 			<?php } ?>
 			<div class="siqo-menu-section-title">
 				<p class="siqo-eyebrow"><?php esc_html_e( 'Categoria', 'studio-immens-quick-order' ); ?></p>
-				<h2><?php echo esc_html( $key ); ?></h2>
+				<h2><?php echo esc_html( $cat_label ); ?></h2>
 			</div>
 			<span class="siqo-menu-count"><?php echo esc_html( count( $value ) ); ?></span>
 		</header>
@@ -5046,7 +5054,7 @@ JS
 	<!-- VARIANTI: -->
 			<div class="FO_flash_tab_column fo_tab_col_2" style="">
 				<strong class="fo_col_2_name" style=""><?php esc_html_e('VARIANTI:','studio-immens-quick-order'); ?></strong>
-				<div class="FO_flash_tab_qty" style="display:none;"> Quantitàà‚Â 
+				<div class="FO_flash_tab_qty" style="display:none;"> Quantitàà‚ 
 					<div class="spinner-button-big" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_qty_value(-1)}">-</div>
 						<input class="fo_target_qty_prod" type="number" name="qty" step="1" value="1" fo_modificable="" onchange="siqo_tab_parse_qty(this);">
 					<div class="spinner-button-big" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){siqo_keyboard_qty_value(+1)}">+</div>

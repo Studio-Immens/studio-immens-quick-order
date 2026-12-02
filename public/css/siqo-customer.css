@@ -445,7 +445,17 @@ body.siqo-customer-mode .siqo-cat-link.is-active small {
 }
 
 .siqo-cat-dot {
-	background: #ddd0c2;
+	/*
+	 * Prima era un quadrato grigio vuoto (#ddd0c2): sembrava un'immagine
+	 * mancante per ognuna delle 20+ categorie. Ora mostra l'iniziale della
+	 * categoria, con la tinta del brand.
+	 */
+	background: rgba(166, 70, 47, 0.1);
+	color: var(--siqo-customer-brand);
+	font-size: 13px;
+	font-weight: 800;
+	line-height: 1;
+	text-transform: uppercase;
 }
 
 .siqo-cat-name {

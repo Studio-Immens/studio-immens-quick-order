@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.20
+Stable tag: 1.2.21
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,13 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.21 =
+* FIX: the customer menu showed the category SLUG instead of its name ("pizze-bianche-e-speciali", "caffetteria"). The template looked the term up with `get_term_by( 'name', $slug )`, which always fails for a slug, and then printed the raw key. It now resolves by slug and prints the real term name ("Pizze Bianche e Speciali", "Caffetteria").
+* FIX: the same wrong lookup meant category thumbnails never loaded, so every entry in the sidebar showed an empty grey square. With the lookup fixed the thumbnail appears when one is set; when a category has no image the tile now shows its initial letter instead of an empty placeholder.
+* FIX: 14 user-visible strings in the customer menu were double-encoded mojibake ("menÃ¹", "lâ€™ordine", "giÃ ", "ModalitÃ ", "Aperturaâ€¦"). Repaired at byte level; the file is valid UTF-8 again.
+* FIX: same mojibake removed from the operator JavaScript, the public PHP and two Pro admin screens ("piÃÂ¹" -> "più", "â€”" -> "—").
+* FIX: the section header ("GESTIONE TAVOLI") had `z-index: 2147483647`, the maximum possible. Because `.siqo-bar` creates a stacking context at 100, the status-bar dropdowns (z-index 110) could never paint above it: opening Sala/Catalogo/Squadra/Sistema put the menu behind the section header. The section header is now 90, below the status bar but still above the page content.
 
 = 1.2.20 =
 * FIX: paid tables produced orders stuck on `pending`, so the money never showed up. The reports (`SIQO_Reports::get_report()`) only count `processing`, `completed` and `on-hold`: every table paid from the POS was invisible in the takings. A paid table now closes its order as `processing` (the same status used when an operator confirms an order).
