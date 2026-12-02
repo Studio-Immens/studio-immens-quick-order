@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.19
+Stable tag: 1.2.20
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,11 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.20 =
+* FIX: paid tables produced orders stuck on `pending`, so the money never showed up. The reports (`SIQO_Reports::get_report()`) only count `processing`, `completed` and `on-hold`: every table paid from the POS was invisible in the takings. A paid table now closes its order as `processing` (the same status used when an operator confirms an order).
+* FIX: the same root cause also broke stock. Inventory is deducted on `woocommerce_order_status_processing|completed`, so no POS order ever consumed ingredients. Now that the paid order reaches `processing`, recipes are deducted correctly.
+* NOTE: when a table is paid, the partial orders of that table are merged into one order and the originals are marked `cancelled` with the note "Unito all'ordine #N". This is intended behaviour (it is not caused by the WooCommerce payment gateway configuration): the items are moved to the new order, and the cancelled ones had never been deducted from stock, so nothing is double-restocked.
 
 = 1.2.19 =
 * FIX: after creating an order the table stayed "Libero" on screen even though it was occupied in the database. The success callback updated `.FO_table_grid [fo_tableid]`, but in map view the cards live in `.siqo-plan-canvas`. The operator had to reload the page to see the table as busy.

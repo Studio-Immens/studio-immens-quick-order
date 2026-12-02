@@ -4452,6 +4452,24 @@ $table_total = (float)$table_total + (float)$order->get_total();
 	}
 
 	if ($clear && '' !== $table_id) {
+		/*
+		 * Tavolo incassato: l'ordine deve risultare PAGATO.
+		 *
+		 * Prima restava `pending`. Conseguenze reali:
+		 *  - i report contano solo processing/completed/on-hold, quindi gli
+		 *    incassi del servizio non comparivano (fatturato a zero);
+		 *  - l'inventario si scarica sugli hook
+		 *    `woocommerce_order_status_processing|completed`, quindi le
+		 *    ricette non venivano mai scalate dagli ordini del POS.
+		 *
+		 * `processing` e' lo stesso stato usato quando l'operatore conferma
+		 * un ordine, quindi resta coerente con il resto del plugin.
+		 */
+		$siqo_paid_status = $order->get_status();
+		if ( in_array( $siqo_paid_status, array( 'pending', 'on-hold', 'failed' ), true ) ) {
+			$order->update_status( 'processing', __( 'Tavolo pagato e chiuso.', 'studio-immens-quick-order' ) );
+		}
+
 		do_action( 'siqo_table_paid', $order_id, $table_id, $table_name_cpt );
 		SIQO_update_meta( 'status_table_'.$table_id, 0, 'table_status' );
 		if (function_exists('SIQOP_update_table_from_table_id')) {
