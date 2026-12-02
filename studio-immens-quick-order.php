@@ -208,6 +208,10 @@ if ( ! function_exists( 'siqo_add_inline_css' ) ) {
 if ( ! function_exists( 'siqo_ajax_capability_guard' ) ) {
 	/**
 	 * Enforce capabilities for privileged AJAX endpoints before their handlers run.
+	 *
+	 * Nota: gli endpoint operativi accettano anche i ruoli del plugin
+	 * (worker/supervisor/manager), altrimenti solo gli amministratori
+	 * potrebbero creare ordini o gestire i reparti.
 	 */
 	function siqo_ajax_capability_guard() {
 		$action = preg_replace( '/^wp_ajax_(?:nopriv_)?/', '', (string) current_action() );
