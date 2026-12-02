@@ -981,3 +981,114 @@
 #siqo-station-orders .siqo-station-sound-button.is-muted {
     color: var(--siqo-station-muted);
 }
+
+/* ---------- stato servizio dell'ordine (cucina/bar) ---------- */
+
+#siqo-station-orders .siqo-order-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px dashed var(--siqo-station-sand, #e2d8ca);
+}
+
+#siqo-station-orders .siqo-order-stage-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--siqo-station-muted, #6f6258);
+}
+
+#siqo-station-orders .siqo-order-stage-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 26px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+#siqo-station-orders .siqo-order-stage-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#siqo-station-orders .siqo-order-stage-pill--new {
+    background: #f1ece5;
+    color: #6f6258;
+}
+
+#siqo-station-orders .siqo-order-stage-pill--in_progress {
+    background: #fdf3d9;
+    color: #8a5a00;
+}
+
+#siqo-station-orders .siqo-order-stage-pill--ready {
+    background: #eaf3ff;
+    color: #1a4f8a;
+}
+
+#siqo-station-orders .siqo-order-stage-pill--served {
+    background: #e8f5e5;
+    color: #1e6b12;
+}
+
+#siqo-station-orders .siqo-order-stage-next {
+    margin-left: auto;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 1px solid var(--siqo-station-terracotta, #a6462f);
+    border-radius: 999px;
+    background: var(--siqo-station-terracotta, #a6462f);
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#siqo-station-orders .siqo-order-stage-next:hover {
+    filter: brightness(0.95);
+}
+
+#siqo-station-orders .siqo-order-stage-next:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+#siqo-station-orders .siqo-order-stage-back {
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border: 1px solid var(--siqo-station-sand, #e2d8ca);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--siqo-station-espresso, #1c1714);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#siqo-station-orders .siqo-station-order--served {
+    opacity: 0.72;
+}
+
+@media (max-width: 560px) {
+    #siqo-station-orders .siqo-order-stage-next {
+        width: 100%;
+        margin-left: 0;
+    }
+}

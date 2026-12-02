@@ -377,6 +377,31 @@
         }
     }
 
+    async function updateOrderStage(button) {
+        var orderId = button.getAttribute('data-order-id');
+        var stage = button.getAttribute('data-order-stage-to');
+
+        if (!orderId || !stage) {
+            return;
+        }
+
+        button.disabled = true;
+
+        try {
+            await post({
+                action: 'siqo_station_order_stage',
+                nonce: nonce,
+                order_id: orderId,
+                stage: stage
+            });
+
+            await load(activeStation, true);
+        } catch (error) {
+            button.disabled = false;
+            showError(error.message);
+        }
+    }
+
     async function handleApproval(button) {
         var box = button.closest('.siqo-order-approval');
         if (!box) {
@@ -602,6 +627,12 @@
             }
             setActiveStation(station);
             load(station, false);
+            return;
+        }
+
+        var stageAction = event.target.closest('[data-order-stage-to]');
+        if (stageAction) {
+            updateOrderStage(stageAction);
             return;
         }
 

@@ -14,6 +14,66 @@ define( 'SIQO_STATION_TAXONOMY', 'siqo_preparation_points' );
 define( 'SIQO_STATION_META_KEY', '_siqo_station_status' );
 define( 'SIQO_STATION_PAGE_SLUG', 'ordini-reparti' );
 
+/*
+ * Stato dell'ordine per la sala (cucina/bar), indipendente dal pagamento.
+ *
+ * WooCommerce resta la fonte per pagamento e fatturazione: qui si traccia
+ * solo il ciclo operativo del servizio, così chi è in cucina non deve
+ * cambiare lo stato del pagamento per dire che un piatto è pronto.
+ */
+define( 'SIQO_ORDER_STAGE_META', '_siqo_order_stage' );
+define( 'SIQO_ORDER_STAGE_AT_META', '_siqo_order_stage_at' );
+define( 'SIQO_ORDER_STAGE_BY_META', '_siqo_order_stage_by' );
+
+function siqo_order_stages() {
+	return array(
+		'new'         => array(
+			'label'  => __( 'Nuovo', 'studio-immens-quick-order' ),
+			'action' => __( 'Inizia', 'studio-immens-quick-order' ),
+			'next'   => 'in_progress',
+			'prev'   => '',
+		),
+		'in_progress' => array(
+			'label'  => __( 'In lavorazione', 'studio-immens-quick-order' ),
+			'action' => __( 'Pronto', 'studio-immens-quick-order' ),
+			'next'   => 'ready',
+			'prev'   => 'new',
+		),
+		'ready'       => array(
+			'label'  => __( 'Pronto', 'studio-immens-quick-order' ),
+			'action' => __( 'Consegnato', 'studio-immens-quick-order' ),
+			'next'   => 'served',
+			'prev'   => 'in_progress',
+		),
+		'served'      => array(
+			'label'  => __( 'Consegnato', 'studio-immens-quick-order' ),
+			'action' => '',
+			'next'   => '',
+			'prev'   => 'ready',
+		),
+	);
+}
+
+function siqo_order_stage( $order ) {
+	if ( ! $order instanceof WC_Order ) {
+		$order = wc_get_order( $order );
+	}
+	if ( ! $order ) {
+		return 'new';
+	}
+
+	$stage   = (string) $order->get_meta( SIQO_ORDER_STAGE_META );
+	$stages  = siqo_order_stages();
+
+	return isset( $stages[ $stage ] ) ? $stage : 'new';
+}
+
+function siqo_order_stage_label( $stage ) {
+	$stages = siqo_order_stages();
+	return isset( $stages[ $stage ] ) ? $stages[ $stage ]['label'] : $stages['new']['label'];
+}
+
+
 /**
  * Un ordine in attesa di approvazione pagato non deve restare bloccato.
  *
@@ -434,8 +494,7 @@ function siqo_station_ajax_orders() {
 	);
 }
 
-add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_status' );
-function siqo_station_ajax_update_status() {
+add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_status' );function siqo_station_ajax_update_status() {
 	if ( ! check_ajax_referer( 'siqo_station_orders', 'nonce', false ) ) {
 		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
 	}
@@ -484,9 +543,62 @@ function siqo_station_ajax_update_status() {
 	);
 }
 
+/**
+ * Cambia lo stato operativo dell'ordine (cucina/bar).
+ *
+ * Non tocca lo stato WooCommerce: pagamento e incasso restano dove sono.
+ */
+add_action( 'wp_ajax_siqo_station_order_stage', 'siqo_station_ajax_order_stage' );
+function siqo_station_ajax_order_stage() {
+	if ( ! check_ajax_referer( 'siqo_station_orders', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+	$stage    = isset( $_POST['stage'] ) ? sanitize_key( wp_unslash( $_POST['stage'] ) ) : '';
+	$stages   = siqo_order_stages();
+
+	if ( ! $order_id || ! isset( $stages[ $stage ] ) ) {
+		wp_send_json_error( array( 'message' => __( 'Richiesta non valida.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	$order = wc_get_order( $order_id );
+	if ( ! $order ) {
+		wp_send_json_error( array( 'message' => __( 'Ordine non trovato.', 'studio-immens-quick-order' ) ), 404 );
+	}
+
+	if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'failed', 'trash' ), true ) ) {
+		wp_send_json_error( array( 'message' => __( 'L\'ordine è annullato: lo stato non può essere cambiato.', 'studio-immens-quick-order' ) ), 409 );
+	}
+
+	$order->update_meta_data( SIQO_ORDER_STAGE_META, $stage );
+	$order->update_meta_data( SIQO_ORDER_STAGE_AT_META, current_time( 'mysql' ) );
+	$order->update_meta_data( SIQO_ORDER_STAGE_BY_META, get_current_user_id() );
+	$order->save_meta_data();
+
+	$order->add_order_note(
+		sprintf(
+			/* translators: %s: order stage label. */
+			__( 'Stato servizio: %s', 'studio-immens-quick-order' ),
+			siqo_order_stage_label( $stage )
+		)
+	);
+
+	wp_send_json_success(
+		array(
+			'order_id' => $order_id,
+			'stage'    => $stage,
+			'label'    => siqo_order_stage_label( $stage ),
+		)
+	);
+}
+
 add_action( 'wp_ajax_siqo_order_approve', 'siqo_order_approval_ajax' );
-add_action( 'wp_ajax_siqo_order_reject', 'siqo_order_approval_ajax' );
-function siqo_order_approval_ajax() {
+add_action( 'wp_ajax_siqo_order_reject', 'siqo_order_approval_ajax' );function siqo_order_approval_ajax() {
 	$hook      = preg_replace( '/^wp_ajax_(?:nopriv_)?/', '', (string) current_action() );
 	$operation = '';
 	if ( 'siqo_order_approve' === $hook ) {
@@ -965,6 +1077,22 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 				</div>
 			</div>
 		<?php endif; ?>
+
+		<?php
+		$order_stage = siqo_order_stage( $order );
+		$stage_defs  = siqo_order_stages();
+		$stage_def   = $stage_defs[ $order_stage ];
+		?>
+		<div class="siqo-order-stage" data-order-stage="<?php echo esc_attr( $order_stage ); ?>">
+			<span class="siqo-order-stage-label"><?php esc_html_e( 'Stato servizio', 'studio-immens-quick-order' ); ?></span>
+			<span class="siqo-order-stage-pill siqo-order-stage-pill--<?php echo esc_attr( $order_stage ); ?>"><?php echo esc_html( $stage_def['label'] ); ?></span>
+			<?php if ( ! empty( $stage_def['next'] ) ) : ?>
+				<button type="button" class="siqo-order-stage-next" data-order-stage-to="<?php echo esc_attr( $stage_def['next'] ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php echo esc_html( $stage_def['action'] ); ?></button>
+			<?php endif; ?>
+			<?php if ( ! empty( $stage_def['prev'] ) ) : ?>
+				<button type="button" class="siqo-order-stage-back" data-order-stage-to="<?php echo esc_attr( $stage_def['prev'] ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>" aria-label="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>" title="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>">&larr;</button>
+			<?php endif; ?>
+		</div>
 
 		<footer class="siqo-station-order-foot">
 			<span class="siqo-station-total"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>

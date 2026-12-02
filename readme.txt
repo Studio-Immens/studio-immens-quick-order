@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.29
+Stable tag: 1.2.30
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.30 =
+* NEW: order stage for the service team (bar/kitchen), independent of payment. Every order card in Ordini Reparti shows its state — Nuovo → In lavorazione → Pronto → Consegnato — with a one-tap button to advance and an arrow to step back. The change is saved as order meta (`_siqo_order_stage`, with time and user) and as an order note, so it never touches the WooCommerce payment status.
 
 = 1.2.29 =
 * NEW: every table in the session bar has a "QR" button that opens a large, scannable QR code with the table name and link, ready to show to the guest.
