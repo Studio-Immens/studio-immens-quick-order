@@ -4789,3 +4789,132 @@ body.siqo-story-open {
     text-shadow: none !important;
     font-weight: 600 !important;
 }
+
+/* ---------- QR del tavolo ---------- */
+
+#SIQO_Front_Content .siqo-table-chip-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+#SIQO_Front_Content .siqo-table-qr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--siqo-sand, #e2d8ca);
+    border-radius: 999px;
+    background: #fff;
+    color: #1c1714;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#SIQO_Front_Content .siqo-table-qr:hover,
+#SIQO_Front_Content .siqo-table-qr:focus-visible {
+    border-color: var(--siqo-terracotta, #a6462f);
+    color: var(--siqo-terracotta, #a6462f);
+}
+
+#SIQO_Front_Content .siqo-qr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+#SIQO_Front_Content .siqo-qr-modal[hidden] {
+    display: none !important;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 23, 20, 0.7);
+}
+
+#SIQO_Front_Content .siqo-qr-modal-box {
+    position: relative;
+    width: min(92vw, 440px);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 22px 22px 18px;
+    border-radius: 24px;
+    background: #fffdf9;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+#SIQO_Front_Content .siqo-qr-modal-kicker {
+    margin: 0 0 4px;
+    color: var(--siqo-terracotta, #a6462f);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-title {
+    margin: 0;
+    color: #1c1714;
+    font-family: inherit;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-img {
+    display: block;
+    width: min(74vw, 340px);
+    height: auto;
+    margin: 14px auto 10px;
+    border-radius: 14px;
+    background: #fff;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-url {
+    margin: 0 0 14px;
+    color: #6f6258;
+    font-size: 11px;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid var(--siqo-terracotta, #a6462f);
+    border-radius: 999px;
+    background: var(--siqo-terracotta, #a6462f);
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@media (max-width: 782px) {
+    #SIQO_Front_Content .siqo-table-qr {
+        min-height: 42px;
+    }
+
+    #SIQO_Front_Content .siqo-qr-modal-box {
+        padding: 18px 16px 16px;
+    }
+}

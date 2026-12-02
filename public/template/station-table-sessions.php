@@ -92,6 +92,87 @@ add_action( 'wp_ajax_siqo_table_open', 'siqo_table_session_ajax' );
 add_action( 'wp_ajax_siqo_table_close', 'siqo_table_session_ajax' );
 add_action( 'wp_ajax_siqo_tables_close_all', 'siqo_table_session_ajax' );
 
+/**
+ * Restituisce (generandolo se serve) il QR del tavolo, da mostrare a schermo.
+ */
+function siqo_table_qr_ajax() {
+	if ( ! isset( $_POST['_siqo_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_siqo_nonce'] ) ), 'siqo_table_session' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Richiesta non valida.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	if ( ! class_exists( 'SIQO_Management' ) || ! SIQO_Management::can( 'manage_tables' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	if ( ! function_exists( 'SIQO_get_qr_dir' ) || ! class_exists( 'SIQO_Table_Sessions' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Generatore QR non disponibile.', 'studio-immens-quick-order' ) ), 500 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	if ( ! $table_id || 'siqo_tables' !== get_post_type( $table_id ) ) {
+		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	require_once dirname( dirname( dirname( __FILE__ ) ) ) . '/includes/phpqrcode/qrlib.php';
+
+	$url      = SIQO_Table_Sessions::table_url( $table_id );
+	$size     = 480;
+	$hash     = substr( md5( $url ), 0, 8 );
+	$filename = SIQO_get_qr_dir() . 'table_' . $table_id . '_' . $size . '_' . $hash . '.png';
+
+	if ( ! file_exists( $filename ) ) {
+		\SIQO\QuickOrder\PhpQrCode\QRcode::png( $url, $filename, 'L', 10, 2 );
+	}
+
+	if ( ! file_exists( $filename ) ) {
+		wp_send_json_error( array( 'message' => __( 'Impossibile generare il QR.', 'studio-immens-quick-order' ) ), 500 );
+	}
+
+	wp_send_json_success(
+		array(
+			'url'   => SIQO_get_qr_url() . basename( $filename ),
+			'table' => get_the_title( $table_id ),
+			'link'  => $url,
+		)
+	);
+}
+add_action( 'wp_ajax_siqo_table_qr', 'siqo_table_qr_ajax' );
+
+/**
+ * Elenco tavoli con lo stato di apertura, per aggiornare in tempo reale il
+ * selettore del menu cliente (nessun dato sensibile: solo nome e apertura).
+ */
+function siqo_tables_active_ajax() {
+	if ( ! class_exists( 'SIQO_Table_Sessions' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Gestione tavoli non disponibile.', 'studio-immens-quick-order' ) ), 500 );
+	}
+
+	$tables = get_posts(
+		array(
+			'post_type'   => 'siqo_tables',
+			'numberposts' => 200,
+			'post_status' => 'publish',
+			'orderby'     => 'title',
+			'order'       => 'ASC',
+		)
+	);
+
+	$active = SIQO_Table_Sessions::active_table_ids();
+	$out    = array();
+
+	foreach ( $tables as $table ) {
+		$out[] = array(
+			'id'     => (int) $table->ID,
+			'name'   => $table->post_title,
+			'active' => in_array( (int) $table->ID, $active, true ),
+		);
+	}
+
+	wp_send_json_success( array( 'tables' => $out ) );
+}
+add_action( 'wp_ajax_siqo_tables_active', 'siqo_tables_active_ajax' );
+add_action( 'wp_ajax_nopriv_siqo_tables_active', 'siqo_tables_active_ajax' );
+
 function siqo_table_session_render_bar( $compact = false ) {
 	if ( ! class_exists( 'SIQO_Management' ) || ! SIQO_Management::can( 'manage_tables' ) ) {
 		return '';
@@ -156,15 +237,29 @@ function siqo_table_session_render_bar( $compact = false ) {
 							<span class="siqo-table-chip-name"><?php echo esc_html( $siqo_table->post_title ); ?></span>
 							<span class="siqo-table-chip-status"><?php echo esc_html( $siqo_label ); ?></span>
 						</span>
-						<button type="button" class="siqo-table-toggle<?php echo $siqo_active ? ' is-close' : ' is-open'; ?>" data-do="<?php echo $siqo_active ? 'close' : 'open'; ?>" aria-pressed="<?php echo $siqo_active ? 'true' : 'false'; ?>">
-							<?php echo $siqo_active ? esc_html__( 'Chiudi', 'studio-immens-quick-order' ) : esc_html__( 'Apri', 'studio-immens-quick-order' ); ?>
-						</button>
+						<span class="siqo-table-chip-actions">
+							<button type="button" class="siqo-table-qr" data-table-qr="<?php echo esc_attr( $siqo_table_id ); ?>" aria-label="<?php esc_attr_e( 'Mostra il QR del tavolo', 'studio-immens-quick-order' ); ?>" title="<?php esc_attr_e( 'Mostra il QR da far scansionare al cliente', 'studio-immens-quick-order' ); ?>">QR</button>
+							<button type="button" class="siqo-table-toggle<?php echo $siqo_active ? ' is-close' : ' is-open'; ?>" data-do="<?php echo $siqo_active ? 'close' : 'open'; ?>" aria-pressed="<?php echo $siqo_active ? 'true' : 'false'; ?>">
+								<?php echo $siqo_active ? esc_html__( 'Chiudi', 'studio-immens-quick-order' ) : esc_html__( 'Apri', 'studio-immens-quick-order' ); ?>
+							</button>
+						</span>
 					</li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
 
 		<p class="siqo-table-session-status" role="status" aria-live="polite"></p>
+
+		<div class="siqo-qr-modal" data-qr-modal hidden>
+			<div class="siqo-qr-modal-backdrop" data-qr-close></div>
+			<div class="siqo-qr-modal-box" role="dialog" aria-modal="true" aria-labelledby="siqo-qr-modal-title">
+				<p class="siqo-qr-modal-kicker"><?php esc_html_e( 'Inquadra con la fotocamera', 'studio-immens-quick-order' ); ?></p>
+				<h3 class="siqo-qr-modal-title" id="siqo-qr-modal-title"><?php esc_html_e( 'Tavolo', 'studio-immens-quick-order' ); ?></h3>
+				<img class="siqo-qr-modal-img" src="" alt="" />
+				<p class="siqo-qr-modal-url"></p>
+				<button type="button" class="siqo-qr-modal-close" data-qr-close><?php esc_html_e( 'Chiudi', 'studio-immens-quick-order' ); ?></button>
+			</div>
+		</div>
 	</div>
 	<?php
 	return ob_get_clean();

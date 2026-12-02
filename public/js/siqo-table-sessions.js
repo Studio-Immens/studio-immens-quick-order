@@ -126,8 +126,63 @@
         });
     }
 
-    function closeAllTables(button) {
+    /*
+     * QR del tavolo: si apre una finestra grande, leggibile dal cliente
+     * anche a distanza. Il PNG viene generato (e messo in cache) dal server.
+     */
+    function openQr(button) {
         var bar = button.closest('.siqo-table-session-bar');
+        if (!bar) {
+            return;
+        }
+        var modal = bar.querySelector('[data-qr-modal]');
+        if (!modal) {
+            return;
+        }
+
+        var tableId = button.getAttribute('data-table-qr') || '';
+        var image = modal.querySelector('.siqo-qr-modal-img');
+        var title = modal.querySelector('.siqo-qr-modal-title');
+        var link = modal.querySelector('.siqo-qr-modal-url');
+
+        button.disabled = true;
+        setStatus(bar, 'Preparo il QR...', false);
+
+        request(bar, {
+            action: 'siqo_table_qr',
+            table_id: tableId
+        }).then(function (data) {
+            if (image) {
+                image.src = data.url;
+                image.alt = 'QR ' + (data.table || '');
+            }
+            if (title) {
+                title.textContent = data.table || '';
+            }
+            if (link) {
+                link.textContent = data.link || '';
+            }
+            modal.hidden = false;
+            setStatus(bar, '', false);
+        }).catch(function (error) {
+            setStatus(bar, error.message || 'Errore di comunicazione.', true);
+        }).then(function () {
+            button.disabled = false;
+        });
+    }
+
+    function closeQr(modal) {
+        if (!modal) {
+            return;
+        }
+        modal.hidden = true;
+        var image = modal.querySelector('.siqo-qr-modal-img');
+        if (image) {
+            image.src = '';
+        }
+    }
+
+    function closeAllTables(button) {        var bar = button.closest('.siqo-table-session-bar');
         if (!bar || button.disabled) {
             return;
         }
@@ -179,6 +234,18 @@
     }
 
     document.addEventListener('click', function (event) {
+        var qrClose = event.target.closest('[data-qr-close]');
+        if (qrClose) {
+            closeQr(qrClose.closest('[data-qr-modal]'));
+            return;
+        }
+
+        var qrButton = event.target.closest('[data-table-qr]');
+        if (qrButton) {
+            openQr(qrButton);
+            return;
+        }
+
         var closeAll = event.target.closest('[data-table-close-all]');
         if (closeAll) {
             closeAllTables(closeAll);
@@ -189,5 +256,14 @@
         if (toggle && toggle.closest('.siqo-table-session-bar')) {
             toggleTable(toggle);
         }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key !== 'Escape') {
+            return;
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('[data-qr-modal]:not([hidden])'), function (modal) {
+            closeQr(modal);
+        });
     });
 })();

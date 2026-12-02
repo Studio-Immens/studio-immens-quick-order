@@ -449,6 +449,50 @@ JS
 						<option value="<?php echo esc_attr( $tavolo->ID ); ?>"<?php selected( $table_id_valid, $tavolo->ID ); ?><?php disabled( ! $is_table_active ); ?>><?php echo esc_html( $tavolo->post_title ); ?><?php echo $is_table_active ? '' : ' — ' . esc_html__( 'non attivo', 'studio-immens-quick-order' ); ?></option>
 					<?php } ?>
 					</select>
+					<?php
+					/*
+					 * Il selettore deve riflettere i tavoli aperti ADESSO.
+					 * La pagina può essere servita da cache e l'operatore può
+					 * aprire il tavolo dopo: a ogni apertura del menu e al
+					 * caricamento si rileggono gli stati dal server.
+					 */
+					$siqo_active_suffix = ' — ' . __( 'non attivo', 'studio-immens-quick-order' );
+					siqo_add_inline_js(
+						'(function(){
+							var select = document.querySelector("#table_input select[name=\\"table_name_cpt\\"]");
+							if (!select || !window.fetch) { return; }
+							var ajaxUrl = ' . wp_json_encode( admin_url( 'admin-ajax.php' ) ) . ';
+							var suffix = ' . wp_json_encode( $siqo_active_suffix ) . ';
+							var busy = false;
+							function refresh(){
+								if (busy) { return; }
+								busy = true;
+								var body = new URLSearchParams();
+								body.append("action", "siqo_tables_active");
+								fetch(ajaxUrl, { method: "POST", credentials: "same-origin", body: body })
+									.then(function(response){ return response.json(); })
+									.then(function(json){
+										if (!json || !json.success || !json.data || !json.data.tables) { return; }
+										var map = {};
+										json.data.tables.forEach(function(table){ map[String(table.id)] = table; });
+										Array.prototype.forEach.call(select.options, function(option){
+											if (!option.value) { return; }
+											var table = map[option.value];
+											if (!table) { return; }
+											option.textContent = table.name + (table.active ? "" : suffix);
+											option.disabled = !table.active;
+										});
+									})
+									.catch(function(){})
+									.then(function(){ busy = false; });
+							}
+							["focus", "mousedown", "touchstart"].forEach(function(eventName){
+								select.addEventListener(eventName, refresh, { passive: true });
+							});
+							refresh();
+						})();'
+					);
+					?>
 				</div>
 
 				<div class="FO_order_sub" id="submit_order" onclick="SIQO_validate_order_form_ajax(this);">

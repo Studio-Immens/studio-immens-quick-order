@@ -1602,12 +1602,12 @@ body.siqo-customer-mode .entry-content {
 .siqo-view-tables .siqo-table-session-bar.is-compact .siqo-table-grid,
 #siqo-station-orders .siqo-table-session-bar.is-compact .siqo-table-grid {
 	display: flex;
-	flex-wrap: nowrap;
+	flex-wrap: wrap;
 	gap: 7px;
 	margin: 0;
 	padding: 0 0 2px;
 	list-style: none;
-	overflow-x: auto;
+	overflow: visible;
 	overscroll-behavior-inline: contain;
 	scrollbar-width: thin;
 }
@@ -1726,4 +1726,174 @@ body.siqo-customer-mode .entry-content {
 		min-height: 34px;
 		padding: 0 12px;
 	}
+}
+
+/* ---------- contenimento: nessun contenuto oltre il bordo ---------- */
+
+/*
+ * `.siqo-view` è una griglia senza colonne dichiarate: la colonna implicita
+ * si dimensiona sul contenuto più largo (il canvas della mappa, 1200px) e
+ * spinge tutta la vista fuori dallo schermo. Con minmax(0,1fr) la colonna
+ * può restringersi e gli scroll interni (mappa, tabelle) fanno il loro lavoro.
+ */
+.siqo-view,
+.siqo-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+}
+
+.siqo-view > *,
+.siqo-main > *,
+.siqo-main {
+    min-width: 0;
+}
+
+.siqo-view-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+#SIQO_Front_Content.siqo-embed {
+    min-width: 0 !important;
+    max-width: 100% !important;
+}
+
+#SIQO_Front_Content .siqo-plan-area,
+#SIQO_Front_Content .siqo-plan-stage,
+#SIQO_Front_Content .FO_table_grid,
+#SIQO_Front_Content .siqo-table-session-bar {
+    max-width: 100%;
+}
+
+@media (max-width: 1180px) {
+    #SIQO_Front_Content .siqo-plan-area {
+        margin: 12px 0 16px;
+    }
+}
+
+@media (max-width: 782px) {
+    #SIQO_Front_Content .siqo-plan-area {
+        margin: 10px 0 14px;
+    }
+
+    .siqo-view-head {
+        gap: 0.6rem;
+    }
+}
+
+/* ---------- QR tavolo: stili validi anche nella vista Gestione ---------- */
+
+.siqo-table-session-bar .siqo-table-chip-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+.siqo-table-session-bar .siqo-table-qr {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 34px;
+    padding: 0 9px;
+    border: 1px solid var(--siqo-line, #e2d8ca);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--siqo-ink, #1c1714);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+}
+
+.siqo-table-session-bar .siqo-table-qr:hover,
+.siqo-table-session-bar .siqo-table-qr:focus-visible {
+    border-color: #a6462f;
+    color: #a6462f;
+}
+
+.siqo-table-session-bar .siqo-qr-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.siqo-table-session-bar .siqo-qr-modal[hidden] {
+    display: none !important;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 23, 20, 0.7);
+}
+
+.siqo-table-session-bar .siqo-qr-modal-box {
+    position: relative;
+    width: min(92vw, 440px);
+    max-height: 92vh;
+    overflow: auto;
+    padding: 22px 22px 18px;
+    border-radius: 24px;
+    background: #fffdf9;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+}
+
+.siqo-table-session-bar .siqo-qr-modal-kicker {
+    margin: 0 0 4px;
+    color: #a6462f;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-title {
+    margin: 0;
+    color: #1c1714;
+    font-size: clamp(24px, 5vw, 34px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-img {
+    display: block;
+    width: min(74vw, 340px);
+    height: auto;
+    margin: 14px auto 10px;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-url {
+    margin: 0 0 14px;
+    color: #6f6258;
+    font-size: 11px;
+    line-height: 1.4;
+    word-break: break-all;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 140px;
+    min-height: 44px;
+    padding: 0 22px;
+    border: 1px solid #a6462f;
+    border-radius: 999px;
+    background: #a6462f;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
 }

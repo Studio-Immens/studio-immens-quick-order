@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.27
+Stable tag: 1.2.29
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,13 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.29 =
+* NEW: every table in the session bar has a "QR" button that opens a large, scannable QR code with the table name and link, ready to show to the guest.
+* NEW: the table selector in the customer menu is now live. It refreshes the open/closed state from the server on page load and every time the guest opens it, so a table opened by an operator after the QR scan becomes selectable immediately (the page itself may come from cache).
+* FIX: content no longer overflows to the right on Gestione → Sala. The tables view was a CSS grid whose implicit column sized itself on the 1200px map canvas, pushing everything off-screen with no way to scroll. The column can now shrink and the map scrolls inside its own stage.
+* FIX: the session bar wraps its chips instead of scrolling horizontally, and the operator page shows it above the map.
+* FIX: iframes (used by the receipt preview in Pro) are allowed by the management sanitizer.
 
 = 1.2.27 =
 * FIX: payment panel — the "Nuovo cliente" block stayed visible when "Cliente esistente" was checked. The CSS forced `display: grid !important`, which beat jQuery's `slideUp()`. The switch now uses a class, so the block really hides and the customer search takes its place.

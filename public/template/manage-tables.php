@@ -110,6 +110,18 @@ function SIQO_manage_table( $embedded = false ){
     <?php if ( ! empty( $tavoli ) ) : ?>
         <?php
         /*
+         * Pagina operatore: barra con tutti i tavoli e il loro stato di apertura,
+         * sopra la mappa così è sempre a portata di mano.
+         * Nella vista gestione la barra è già renderizzata dalla shell.
+         */
+        if ( ! $embedded && function_exists( 'siqo_table_session_render_bar' ) ) {
+            echo '<div class="siqo-operator-session">';
+            echo wp_kses( siqo_table_session_render_bar( true ), siqo_allowed_html() );
+            echo '</div>';
+        }
+        ?>
+        <?php
+        /*
          * La toolbar è INDIPENDENTE dalla vista.
          *
          * Deve restare visibile sia in griglia sia in disposizione, e anche in
@@ -154,17 +166,7 @@ function SIQO_manage_table( $embedded = false ){
     <?php endif; ?>
 
     <?php
-    /*
-     * Pagina operatore: barra con tutti i tavoli e il loro stato di apertura.
-     * Nella vista gestione la barra è già renderizzata dalla shell.
-     */
-    if ( ! $embedded && function_exists( 'siqo_table_session_render_bar' ) ) {
-        echo '<div class="siqo-operator-session">';
-        echo wp_kses( siqo_table_session_render_bar( true ), siqo_allowed_html() );
-        echo '</div>';
-    }
     ?>
-
     <div class="FO_table_grid" data-plan-grid>
         <div class="FOloadingMessage FOloadingCardPublic FOloadingCardPublicMain tab_fix_load" style="display:none;">
             <span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
