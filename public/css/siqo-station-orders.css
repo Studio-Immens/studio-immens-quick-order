@@ -1092,3 +1092,171 @@
         margin-left: 0;
     }
 }
+
+/* ---------- stato per reparto (uno per ogni punto di preparazione) ---------- */
+
+#siqo-station-orders .siqo-order-stations {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px dashed var(--siqo-station-sand, #e2d8ca);
+}
+
+#siqo-station-orders .siqo-order-station {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+#siqo-station-orders .siqo-order-station-name {
+    min-width: 74px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--siqo-station-espresso, #1c1714);
+}
+
+#siqo-station-orders .siqo-order-station-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 24px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+#siqo-station-orders .siqo-order-station-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+#siqo-station-orders .siqo-order-station-pill--pending {
+    background: #f1ece5;
+    color: #6f6258;
+}
+
+#siqo-station-orders .siqo-order-station-pill--preparing {
+    background: #fdf3d9;
+    color: #8a5a00;
+}
+
+#siqo-station-orders .siqo-order-station-pill--ready {
+    background: #eaf3ff;
+    color: #1a4f8a;
+}
+
+#siqo-station-orders .siqo-order-station-pill--served {
+    background: #e8f5e5;
+    color: #1e6b12;
+}
+
+#siqo-station-orders .siqo-order-station-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+#siqo-station-orders .siqo-order-station-next {
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--siqo-station-terracotta, #a6462f);
+    border-radius: 999px;
+    background: var(--siqo-station-terracotta, #a6462f);
+    color: #fff;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#siqo-station-orders .siqo-order-station-next:hover {
+    filter: brightness(0.95);
+}
+
+#siqo-station-orders .siqo-order-station-next:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+#siqo-station-orders .siqo-order-station-back {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0;
+    border: 1px solid var(--siqo-station-sand, #e2d8ca);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--siqo-station-espresso, #1c1714);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#siqo-station-orders .siqo-order-serve-all {
+    align-self: flex-start;
+    min-height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--siqo-station-green, #2f7a3f);
+    border-radius: 999px;
+    background: #eef7ec;
+    color: #1e6b12;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+@media (max-width: 560px) {
+    #siqo-station-orders .siqo-order-station-actions {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    #siqo-station-orders .siqo-order-station-next {
+        flex: 1 1 auto;
+    }
+}
+
+/* ---------- badge e bordi per gli stati derivati ---------- */
+
+#siqo-station-orders .siqo-station-badge--new {
+    background: #f1ece5;
+    color: #6f6258;
+}
+
+#siqo-station-orders .siqo-station-badge--in_progress {
+    background: #fdf3d9;
+    color: #8a5a00;
+}
+
+#siqo-station-orders .siqo-station-badge--served {
+    background: #e2f0e7;
+    color: #1e6b12;
+}
+
+#siqo-station-orders .siqo-station-order--new {
+    border-left-color: var(--siqo-station-sand, #e2d8ca);
+}
+
+#siqo-station-orders .siqo-station-order--in_progress {
+    border-left-color: var(--siqo-station-amber, #c98a00);
+}
+
+#siqo-station-orders .siqo-station-order--served {
+    border-left-color: var(--siqo-station-green, #2f7a3f);
+    opacity: 0.72;
+}

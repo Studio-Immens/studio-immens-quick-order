@@ -387,8 +387,14 @@ function siqo_station_orders_render( $embedded = false ) {
 		'siqo-chime-bright.mp3' => __( 'Campanella bright', 'studio-immens-quick-order' ),
 		'siqo-double-bell.mp3'  => __( 'Doppia campanella', 'studio-immens-quick-order' ),
 		'siqo-low-alert.mp3'    => __( 'Avviso basso', 'studio-immens-quick-order' ),
+		'synth-dingdong'        => __( 'Ding-dong (campanello)', 'studio-immens-quick-order' ),
+		'synth-tril3'           => __( 'Trillo triplo', 'studio-immens-quick-order' ),
+		'synth-alarm'           => __( 'Allarme cucina', 'studio-immens-quick-order' ),
+		'synth-bell-deep'       => __( 'Campana profonda', 'studio-immens-quick-order' ),
+		'synth-chime-up'        => __( 'Salita arpeggio', 'studio-immens-quick-order' ),
 	);
-	$audio_base   = plugins_url( 'includes/audio/', SIQO_PLUGIN_FILE );
+	$synth_sounds  = array( 'synth-dingdong', 'synth-tril3', 'synth-alarm', 'synth-bell-deep', 'synth-chime-up' );
+	$audio_base    = plugins_url( 'includes/audio/', SIQO_PLUGIN_FILE );
 	$saved_audio  = basename( (string) SIQO_get_meta( 'siqo_notify_audio' ) );
 	$default_sound = isset( $sounds[ $saved_audio ] ) ? $saved_audio : 'siqo-chime-soft.mp3';
 
@@ -428,12 +434,16 @@ function siqo_station_orders_render( $embedded = false ) {
 						<fieldset class="siqo-station-sound-list">
 							<legend><?php esc_html_e( 'Scegli il suono', 'studio-immens-quick-order' ); ?></legend>
 							<?php foreach ( $sounds as $sound_file => $sound_label ) : ?>
+								<?php
+								$is_synth      = in_array( $sound_file, $synth_sounds, true );
+								$sound_preview = $is_synth ? $sound_file : $audio_base . $sound_file;
+								?>
 								<div class="siqo-station-sound-option">
 									<label>
-										<input type="radio" name="siqo_station_sound" value="<?php echo esc_attr( $sound_file ); ?>" data-station-sound-choice data-sound-url="<?php echo esc_url( $audio_base . $sound_file ); ?>" <?php checked( $sound_file, $default_sound ); ?>>
+										<input type="radio" name="siqo_station_sound" value="<?php echo esc_attr( $sound_file ); ?>" data-station-sound-choice data-sound-url="<?php echo $is_synth ? '' : esc_url( $audio_base . $sound_file ); ?>" data-sound-synth="<?php echo $is_synth ? esc_attr( $sound_file ) : ''; ?>" <?php checked( $sound_file, $default_sound ); ?>>
 										<span><?php echo esc_html( $sound_label ); ?></span>
 									</label>
-									<button type="button" class="siqo-station-sound-preview" data-station-sound-preview="<?php echo esc_url( $audio_base . $sound_file ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: sound name. */ __( 'Prova %s', 'studio-immens-quick-order' ), $sound_label ) ); ?>">
+									<button type="button" class="siqo-station-sound-preview" data-station-sound-preview="<?php echo esc_attr( $sound_preview ); ?>" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: sound name. */ __( 'Prova %s', 'studio-immens-quick-order' ), $sound_label ) ); ?>">
 										<span class="dashicons dashicons-controls-play" aria-hidden="true"></span>
 									</button>
 								</div>
@@ -494,7 +504,19 @@ function siqo_station_ajax_orders() {
 	);
 }
 
-add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_status' );function siqo_station_ajax_update_status() {
+/**
+ * Allinea lo stato complessivo dell'ordine a quello dei reparti.
+ */
+function siqo_station_sync_order_stage( $order ) {
+	$derived = siqo_order_derived_stage( $order );
+	$order->update_meta_data( SIQO_ORDER_STAGE_META, $derived );
+	$order->save_meta_data();
+
+	return $derived;
+}
+
+add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_status' );
+function siqo_station_ajax_update_status() {
 	if ( ! check_ajax_referer( 'siqo_station_orders', 'nonce', false ) ) {
 		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
 	}
@@ -507,17 +529,50 @@ add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_stat
 	$station  = isset( $_POST['station'] ) ? sanitize_key( wp_unslash( $_POST['station'] ) ) : '';
 	$status   = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
 
-	if ( ! $order_id || ! siqo_station_is_valid_station( $station ) || in_array( $station, array( '__all', '__none' ), true ) ) {
+	if ( ! $order_id || ! siqo_station_is_valid_station( $station ) ) {
 		wp_send_json_error( array( 'message' => __( 'Richiesta non valida.', 'studio-immens-quick-order' ) ), 400 );
 	}
 
-	if ( ! in_array( $status, array( 'pending', 'preparing', 'ready' ), true ) ) {
+	if ( ! in_array( $status, array( 'pending', 'preparing', 'ready', 'served' ), true ) ) {
 		wp_send_json_error( array( 'message' => __( 'Stato non valido.', 'studio-immens-quick-order' ) ), 400 );
 	}
 
 	$order = wc_get_order( $order_id );
 	if ( ! $order ) {
 		wp_send_json_error( array( 'message' => __( 'Ordine non trovato.', 'studio-immens-quick-order' ) ), 404 );
+	}
+
+	/* "Tutto consegnato": chiude in un colpo tutti i reparti coinvolti. */
+	if ( '__all' === $station ) {
+		if ( 'served' !== $status ) {
+			wp_send_json_error( array( 'message' => __( 'Richiesta non valida.', 'studio-immens-quick-order' ) ), 400 );
+		}
+
+		$stations = siqo_station_get_order_stations( $order );
+		if ( empty( $stations ) ) {
+			wp_send_json_error( array( 'message' => __( 'Nessun reparto coinvolto.', 'studio-immens-quick-order' ) ), 400 );
+		}
+
+		$status_map = $order->get_meta( SIQO_STATION_META_KEY );
+		if ( ! is_array( $status_map ) ) {
+			$status_map = array();
+		}
+		foreach ( $stations as $order_station ) {
+			$status_map[ $order_station['slug'] ] = 'served';
+		}
+
+		$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
+		$order->save_meta_data();
+		siqo_station_sync_order_stage( $order );
+
+		wp_send_json_success(
+			array(
+				'order_id' => $order_id,
+				'station'  => '__all',
+				'status'   => 'served',
+				'label'    => siqo_station_status_label( 'served' ),
+			)
+		);
 	}
 
 	if ( ! siqo_station_order_has_station( $order, $station ) ) {
@@ -531,7 +586,8 @@ add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_stat
 	$status_map[ $station ] = $status;
 
 	$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
-	$order->save();
+	$order->save_meta_data();
+	siqo_station_sync_order_stage( $order );
 
 	wp_send_json_success(
 		array(
@@ -991,7 +1047,7 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 			$status = $status_map[ $station ];
 		}
 
-		if ( ! in_array( $status, array( 'pending', 'preparing', 'ready' ), true ) ) {
+		if ( ! in_array( $status, array( 'pending', 'preparing', 'ready', 'served' ), true ) ) {
 			$status = 'pending';
 		}
 
@@ -1001,12 +1057,33 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 			$action = '<button type="button" class="siqo-station-action" data-station-action="ready" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Pronto', 'studio-immens-quick-order' ) . '</button>';
 		} elseif ( 'ready' === $status ) {
 			$action = '<button type="button" class="siqo-station-action siqo-station-action--reset" data-station-action="pending" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Riapri', 'studio-immens-quick-order' ) . '</button>';
+		} elseif ( 'served' === $status ) {
+			$action = '<button type="button" class="siqo-station-action siqo-station-action--reset" data-station-action="ready" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Riapri', 'studio-immens-quick-order' ) . '</button>';
 		}
 	}
 
+	$order_stations = siqo_station_get_order_stations( $order );
+	$stage_map      = $order->get_meta( SIQO_STATION_META_KEY );
+	if ( ! is_array( $stage_map ) ) {
+		$stage_map = array();
+	}
+	$stage_flow    = siqo_station_stage_flow();
+	$derived_stage = siqo_order_derived_stage( $order );
+	$served_count  = 0;
+	$ready_count   = 0;
+	foreach ( $order_stations as $order_station ) {
+		$station_state = isset( $stage_map[ $order_station['slug'] ] ) ? (string) $stage_map[ $order_station['slug'] ] : 'pending';
+		if ( 'served' === $station_state ) {
+			$served_count++;
+		} elseif ( 'ready' === $station_state ) {
+			$ready_count++;
+		}
+	}
+	$station_total = count( $order_stations );
+
 	ob_start();
 	?>
-	<article class="siqo-station-order siqo-station-order--<?php echo esc_attr( $status ); ?>">
+	<article class="siqo-station-order siqo-station-order--<?php echo esc_attr( $derived_stage ); ?>">
 		<header class="siqo-station-order-head">
 			<div class="siqo-station-order-id">#<?php echo esc_html( $order_id ); ?></div>
 			<div class="siqo-station-order-meta">
@@ -1018,8 +1095,19 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 				<?php endif; ?>
 				<?php echo wp_kses( siqo_render_author_badge( $order ), siqo_allowed_html() ); ?>
 			</div>
-			<?php if ( $is_filter ) : ?>
-				<span class="siqo-station-badge siqo-station-badge--<?php echo esc_attr( $status ); ?>"><?php echo esc_html( siqo_station_status_label( $status ) ); ?></span>
+			<?php if ( $station_total > 0 ) : ?>
+				<span class="siqo-station-badge siqo-station-badge--<?php echo esc_attr( $derived_stage ); ?>">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: 1: served stations, 2: total stations. */
+							__( '%1$d/%2$d consegnati', 'studio-immens-quick-order' ),
+							$served_count,
+							$station_total
+						)
+					);
+					?>
+				</span>
 			<?php endif; ?>
 		</header>
 
@@ -1079,20 +1167,42 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 		<?php endif; ?>
 
 		<?php
-		$order_stage = siqo_order_stage( $order );
-		$stage_defs  = siqo_order_stages();
-		$stage_def   = $stage_defs[ $order_stage ];
+		/*
+		 * Un ordine può toccare più reparti: ognuno ha il suo stato.
+		 * I reparti sono una tassonomia, quindi il ciclo vale per quanti
+		 * punti di preparazione esistono (non solo Bar e Cucina).
+		 */
 		?>
-		<div class="siqo-order-stage" data-order-stage="<?php echo esc_attr( $order_stage ); ?>">
-			<span class="siqo-order-stage-label"><?php esc_html_e( 'Stato servizio', 'studio-immens-quick-order' ); ?></span>
-			<span class="siqo-order-stage-pill siqo-order-stage-pill--<?php echo esc_attr( $order_stage ); ?>"><?php echo esc_html( $stage_def['label'] ); ?></span>
-			<?php if ( ! empty( $stage_def['next'] ) ) : ?>
-				<button type="button" class="siqo-order-stage-next" data-order-stage-to="<?php echo esc_attr( $stage_def['next'] ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php echo esc_html( $stage_def['action'] ); ?></button>
-			<?php endif; ?>
-			<?php if ( ! empty( $stage_def['prev'] ) ) : ?>
-				<button type="button" class="siqo-order-stage-back" data-order-stage-to="<?php echo esc_attr( $stage_def['prev'] ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>" aria-label="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>" title="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>">&larr;</button>
-			<?php endif; ?>
-		</div>
+		<?php if ( ! empty( $order_stations ) ) : ?>
+			<div class="siqo-order-stations">
+				<?php foreach ( $order_stations as $order_station ) : ?>
+					<?php
+					$station_slug  = $order_station['slug'];
+					$station_state = isset( $stage_map[ $station_slug ] ) ? (string) $stage_map[ $station_slug ] : 'pending';
+					if ( ! isset( $stage_flow[ $station_state ] ) ) {
+						$station_state = 'pending';
+					}
+					$station_def = $stage_flow[ $station_state ];
+					?>
+					<div class="siqo-order-station" data-station-row="<?php echo esc_attr( $station_slug ); ?>" data-station-state="<?php echo esc_attr( $station_state ); ?>">
+						<span class="siqo-order-station-name"><?php echo esc_html( $order_station['name'] ); ?></span>
+						<span class="siqo-order-station-pill siqo-order-station-pill--<?php echo esc_attr( $station_state ); ?>"><?php echo esc_html( $station_def['label'] ); ?></span>
+						<span class="siqo-order-station-actions">
+							<?php if ( ! empty( $station_def['next'] ) ) : ?>
+								<button type="button" class="siqo-order-station-next" data-station-action="<?php echo esc_attr( $station_def['next'] ); ?>" data-station="<?php echo esc_attr( $station_slug ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php echo esc_html( $station_def['action'] ); ?></button>
+							<?php endif; ?>
+							<?php if ( ! empty( $station_def['prev'] ) ) : ?>
+								<button type="button" class="siqo-order-station-back" data-station-action="<?php echo esc_attr( $station_def['prev'] ); ?>" data-station="<?php echo esc_attr( $station_slug ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>" aria-label="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>" title="<?php esc_attr_e( 'Torna allo stato precedente', 'studio-immens-quick-order' ); ?>">&larr;</button>
+							<?php endif; ?>
+						</span>
+					</div>
+				<?php endforeach; ?>
+
+				<?php if ( $station_total > 1 && $served_count < $station_total ) : ?>
+					<button type="button" class="siqo-order-serve-all" data-station-action="served" data-station="__all" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php esc_html_e( 'Tutto consegnato', 'studio-immens-quick-order' ); ?></button>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
 
 		<footer class="siqo-station-order-foot">
 			<span class="siqo-station-total"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>
@@ -1123,8 +1233,100 @@ function siqo_station_status_label( $status ) {
 			return __( 'In preparazione', 'studio-immens-quick-order' );
 		case 'ready':
 			return __( 'Pronto', 'studio-immens-quick-order' );
+		case 'served':
+			return __( 'Consegnato', 'studio-immens-quick-order' );
 		case 'pending':
 		default:
 			return __( 'In attesa', 'studio-immens-quick-order' );
 	}
+}
+
+/**
+ * Flusso di stato per singolo reparto.
+ *
+ * I reparti sono una tassonomia: qui non c'è alcun limite a Bar e Cucina,
+ * il ciclo vale per qualunque punto di preparazione esista.
+ */
+function siqo_station_stage_flow() {
+	return array(
+		'pending'   => array(
+			'label'  => __( 'In attesa', 'studio-immens-quick-order' ),
+			'action' => __( 'Inizia', 'studio-immens-quick-order' ),
+			'next'   => 'preparing',
+			'prev'   => '',
+		),
+		'preparing' => array(
+			'label'  => __( 'In preparazione', 'studio-immens-quick-order' ),
+			'action' => __( 'Pronto', 'studio-immens-quick-order' ),
+			'next'   => 'ready',
+			'prev'   => 'pending',
+		),
+		'ready'     => array(
+			'label'  => __( 'Pronto', 'studio-immens-quick-order' ),
+			'action' => __( 'Consegnato', 'studio-immens-quick-order' ),
+			'next'   => 'served',
+			'prev'   => 'preparing',
+		),
+		'served'    => array(
+			'label'  => __( 'Consegnato', 'studio-immens-quick-order' ),
+			'action' => '',
+			'next'   => '',
+			'prev'   => 'ready',
+		),
+	);
+}
+
+/**
+ * Reparti coinvolti in un ordine (uno stato per ciascuno).
+ *
+ * @return array[] [ ['slug' => 'cucina', 'name' => 'Cucina'], ... ]
+ */
+function siqo_station_get_order_stations( $order ) {
+	$stations = array();
+
+	foreach ( $order->get_items() as $item ) {
+		foreach ( siqo_station_get_item_terms( $item ) as $station ) {
+			$stations[ $station['slug'] ] = $station;
+		}
+	}
+
+	return array_values( $stations );
+}
+
+/**
+ * Stato riassuntivo dell'ordine, derivato dai reparti.
+ */
+function siqo_order_derived_stage( $order ) {
+	$stations = siqo_station_get_order_stations( $order );
+	if ( empty( $stations ) ) {
+		return siqo_order_stage( $order );
+	}
+
+	$status_map = $order->get_meta( SIQO_STATION_META_KEY );
+	if ( ! is_array( $status_map ) ) {
+		$status_map = array();
+	}
+
+	$counts = array( 'pending' => 0, 'preparing' => 0, 'ready' => 0, 'served' => 0 );
+	foreach ( $stations as $station ) {
+		$status = isset( $status_map[ $station['slug'] ] ) ? (string) $status_map[ $station['slug'] ] : 'pending';
+		if ( ! isset( $counts[ $status ] ) ) {
+			$status = 'pending';
+		}
+		$counts[ $status ]++;
+	}
+
+	$total = count( $stations );
+
+	if ( $counts['served'] === $total ) {
+		return 'served';
+	}
+	if ( ( $counts['ready'] + $counts['served'] ) === $total ) {
+		return 'ready';
+	}
+	if ( $counts['pending'] === $total ) {
+		return 'new';
+	}
+
+	return 'in_progress';
 }

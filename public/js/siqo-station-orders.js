@@ -22,6 +22,8 @@
     var soundChoices = soundRoot ? Array.prototype.slice.call(soundRoot.querySelectorAll('[data-station-sound-choice]')) : [];
     var soundStorageKey = 'siqoStationSound';
     var soundEnabledStorageKey = 'siqoStationSoundEnabled';
+    var currentSynthSound = '';
+    var synthContext = null;
     var lastTotalOrders = parseInt(root.getAttribute('data-total-orders'), 10) || 0;
     var soundInitialized = true;
     var soundUnlocked = false;
@@ -59,6 +61,9 @@
 
         var choice = selectedSoundChoice();
         var enabled = !soundEnabled || soundEnabled.checked;
+        var synth = choice ? (choice.getAttribute('data-sound-synth') || '') : '';
+
+        currentSynthSound = synth;
 
         if (soundIcon) {
             soundIcon.classList.toggle('dashicons-controls-volumeon', enabled);
@@ -70,16 +75,103 @@
         }
 
         if (soundAudio && choice) {
-            var url = choice.getAttribute('data-sound-url') || '';
-            if (soundAudio.getAttribute('src') !== url) {
-                soundAudio.setAttribute('src', url);
+            if (synth) {
+                soundAudio.removeAttribute('src');
+            } else {
+                var url = choice.getAttribute('data-sound-url') || '';
+                if (soundAudio.getAttribute('src') !== url) {
+                    soundAudio.setAttribute('src', url);
+                }
+                soundAudio.volume = 0.65;
             }
-            soundAudio.volume = 0.65;
+        }
+    }
+
+    /*
+     * Suoni sintetici (Web Audio): non servono file e restano riconoscibili
+     * anche a distanza, in cucina o al banco.
+     */
+    function synthContextGet() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+            return null;
+        }
+        if (!synthContext) {
+            synthContext = new Ctx();
+        }
+        if (synthContext.state === 'suspended') {
+            synthContext.resume();
+        }
+        return synthContext;
+    }
+
+    function synthTone(ctx, frequency, delay, duration, type, volume) {
+        var oscillator = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var start = ctx.currentTime + delay;
+
+        oscillator.type = type || 'sine';
+        oscillator.frequency.value = frequency;
+
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(volume || 0.25, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+        oscillator.connect(gain);
+        gain.connect(ctx.destination);
+
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.03);
+    }
+
+    function playSynthSound(name) {
+        var ctx = synthContextGet();
+        if (!ctx) {
+            return;
+        }
+
+        switch (name) {
+            case 'synth-dingdong':
+                synthTone(ctx, 987.77, 0, 0.9, 'sine', 0.3);
+                synthTone(ctx, 739.99, 0.38, 1.4, 'sine', 0.28);
+                break;
+            case 'synth-tril3':
+                [0, 0.18, 0.36].forEach(function (delay) {
+                    synthTone(ctx, 1318.5, delay, 0.14, 'square', 0.16);
+                });
+                break;
+            case 'synth-alarm':
+                [0, 0.55].forEach(function (delay) {
+                    synthTone(ctx, 660, delay, 0.22, 'sawtooth', 0.18);
+                    synthTone(ctx, 880, delay + 0.12, 0.22, 'sawtooth', 0.18);
+                    synthTone(ctx, 520, delay + 0.26, 0.3, 'sawtooth', 0.16);
+                });
+                break;
+            case 'synth-bell-deep':
+                synthTone(ctx, 196, 0, 2.2, 'sine', 0.36);
+                synthTone(ctx, 392, 0, 1.6, 'sine', 0.12);
+                break;
+            case 'synth-chime-up':
+                [523.25, 659.25, 783.99, 1046.5].forEach(function (frequency, index) {
+                    synthTone(ctx, frequency, index * 0.13, 0.5, 'triangle', 0.22);
+                });
+                break;
+            default:
+                synthTone(ctx, 880, 0, 0.4, 'sine', 0.25);
         }
     }
 
     function playStationSound() {
-        if (!soundAudio || !soundEnabled || !soundEnabled.checked) {
+        if (!soundEnabled || !soundEnabled.checked) {
+            return;
+        }
+
+        if (currentSynthSound) {
+            playSynthSound(currentSynthSound);
+            return;
+        }
+
+        if (!soundAudio) {
             return;
         }
 
@@ -97,7 +189,17 @@
     }
 
     function unlockSound() {
-        if (soundUnlocked || !soundAudio || !soundEnabled || !soundEnabled.checked) {
+        if (soundEnabled && !soundEnabled.checked) {
+            return;
+        }
+
+        /* I suoni sintetici hanno bisogno che l'AudioContext parta da un gesto. */
+        if (currentSynthSound) {
+            synthContextGet();
+            return;
+        }
+
+        if (soundUnlocked || !soundAudio) {
             return;
         }
 
@@ -190,12 +292,16 @@
 
             var preview = event.target.closest('[data-station-sound-preview]');
             if (preview) {
-                var url = preview.getAttribute('data-station-sound-preview') || '';
-                if (!url) {
+                var previewValue = preview.getAttribute('data-station-sound-preview') || '';
+                if (!previewValue) {
+                    return;
+                }
+                if (0 === previewValue.indexOf('synth-')) {
+                    playSynthSound(previewValue);
                     return;
                 }
                 try {
-                    var audio = new Audio(url);
+                    var audio = new Audio(previewValue);
                     audio.volume = 0.65;
                     var attempt = audio.play();
                     if (attempt && typeof attempt.catch === 'function') {

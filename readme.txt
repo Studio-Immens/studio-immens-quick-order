@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.30
+Stable tag: 1.2.31
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,12 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.31 =
+* NEW: order status is now per preparation point. An order that touches Bar and Cucina has two independent states: the bar can be "Pronto" while the kitchen is still "In preparazione". Each station row has its own badge, its own next-step button and a back arrow; the header summarises "2/3 consegnati". A "Tutto consegnato" button closes every station in one tap.
+* NEW: stations are a taxonomy, so the cycle works for any number of preparation points — nothing is hardcoded to Bar and Cucina.
+* NEW: five extra notification sounds, generated in the browser (Web Audio) so they are unmistakable and need no files: Ding-dong, Trillo triplo, Allarme cucina, Campana profonda, Salita arpeggio. They appear next to the existing four and can be previewed.
+* CHANGE: the single order-level stage button is replaced by the per-station controls; the overall stage is derived automatically (served when every station is served).
 
 = 1.2.30 =
 * NEW: order stage for the service team (bar/kitchen), independent of payment. Every order card in Ordini Reparti shows its state — Nuovo → In lavorazione → Pronto → Consegnato — with a one-tap button to advance and an arrow to step back. The change is saved as order meta (`_siqo_order_stage`, with time and user) and as an order note, so it never touches the WooCommerce payment status.
