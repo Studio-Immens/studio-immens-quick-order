@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.22
+Stable tag: 1.2.23
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.23 =
+* NEW: the management shell now routes `?view=products` to the `SIQO_Products` panel and lists "Prodotti" first in the Catalogo menu group. The panel itself ships with Quick Order Pro 1.3.5.
 
 = 1.2.22 =
 * FIX: the table edit panel (shape, seats, zone) opened off-screen. It was `position: absolute` with no top/left, so it landed at the bottom of the page (top ~715px): the "Modifica" button appeared to do nothing. It is now anchored next to the selected table, inside the viewport.

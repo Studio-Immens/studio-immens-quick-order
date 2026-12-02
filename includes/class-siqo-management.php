@@ -348,7 +348,7 @@ class SIQO_Management {
 			'catalogo' => array(
 				'label'   => esc_html__( 'Catalogo', 'studio-immens-quick-order' ),
 				'icon'    => 'book-alt',
-				'modules' => array( 'inventory', 'catering', 'discounts' ),
+				'modules' => array( 'products', 'inventory', 'catering', 'discounts' ),
 			),
 			'squadra'  => array(
 				'label'   => esc_html__( 'Squadra', 'studio-immens-quick-order' ),
@@ -731,13 +731,14 @@ JS;
 		}
 
 		$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'dashboard';
-		$views = array( 'dashboard', 'tables', 'stations', 'account', 'inventory', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts' );
+		$views = array( 'dashboard', 'tables', 'stations', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts' );
 		if ( ! in_array( $view, $views, true ) ) {
 			$view = 'dashboard';
 		}
 
 		$panels = array(
 			'inventory'    => array( 'SIQO_Inventory', 'manage_inventory' ),
+			'products'     => array( 'SIQO_Products', 'manage_inventory' ),
 			'printers'     => array( 'SIQO_Printers', 'manage_printers' ),
 			'receipts'     => array( 'SIQO_Receipts', 'print_receipts' ),
 			'reservations' => array( 'SIQO_Reservations', 'manage_reservations' ),
