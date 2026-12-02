@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Studio Immens Quick Order
  * Plugin URI:        https://github.com/Studio-Immens/studio-immens-quick-order
  * Description:       Manage restaurant orders, tables, kitchen stations, QR menus and table sessions from WooCommerce.
- * Version:           1.2.23
+ * Version:           1.2.24
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Studio Immens
@@ -44,7 +44,7 @@ define( 'SIQO_PLUGIN_FILE', __FILE__ );
  * Currently plugin version.
  * Start at version 1.0.0
  */
-define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.23' );
+define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.24' );
 
 /**
  * Currently database version for siqo_meta table.
@@ -118,7 +118,7 @@ if ( ! function_exists( 'siqo_allowed_html' ) ) {
 			'data-*' => true,
 		);
 		$allowed['form']     = array_merge( $common, array( 'method' => true, 'action' => true, 'enctype' => true, 'novalidate' => true ) );
-		$allowed['input']    = array_merge( $common, array( 'type' => true, 'name' => true, 'value' => true, 'placeholder' => true, 'checked' => true, 'disabled' => true, 'required' => true, 'readonly' => true, 'min' => true, 'max' => true, 'step' => true, 'autocomplete' => true, 'inputmode' => true, 'pattern' => true ) );
+		$allowed['input']    = array_merge( $common, array( 'type' => true, 'name' => true, 'value' => true, 'placeholder' => true, 'checked' => true, 'disabled' => true, 'required' => true, 'readonly' => true, 'min' => true, 'max' => true, 'step' => true, 'autocomplete' => true, 'inputmode' => true, 'pattern' => true, 'accept' => true, 'multiple' => true ) );
 		$allowed['select']   = array_merge( $common, array( 'name' => true, 'disabled' => true, 'required' => true ) );
 		$allowed['option']   = array_merge( $common, array( 'value' => true, 'selected' => true, 'disabled' => true ) );
 		$allowed['textarea'] = array_merge( $common, array( 'name' => true, 'rows' => true, 'cols' => true, 'placeholder' => true, 'required' => true, 'readonly' => true ) );
