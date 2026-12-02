@@ -4679,15 +4679,27 @@ function SIQO_pay_coupon_quote() {
 		);
 	}
 
-	wp_send_json_success(
-		array(
-			'subtotal'       => (float) $order->get_subtotal(),
-			'discount_total' => (float) $order->get_discount_total(),
-			'total'          => (float) $order->get_total(),
-			'coupons'        => $coupon_lines,
-			'errors'         => $errors,
-		)
+	$siqo_quote_response = array(
+		'subtotal'       => (float) $order->get_subtotal(),
+		'discount_total' => (float) $order->get_discount_total(),
+		'total'          => (float) $order->get_total(),
+		'coupons'        => $coupon_lines,
+		'errors'         => $errors,
 	);
+
+	/*
+	 * Il preventivo non deve lasciare ordini aperti.
+	 *
+	 * `calculate_totals()` salva l'ordine: senza questa pulizia ogni volta che
+	 * l'operatore applicava o toglieva uno sconto restava in WooCommerce un
+	 * ordine "pending" mai pagato. In pochi giorni la lista ordini e i report
+	 * si riempivano di preventivi fantasma.
+	 */
+	if ( $order->get_id() ) {
+		$order->delete( true );
+	}
+
+	wp_send_json_success( $siqo_quote_response );
 }
 add_action( 'wp_ajax_SIQO_pay_coupon_quote', 'SIQO_pay_coupon_quote' );
 
@@ -4699,11 +4711,19 @@ add_action( 'wp_ajax_SIQO_pay_coupon_quote', 'SIQO_pay_coupon_quote' );
 
 
 
-function SIQOP_get_table_by_table_id_last( $table_id, $type = 'OBJECT' ){
+function SIQOP_get_table_by_table_id_last( $table_id, $type = 'OBJECT', $include_closed = false ){
   global $wpdb;
   $table = $wpdb->prefix . "siqo_tables";
   // $date = wp_date('Y-m-d H:i:s');
-	$result = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM %i WHERE table_id = %s AND status < 10 ORDER BY last_update DESC, id DESC", $table, $table_id ), $type );
+	/*
+	 * Di default si considera solo la sessione APERTA (status < 10): serve alla
+	 * logica del tavolo attivo. Lo storico invece deve poter leggere anche
+	 * l'ultima sessione CHIUSA, altrimenti appena il tavolo viene pagato o
+	 * liberato i suoi ordini spariscono dalla colonna "Storico".
+	 */
+	$status_filter = $include_closed ? '' : ' AND status < 10';
+	$sql = "SELECT * FROM %i WHERE table_id = %s{$status_filter} ORDER BY last_update DESC, id DESC";
+	$result = $wpdb->get_row( $wpdb->prepare( $sql, $table, $table_id ), $type );
 	return $result;
 }
 
@@ -4796,8 +4816,8 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 							<?php esc_html_e('STORY','studio-immens-quick-order');?>
 						</strong>
 						<?php
-							$data_table = SIQOP_get_table_by_table_id_last($tavolo->ID);
-							$story = ( $data_table != null ) ? json_decode($data_table->orders) : array();
+							$data_table = SIQOP_get_table_by_table_id_last( $tavolo->ID, 'OBJECT', true );
+							$story = ( $data_table != null ) ? json_decode( $data_table->orders ) : array();
 							foreach ((array)$story as $story_v) {
 								$order = wc_get_order( absint( $story_v ) );
 								if ( ! $order ) { continue; }

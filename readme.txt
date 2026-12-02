@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.18
+Stable tag: 1.2.19
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,15 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.19 =
+* FIX: after creating an order the table stayed "Libero" on screen even though it was occupied in the database. The success callback updated `.FO_table_grid [fo_tableid]`, but in map view the cards live in `.siqo-plan-canvas`. The operator had to reload the page to see the table as busy.
+* FIX: a table's order history disappeared as soon as the table was paid or freed. `SIQOP_get_table_by_table_id_last()` filtered `status < 10` (open sessions only); the history now also reads the last closed session.
+* FIX: coupons were shown as applied (total updated on screen) but the paid order was created at full price. `SIQO_order_tab_ajax()` called `SIQO_pay_tab_Card_hide()`, which resets the applied-coupon list, BEFORE reading `siqo_pay_coupon_codes()`: the request always sent an empty array. The codes are now read before the panels are closed.
+* FIX: every coupon quote created a real order in WooCommerce. `calculate_totals()` saves the order, so each "apply discount" left an abandoned pending order behind. The temporary quote order is now deleted before responding.
+* FIX: nested arrays posted to `siqo_json_post()` were flattened by `array_map()` into empty strings, so `items` never reached the server ("Nessun articolo valido da calcolare."). Now uses `map_deep()`.
+* FIX: the numeric keypad lost its last rows. Fixed-height keys (46px/52px) inside an auto-height column overflowed the panel. Keys now fill the available height (`flex: 1 1 0` + fluid grid rows) and the column stretches to the row.
+* FIX: on mobile the keypad panel reserved 140px for the footer on a ~325px panel, hiding the last key row. The reserved space now matches the real footer height (~72px) and the panel has a proper minimum height.
 
 = 1.2.18 =
 * FIX: the numeric keypad lost its numbers. The keyboard had `height:100%` + `overflow:hidden`, so 5 rows of 42px were drawn into a shorter box and clipped: on a phone in landscape only 6 of 15 keys were visible and `0`, `.`, backspace and confirm disappeared entirely. The keyboard now sets its own height and the column scrolls instead of the keys being cut.

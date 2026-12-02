@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Studio Immens Quick Order
  * Plugin URI:        https://github.com/Studio-Immens/studio-immens-quick-order
  * Description:       Manage restaurant orders, tables, kitchen stations, QR menus and table sessions from WooCommerce.
- * Version:           1.2.18
+ * Version:           1.2.19
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Studio Immens
@@ -44,7 +44,7 @@ define( 'SIQO_PLUGIN_FILE', __FILE__ );
  * Currently plugin version.
  * Start at version 1.0.0
  */
-define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.18' );
+define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.19' );
 
 /**
  * Currently database version for siqo_meta table.
@@ -296,7 +296,15 @@ if ( ! function_exists( 'siqo_json_post' ) ) {
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.NonceVerification.Missing -- JSON is decoded and each field is sanitized by the caller.
 		$raw = wp_unslash( $_POST[ $key ] );
 		if ( is_array( $raw ) ) {
-			return array_map( 'sanitize_text_field', $raw );
+			/*
+			 * `map_deep`, non `array_map`: i payload come `items` sono array di
+			 * array (`[{product_id,qty,price}, ...]`). `array_map` sanitizza
+			 * solo il primo livello e trasforma ogni riga in una stringa vuota,
+			 * perche' `sanitize_text_field` non accetta array. Il risultato era
+			 * "Nessun articolo valido da calcolare." e gli sconti non venivano
+			 * mai applicati.
+			 */
+			return map_deep( $raw, 'sanitize_text_field' );
 		}
 		$decoded = json_decode( (string) $raw, true );
 		return is_array( $decoded ) ? map_deep( $decoded, 'sanitize_text_field' ) : array();

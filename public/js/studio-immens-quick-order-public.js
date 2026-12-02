@@ -1948,7 +1948,7 @@ function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 
 	jQuery('.fo_table_cell[fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"]').attr('onclick','return false;');
 	// jQuery(".FOloadingCardPublicMain").fadeOut(200);
-	jQuery('.FO_table_grid [fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"] .FOloadingTable').show();
+	jQuery('.fo_table_cell[fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"] .FOloadingTable').show();
 	if (hide) {
 		SIQO_tab_Card_hide();
 	}
@@ -1986,7 +1986,7 @@ function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 			// SIQO_tab_Card_hide();
 			jQuery(".FOloadingCardPublicMain").fadeOut(200);
 			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]').attr('onclick','SIQO_tab_Card_show(this)');
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"] .FOloadingTable').hide();
+			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"] .FOloadingTable').hide();
 			return;
 		}
 	});
@@ -2003,7 +2003,7 @@ function siqo_clear_all_tables( def_confirm = false ){
 	jQuery('.FO_flash_tab_order_container').find('.FOloadingCardPublic').fadeOut();
 
 	jQuery('.fo_table_cell').attr('onclick','return false;');
-	jQuery('.FO_table_grid .FOloadingTable').show();
+	jQuery('.FOloadingTable').show();
 	SIQO_tab_Card_hide();
 	SIQO_statistics_hide();
 
@@ -2025,8 +2025,8 @@ function siqo_clear_all_tables( def_confirm = false ){
 
 			jQuery(".FOloadingCardPublicMain").fadeOut(200);
 			jQuery('.fo_table_cell').attr('onclick','SIQO_tab_Card_show(this)');
-			jQuery('.FO_table_grid').find('.fo_tab_notify').hide();
-			jQuery('.FO_table_grid .FOloadingTable').hide();
+			jQuery('.fo_table_cell').find('.fo_tab_notify').hide();
+			jQuery('.FOloadingTable').hide();
 			return;
 		}
 	});
@@ -2055,6 +2055,16 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 	var table = jQuery(input);
 	var item;
 	var foserial = jQuery(table).find('input, textarea').serializeArray();
+	/*
+	 * I coupon vanno letti SUBITO, prima di chiudere i pannelli.
+	 *
+	 * Piu' sotto il codice chiama `SIQO_pay_tab_Card_hide()`, che a sua volta
+	 * esegue `SIQO_reset_pay_discounts()` svuotando la lista dei coupon
+	 * applicati. La lettura avveniva DOPO quella pulizia, quindi
+	 * `coupon_codes` arrivava sempre vuoto al server: lo sconto si vedeva a
+	 * schermo ma l'ordine veniva creato a prezzo pieno.
+	 */
+	var siqo_pending_coupon_codes = siqo_pay_coupon_codes();
 	var foserialmap = foserial.map(({ name, value }) => ({ [name]: value }));
 	foserialmap = foserial.map(item => {
 	    var container = {};
@@ -2081,7 +2091,7 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 	jQuery('.FO_flash_tab_order_container').find('.FOloadingCardPublic').fadeOut();
 	jQuery(".FOloadingCardPublicMain").fadeOut(200);
 
-	jQuery('.FO_table_grid [fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"] .FOloadingTable').show();
+	jQuery('.fo_table_cell[fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"] .FOloadingTable').show();
 	jQuery('.fo_table_cell[fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"]').attr('onclick','return false;');
 
 	jQuery('.fo_column_story .fo_title_all[fotableid="'+jQuery('input[name="table_ID"]').val()+'"]')
@@ -2117,7 +2127,7 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			customer_type: jQuery('input[name="customer_type"]').prop('checked'),
 			customer_email: siqo_pay_customer_email(),
 			customer_id: siqo_pay_customer_id(),
-			coupon_codes: siqo_pay_coupon_codes(),
+			coupon_codes: siqo_pending_coupon_codes,
 			created_via: created_via,
 			foserial: foserial,
 			foserialmap: foserialmap,
@@ -2126,10 +2136,22 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 		success: function (response) {
 			console.log(response);
 
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').css('backgroundColor','var(--fo-tab-2)');
-			jQuery('.FO_table_grid').removeClass('fo_tab_prod_last_modify');
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').find('.fo_status_string')
+			/*
+			 * La card del tavolo va aggiornata ovunque si trovi.
+			 *
+			 * Il selettore era `.FO_table_grid [fo_tableid=...]`: in vista mappa
+			 * le card vivono in `.siqo-plan-canvas`, quindi dopo aver creato un
+			 * ordine il tavolo continuava a mostrare "Libero" a schermo mentre
+			 * nel database era gia' occupato. L'operatore se ne accorgeva solo
+			 * ricaricando la pagina.
+			 */
+			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]')
+				.attr('fotable_status','1')
+				.attr('data-table-status-label', jQuery('#fo_tab_table_status_close_text').text())
+				.css('backgroundColor','var(--fo-tab-2)')
+				.find('.fo_status_string')
 				.text(jQuery('#fo_tab_table_status_close_text').text());
+			jQuery('.fo_table_cell').removeClass('fo_tab_prod_last_modify');
 
 			jQuery('.fo_ghost_draft [fotableid="'+response.table_id+'"][fo_status="Loading"] .fo_tab_prod').each(function(i,e){
 				var story = jQuery(e).clone();
@@ -2156,7 +2178,11 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			jQuery('.fo_order_table_story[fotableid="'+response.table_id+'" ][fo_status="Loading"]').attr('fo_status', 'completed');
 
 			if (action != 'SIQO_flash_tab_pay_ajax') {
-				jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"]').attr('fotable_status','1');
+				jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]')
+					.attr('fotable_status','1')
+					.attr('data-table-status-label', jQuery('#fo_tab_table_status_close_text').text())
+					.find('.fo_status_string')
+					.text(jQuery('#fo_tab_table_status_close_text').text());
 			} else{
 				/*
 				 * Pagamento riuscito: il tavolo torna LIBERO.
@@ -2178,7 +2204,7 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			}
 
 			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"]').attr('onclick','SIQO_tab_Card_show(this)');
-			jQuery('.FO_table_grid [fo_tableid="'+response.table_id+'"] .FOloadingTable').hide();
+			jQuery('.fo_table_cell[fo_tableid="'+response.table_id+'"] .FOloadingTable').hide();
 
 			return;
 		},
