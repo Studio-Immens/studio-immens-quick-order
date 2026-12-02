@@ -4950,3 +4950,46 @@ body.siqo-story-open {
     opacity: 1;
     transform: translateY(0);
 }
+
+/* ---------- mappa: sedie e maniglie ancorate al tavolo ---------- */
+
+/*
+ * La regola `#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > *`
+ * imposta position:relative su OGNI figlio della card. Così il layer delle
+ * sedie diventava un blocco 0×0 (tutte le sedie impilate in un punto) e le
+ * maniglie di ridimensionamento finivano nel flusso invece che sui bordi.
+ */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .siqo-plan-chairs {
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    z-index: 1;
+    pointer-events: none;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .siqo-plan-handle {
+    position: absolute !important;
+    display: none !important;
+    z-index: 7;
+}
+
+#SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-canvas .fo_table_cell > .siqo-plan-handle {
+    display: block !important;
+}
+
+/* ---------- zone: maniglie solo in modifica e solo sulla zona scelta ---------- */
+
+#SIQO_Front_Content .siqo-plan-zone .siqo-plan-handle {
+    display: none !important;
+}
+
+#SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-zone.is-selected .siqo-plan-handle {
+    display: block !important;
+}
+
+#SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-zone.is-selected {
+    overflow: visible;
+}

@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.34
+Stable tag: 1.2.35
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -103,6 +103,11 @@ This plugin does not connect to external services. QR codes are generated locall
 = 1.2.32 =
 * NEW: the standalone /manage-tables/ page is retired. Table management lives only in Gestione → Sala; the old URL now redirects there (302), so bookmarks and old links keep working and there is no second page to maintain.
 * FIX: the table toolbar (Griglia/Disposizione/Modifica/zoom/…) no longer sticks to the top. It scrolls with the page: on mobile it was covering almost the whole screen and hiding the map.
+
+= 1.2.35 =
+* FIX: chairs on the floor plan were collapsing into a single dot. A generic rule (`#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > *`) set `position: relative` on every child, including the chairs layer, which therefore measured 0×0 and every chair stacked at its origin. The layer is absolute again, so chairs sit around each table (all shapes: rect, square, round, oval, hexagon, triangle).
+* FIX: the table resize handles were broken by the same rule: they were laid out in the flex flow instead of on the table edges, so dragging them did nothing. They are absolutely positioned and clickable again, only in edit mode.
+* FIX: zone resize handles were always visible on the map. They now appear only in edit mode and only on the zone you select.
 
 = 1.2.34 =
 * FIX: staff with a plugin role (worker/supervisor/manager) but a WordPress "customer" account could not create orders, clear or pay a table, or update the stations: a security guard on the AJAX endpoints only accepted the WordPress `manage_woocommerce` capability, which only administrators and shop managers have. The guard now falls back to the plugin's own capabilities (`manage_tables`, `view_stations`), so the plugin roles actually work.
