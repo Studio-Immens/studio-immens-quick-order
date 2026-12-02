@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.24
+Stable tag: 1.2.25
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,9 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.25 =
+* FIX: the dashboard hero title ("Natilla Bistrot") was black on the dark gradient. The theme forces `#1C1714` on every `h1`, which won over the white inherited from `.siqo-hero`. The hero title is now explicitly white.
 
 = 1.2.24 =
 * CHANGE: `siqo_allowed_html()` now allows `accept` and `multiple` on `<input>`. Without them the product form could not declare a multi-file image picker, because `wp_kses` stripped the attribute and the gallery upload only ever took one file.

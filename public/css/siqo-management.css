@@ -511,6 +511,11 @@ body.siqo-customer-mode .entry-content {
 	line-height: 0.98;
 	letter-spacing: -0.055em;
 	font-weight: 850;
+	/*
+	 * Il tema forza `#1C1714` su tutti gli h1 (palette-4). Sul gradiente
+	 * scuro della hero quel nero era illeggibile: qui il titolo torna bianco.
+	 */
+	color: #fff !important;
 }
 
 .siqo-hero-copy {
