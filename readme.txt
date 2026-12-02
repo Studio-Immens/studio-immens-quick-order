@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.21
+Stable tag: 1.2.22
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,15 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+
+= 1.2.22 =
+* FIX: the table edit panel (shape, seats, zone) opened off-screen. It was `position: absolute` with no top/left, so it landed at the bottom of the page (top ~715px): the "Modifica" button appeared to do nothing. It is now anchored next to the selected table, inside the viewport.
+* FIX: the status label was hidden on round, square, triangle and hexagon tables — only 2 of 6 tables showed "Libero"/"Occupato", as if it were random. It is now shown on every shape.
+* FIX: the chairs were painted above the table name and status, so the status pill was unreadable. Text is now above the chairs.
+* FIX: "Gestisci" opened at the bottom of the page, below the map, because the panel was `position: static`. It is now a popover anchored under the button, with a height clamped to the viewport.
+* NEW: table management inside "Gestisci". A "Tavoli del piano" section lists the tables of the current floor with their status and a delete button, plus "Nuovo tavolo". Creation and deletion reuse the existing endpoints (`SIQO_insert_post_ajax`, `SIQO_delete_post_ajax`), so no new server surface was added.
+* CHANGE: in the map view the status is no longer a vertical bar on the left of the card. The border now follows the table shape: the card background is the status colour (green free, terracotta occupied, amber other) and an inner layer with the same shape (border-radius or clip-path) leaves only the outline visible. Works on all six shapes, including the ones drawn with clip-path where a normal border cannot follow the profile.
+* CHANGE: the selection outline in edit mode is now dark instead of terracotta, so it cannot be confused with the "occupied" colour.
 
 = 1.2.21 =
 * FIX: the customer menu showed the category SLUG instead of its name ("pizze-bianche-e-speciali", "caffetteria"). The template looked the term up with `get_term_by( 'name', $slug )`, which always fails for a slug, and then printed the raw key. It now resolves by slug and prints the real term name ("Pizze Bianche e Speciali", "Caffetteria").

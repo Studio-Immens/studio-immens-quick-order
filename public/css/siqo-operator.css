@@ -3940,14 +3940,10 @@ body.siqo-story-open {
     display: none !important; /* in mappa l'ora non serve, affolla la forma */
 }
 
-/* Sulle forme piccole (tondo, quadrato) resta solo il nome: lo stato lo
-   dicono già il colore del tavolo e quello delle sedie. */
-#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="round"] > .fo_status_string,
-#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="square"] > .fo_status_string,
-#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] > .fo_status_string,
-#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="hexagon"] > .fo_status_string {
-    display: none !important;
-}
+/* Lo stato testuale si mostra su TUTTE le forme.
+   Prima era nascosto su tondo, quadrato, triangolo ed esagono, quindi in
+   mappa solo due tavoli su sei riportavano "Libero"/"Occupato": sembrava
+   che l'etichetta mancasse a caso. Ora è coerente per ogni profilo. */
 
 /* Su triangolo ed esagono il centro geometrico non coincide col centro del box. */
 #SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[data-plan-shape="triangle"] {
@@ -4457,4 +4453,83 @@ body.siqo-story-open {
 
 .FO_flash_tab_order_pay_container .fo_pay_footer_actions .fo_pay_table_button {
     display: inline-flex !important;
+}
+
+/* ======================================================================
+   Bordo di stato che segue la FORMA del tavolo (vista disposizione)
+   ======================================================================
+   Prima lo stato era una barra verticale a sinistra della card: su un
+   tavolo tondo, ovale, esagonale o triangolare stonava, perché non seguiva
+   il profilo. Ora il bordo appartiene alla forma:
+     - lo sfondo della card è il colore di stato (verde/terra/ambra);
+     - un secondo strato bianco, rientrato di 4px e con la STESSA forma
+       (border-radius o clip-path ereditati), lascia scoperto solo il
+       contorno.
+   Funziona per tutti e sei i profili, compresi quelli disegnati con
+   clip-path, dove un normale `border` non seguirebbe la forma.
+   ====================================================================== */
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell {
+    background-color: var(--siqo-green) !important;
+    border-color: transparent !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[fotable_status="1"] {
+    background-color: var(--siqo-terracotta) !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell[fotable_status="2"] {
+    background-color: var(--siqo-amber) !important;
+}
+
+/* la vecchia barra laterale non serve più */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell::before {
+    display: none !important;
+    content: none !important;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    z-index: 0;
+    border-radius: inherit;
+    -webkit-clip-path: inherit;
+    clip-path: inherit;
+    background: var(--siqo-white);
+    pointer-events: none;
+}
+
+/* il contenuto resta sopra lo strato bianco */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* il bordo sand all'hover tornerebbe sopra il contorno colorato */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell:hover {
+    border-color: transparent !important;
+}
+
+/* La selezione in modifica non deve usare il terra: significherebbe "occupato" */
+#SIQO_Front_Content .siqo-plan-canvas .FO_table_plan.is-editing .fo_table_cell.is-selected,
+#SIQO_Front_Content .FO_table_plan.is-editing .fo_table_cell.is-selected {
+    outline: 3px solid var(--siqo-espresso) !important;
+    outline-offset: -3px !important;
+    box-shadow: 0 0 0 3px rgba(28, 23, 20, 0.18), 0 10px 24px rgba(28, 23, 20, 0.18) !important;
+}
+
+/* Le sedie sono figli della card e venivano disegnate SOPRA nome e stato:
+   la pill "Libero" finiva sotto la sedia in basso e risultava illeggibile.
+   Testo sopra le sedie, sedie sopra lo sfondo. */
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > h6,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_status_string,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_tab_notify,
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .fo_tab_abs_data {
+    position: relative;
+    z-index: 2;
+}
+
+#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > .siqo-plan-chairs {
+    z-index: 1;
 }

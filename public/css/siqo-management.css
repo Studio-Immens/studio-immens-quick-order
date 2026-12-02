@@ -1356,13 +1356,22 @@ body.siqo-customer-mode .entry-content {
 	cursor: pointer;
 }
 .siqo-plan-manager {
-	margin: 12px 20px 0;
-	max-width: 760px;
+	/*
+	 * Era in flusso (`position: static`) con un margine: si apriva in fondo
+	 * alla pagina, sotto la mappa. Ora è un popover ancorato al pulsante
+	 * "Gestisci" (la posizione viene impostata via JS all'apertura).
+	 */
+	position: fixed;
+	z-index: 500;
+	margin: 0;
+	width: min(92vw, 560px);
+	max-height: min(70vh, 520px);
+	overflow: auto;
 	background: #fff;
 	border: 1px solid #e2d8ca;
 	border-radius: 14px;
 	padding: 14px 16px;
-	box-shadow: 0 10px 30px rgba(47, 42, 38, 0.12);
+	box-shadow: 0 24px 60px -20px rgba(47, 42, 38, 0.45), 0 10px 30px rgba(47, 42, 38, 0.12);
 }
 
 .siqo-plan-manager-head {
@@ -1449,7 +1458,8 @@ body.siqo-customer-mode .entry-content {
 
 @media (max-width: 782px) {
 	.siqo-plan-manager {
-		margin: 10px 14px 0;
+		width: calc(100vw - 24px);
+		max-height: 70vh;
 	}
 
 	.siqo-plan-manager-cols {

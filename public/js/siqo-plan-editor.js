@@ -761,6 +761,38 @@
         return current;
     }
 
+    function positionInspector(card) {
+        if (!refs.inspector || !card) {
+            return;
+        }
+        /*
+         * L'inspector era `position: absolute` senza top/left: finiva in fondo
+         * alla pagina (top ~715px, fuori dallo schermo) e sembrava che la
+         * modifica del tavolo non esistesse. Ora si ancora al tavolo
+         * selezionato, restando dentro la viewport.
+         */
+        var cr = card.getBoundingClientRect();
+        var ir = refs.inspector.getBoundingClientRect();
+        var gap = 14;
+        var vw = window.innerWidth || document.documentElement.clientWidth;
+        var vh = window.innerHeight || document.documentElement.clientHeight;
+
+        var left = cr.right + gap;
+        if (left + ir.width > vw - 12) {
+            left = cr.left - ir.width - gap;
+        }
+        if (left < 12) {
+            left = Math.max(12, vw - ir.width - 12);
+        }
+
+        var top = cr.top + (cr.height - ir.height) / 2;
+        top = Math.max(12, Math.min(top, vh - ir.height - 12));
+
+        refs.inspector.style.position = 'fixed';
+        refs.inspector.style.left = Math.round(left) + 'px';
+        refs.inspector.style.top = Math.round(top) + 'px';
+    }
+
     function buildTableInspector(card) {
         if (!refs.inspector) {
             return;
@@ -796,6 +828,8 @@
                 applyCardPatch(card, { seats: value });
             });
         });
+
+        positionInspector(card);
     }
 
     function setZoom(next) {
@@ -1189,6 +1223,21 @@
                 '<button type="button" data-zone-rename="' + zone.id + '">Rinomina</button>' +
                 '<button type="button" data-zone-remove="' + zone.id + '">Elimina</button></span></li>';
         }).join('');
+
+        /*
+         * Tavoli del piano corrente: da qui si creano e si eliminano i tavoli
+         * senza uscire dalla vista disposizione.
+         */
+        var tablesHtml = visibleCards().map(function (card) {
+            var tid = int(card.dataset.planId, 0);
+            if (!tid) { return ''; }
+            var tname = card.getAttribute('data-table-name') || ('Tavolo ' + tid);
+            var busy = card.getAttribute('fotable_status') === '1';
+            return '<li><span>' + esc(tname) + ' <small>' + (busy ? 'occupato' : 'libero') + '</small></span>' +
+                '<span class="siqo-plan-manager-actions">' +
+                '<button type="button" data-table-delete="' + tid + '">Elimina</button></span></li>';
+        }).join('');
+
         refs.manager.innerHTML =
             '<div class="siqo-plan-manager-head"><strong id="siqo-plan-manager-title">Gestisci disposizione</strong>' +
             '<button type="button" data-manager-close aria-label="Chiudi">&times;</button></div>' +
@@ -1198,6 +1247,8 @@
             '<section><h3>Zone del piano</h3><ul>' + (zonesHtml || '<li>Nessuna zona</li>') + '</ul>' +
             '<button type="button" data-zone-add>Nuova zona</button> ' +
             '<button type="button" data-zone-draw>Disegna zona</button></section>' +
+            '<section><h3>Tavoli del piano</h3><ul>' + (tablesHtml || '<li>Nessun tavolo</li>') + '</ul>' +
+            '<button type="button" data-table-add>Nuovo tavolo</button></section>' +
             '</div>';
 
         qs('[data-manager-close]', refs.manager).addEventListener('click', closeManager);
@@ -1238,6 +1289,90 @@
                 removeZone(int(btn.getAttribute('data-zone-remove'), 0));
             });
         });
+        qsa('[data-table-add]', refs.manager).forEach(function (btn) {
+            btn.addEventListener('click', addPlanTable);
+        });
+        qsa('[data-table-delete]', refs.manager).forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                deletePlanTable(int(btn.getAttribute('data-table-delete'), 0));
+            });
+        });
+    }
+
+    /*
+     * Creazione / eliminazione tavoli dalla mappa.
+     * Riusa gli endpoint già presenti (SIQO_insert_post_ajax /
+     * SIQO_delete_post_ajax) con lo stesso nonce del pannello impostazioni.
+     */
+    function planTableNonce() {
+        var el = document.querySelector('input[name="_siqononce_insert_post_ajax_nonce"]');
+        return el ? el.value : '';
+    }
+
+    function addPlanTable() {
+        var name = window.prompt('Nome del nuovo tavolo');
+        if (!name) {
+            return;
+        }
+        var nonce = planTableNonce();
+        if (!nonce) {
+            setStatus('Nonce mancante: ricarica la pagina', true);
+            return;
+        }
+        var body = new URLSearchParams();
+        body.set('action', 'SIQO_insert_post_ajax');
+        body.set('nonce', nonce);
+        body.set('_siqononce_insert_post_ajax_nonce', nonce);
+        body.set('cpt', 'tavoli');
+        body.set('title', name);
+        body.set('content', '');
+        setStatus('Creo il tavolo…', false);
+        fetch(refs.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res && res.success === false) {
+                    setStatus((res.data && res.data.message) || 'Creazione non riuscita', true);
+                    return;
+                }
+                setStatus('Tavolo creato, ricarico…', false);
+                window.location.reload();
+            })
+            .catch(function () {
+                setStatus('Errore di rete durante la creazione', true);
+            });
+    }
+
+    function deletePlanTable(id) {
+        if (!id) {
+            return;
+        }
+        if (!window.confirm('Eliminare questo tavolo? L\'operazione non si può annullare.')) {
+            return;
+        }
+        var nonce = planTableNonce();
+        if (!nonce) {
+            setStatus('Nonce mancante: ricarica la pagina', true);
+            return;
+        }
+        var body = new URLSearchParams();
+        body.set('action', 'SIQO_delete_post_ajax');
+        body.set('nonce', nonce);
+        body.set('_siqononce_insert_post_ajax_nonce', nonce);
+        body.set('delete_id', String(id));
+        setStatus('Elimino il tavolo…', false);
+        fetch(refs.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (res && res.success === false) {
+                    setStatus((res.data && res.data.message) || 'Eliminazione non riuscita', true);
+                    return;
+                }
+                setStatus('Tavolo eliminato, ricarico…', false);
+                window.location.reload();
+            })
+            .catch(function () {
+                setStatus('Errore di rete durante l\'eliminazione', true);
+            });
     }
 
     function openManager() {
@@ -1245,6 +1380,27 @@
         refs.manager.hidden = false;
         refs.manager.setAttribute('tabindex', '-1');
         refs.manage.setAttribute('aria-expanded', 'true');
+        /*
+         * Il pannello era `position: static`: si apriva in fondo alla pagina,
+         * sotto la mappa, e non si capiva che fosse collegato al pulsante.
+         * Ora compare come popover subito sotto "Gestisci".
+         */
+        if (refs.manage) {
+            var br = refs.manage.getBoundingClientRect();
+            var mw = refs.manager.offsetWidth || 360;
+            var mh = refs.manager.offsetHeight || 320;
+            var vw = window.innerWidth || document.documentElement.clientWidth;
+            var vh = window.innerHeight || document.documentElement.clientHeight;
+            var left = Math.min(br.left, vw - mw - 12);
+            var top = br.bottom + 8;
+            /* se non c'è spazio sotto il pulsante, il pannello sale */
+            if (top + mh > vh - 12) {
+                top = Math.max(12, vh - mh - 12);
+            }
+            refs.manager.style.position = 'fixed';
+            refs.manager.style.left = Math.max(12, Math.round(left)) + 'px';
+            refs.manager.style.top = Math.round(top) + 'px';
+        }
         try {
             refs.manager.focus({ preventScroll: true });
         } catch (err) {
