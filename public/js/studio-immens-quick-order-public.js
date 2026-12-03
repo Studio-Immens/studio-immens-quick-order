@@ -2333,6 +2333,31 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 
 			return;
 		},
+		/*
+		 * Senza questo handler un errore del server (nonce scaduto, timeout,
+		 * fatal PHP, 500) lasciava il loader a girare all'infinito: il
+		 * `complete` non lo nascondeva e `SIQO_pay_in_flight` restava `true`,
+		 * quindi il pagamento successivo usciva subito senza fare nulla.
+		 * L'operatore doveva ricaricare la pagina. Qui si ripristina tutto.
+		 */
+		error: function (xhr) {
+			var msg = 'Errore di comunicazione con il server.';
+			if (xhr && xhr.responseJSON && xhr.responseJSON.data) {
+				msg = typeof xhr.responseJSON.data === 'string'
+					? xhr.responseJSON.data
+					: (xhr.responseJSON.data.message || msg);
+			}
+			window.alert(msg);
+
+			// Il tavolo torna cliccabile e il suo loader sparisce.
+			jQuery('.fo_table_cell[fo_tableid="' + jQuery('input[name="table_ID"]').val() + '"]')
+				.attr('onclick', 'SIQO_tab_Card_show(this)')
+				.find('.FOloadingTable').hide();
+
+			// Le righe "Loading" provvisorie non restano appese nello storico.
+			jQuery('.fo_ghost_draft [fo_status="Loading"]').remove();
+			jQuery('.fo_order_table_story[fo_status="Loading"]').remove();
+		},
 		//error: function(response){
 		//	console.log(response);
 		//}
@@ -2340,6 +2365,9 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			if (action === 'SIQO_flash_tab_pay_ajax') {
 				window.SIQO_pay_in_flight = false;
 			}
+			// Qualunque sia l'esito, il loader non deve restare acceso.
+			jQuery('.FOloadingCardPublic, .FOloadingCardPublicMain, .FOloadingMessage').stop(true, true).fadeOut(200);
+			jQuery('.fo_table_cell .FOloadingTable').hide();
 		}
 	});
 }

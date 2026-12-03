@@ -3,6 +3,7 @@
 
     var MOBILE_BP = 900;
     var refreshTimer = null;
+    var cartRefreshTimer = null;
     var resizeTimer = null;
     var wasMobile = null;
     var currency = new Intl.NumberFormat('it-IT', {
@@ -650,6 +651,24 @@
         refreshTimer = window.setTimeout(refresh, 80);
     }
 
+    /*
+     * Refresh leggero per quando cambia SOLO il carrello.
+     *
+     * `refresh()` completo costa ~15 selettori globali su 130+ card: chiamarlo
+     * a ogni prodotto aggiunto era la causa del ritardo percepito al click.
+     * Qui si rifanno soltanto le parti che dipendono dalle righe del carrello.
+     */
+    function scheduleCartRefresh() {
+        window.clearTimeout(cartRefreshTimer);
+        cartRefreshTimer = window.setTimeout(function () {
+            updateSummary();
+            updateCartRows();
+            updatePayButtonState();
+            updateVariantState();
+            normalizeCartTotal();
+        }, 30);
+    }
+
     function wrapGlobal(name, before, after) {
         var original = window[name];
 
@@ -788,13 +807,20 @@
         $(document).on('ajaxComplete', scheduleRefresh);
 
         if (window.MutationObserver) {
-            var observer = new MutationObserver(function (mutations) {
+            /*
+             * Due observer separati, per non pagare il refresh completo a ogni
+             * prodotto aggiunto (era il ritardo di ~1s al click):
+             *
+             * - `stateObserver` guarda solo gli attributi di stato (tavolo
+             *   aperto/chiuso, foglio mostrato) e fa il refresh completo;
+             * - `cartObserver` guarda l'arrivo/rimozione di righe nel carrello
+             *   e fa il refresh leggero.
+             */
+            var stateObserver = new MutationObserver(function (mutations) {
                 var meaningful = mutations.some(function (mutation) {
-                    return mutation.type === 'childList' ||
-                        (mutation.type === 'attributes' &&
-                            (mutation.attributeName === 'fotable_status' || mutation.attributeName === 'fo_show'));
+                    return mutation.type === 'attributes' &&
+                        (mutation.attributeName === 'fotable_status' || mutation.attributeName === 'fo_show');
                 });
-
                 if (meaningful) {
                     scheduleRefresh();
                 }
@@ -802,12 +828,19 @@
 
             var target = document.getElementById('SIQO_Front_Content');
             if (target) {
-                observer.observe(target, {
-                    childList: true,
-                    subtree: true,
+                stateObserver.observe(target, {
                     attributes: true,
-                    attributeFilter: ['fotable_status', 'fo_show']
+                    attributeFilter: ['fotable_status', 'fo_show'],
+                    subtree: true
                 });
+            }
+
+            var cart = document.querySelector('#SIQO_Front_Content .fo_column_riepilogo');
+            if (cart) {
+                var cartObserver = new MutationObserver(function () {
+                    scheduleCartRefresh();
+                });
+                cartObserver.observe(cart, { childList: true });
             }
         }
 
