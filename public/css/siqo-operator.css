@@ -922,8 +922,23 @@ body.siqo-table-open .FO_flash_tab_order_container {
 }
 
 #SIQO_Front_Content .fo_column_riepilogo .fo_tab_tool_section {
+    /*
+     * La regola legacy su `.fo_tab_tool_section` è `position: absolute` con
+     * `top:0; right:0; bottom:0; height: calc(100% - 11px)`.
+     *
+     * Finché il riepilogo aveva `height: auto` quel 100% non aveva effetto.
+     * Ora che il riepilogo ha un'altezza vincolata (per poter scorrere) la
+     * barra con "TUTTO" si allungava su tutto il pannello e copriva gli
+     * articoli. Va riportata a una barra orizzontale in cima.
+     */
     position: sticky;
     top: 0;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     z-index: 3;
     display: flex;
     align-items: center;
@@ -931,9 +946,10 @@ body.siqo-table-open .FO_flash_tab_order_container {
     gap: 8px;
     flex: 0 0 auto;
     width: 100%;
-    box-sizing: border-box;
     margin: 0 !important;
+    box-sizing: border-box;
     padding: 10px 11px !important;
+    border-left: 0 !important;
     border-bottom: 1px solid var(--siqo-sand);
     background: var(--siqo-white);
 }
@@ -1955,11 +1971,18 @@ body.siqo-table-open .FO_flash_tab_order_container {
         line-height: 1.14 !important;
     }
 
+    /*
+     * Su mobile il pannello è una colonna unica che scorre: qui il riepilogo
+     * NON deve avere uno scroll proprio (avrebbe una barra dentro una barra).
+     * Il vincolo di altezza serve solo al layout a griglia di tablet/desktop,
+     * dove la colonna ha un'altezza fissa e va fatta scorrere.
+     */
     #SIQO_Front_Content .fo_column_riepilogo {
         order: 2;
         flex: 0 0 auto;
         flex-wrap: nowrap !important;
-        max-height: none;
+        height: auto !important;
+        max-height: none !important;
         overflow: visible !important;
     }
 
