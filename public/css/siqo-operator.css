@@ -3580,9 +3580,11 @@ body.siqo-story-open {
 }
 
 
-/* Round usabilità: temperature, modifiche, storico, disposizione */
+/* Round usabilità: temperature, opzioni rapide, modifiche, storico, disposizione */
 #SIQO_Front_Content .FO_flash_tab_temperature .fo_button_thin.is-selected,
-#SIQO_Front_Content .FO_flash_tab_temperature .fo_button_thin:has(input:checked) {
+#SIQO_Front_Content .FO_flash_tab_temperature .fo_button_thin:has(input:checked),
+#SIQO_Front_Content .FO_flash_tab_quick_options .fo_button_thin.is-selected,
+#SIQO_Front_Content .FO_flash_tab_quick_options .fo_button_thin:has(input:checked) {
     background: var(--siqo-terracotta) !important;
     border-color: var(--siqo-terracotta) !important;
     color: var(--siqo-white) !important;
