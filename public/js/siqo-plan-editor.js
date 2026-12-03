@@ -1899,9 +1899,16 @@
         state.cards.forEach(function (card) {
             writeCard(card);
         });
-        // La sala è una mappa: si parte dalla disposizione, non dalla griglia.
-        // La griglia resta un toggle esplicito in toolbar.
-        setView('plan');
+        /*
+         * Vista predefinita: GRIGLIA.
+         *
+         * La disposizione 2D è ancora sperimentale e serve soprattutto da una
+         * postazione fissa: aprire la pagina sulla mappa costringeva a un click
+         * per la vista che si usa davvero (griglia da cellulare e bancone).
+         * La mappa resta a un click, dal toggle "Griglia | Disposizione".
+         */
+        state.view = 'grid';
+        setView('grid');
         fitCanvasToContent();
         renderTabs();
         renderZones();

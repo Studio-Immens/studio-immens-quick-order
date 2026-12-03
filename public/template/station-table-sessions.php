@@ -198,17 +198,28 @@ function siqo_table_session_render_bar( $compact = false ) {
 
 	ob_start();
 	?>
-	<div class="siqo-table-session-bar<?php echo $compact ? ' is-compact' : ''; ?>"
+	<div class="siqo-table-session-bar<?php echo $compact ? ' is-compact' : ''; ?>" data-collapsed="1"
 		data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 		data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_session' ) ); ?>"
 		data-label-open="<?php esc_attr_e( 'Apri', 'studio-immens-quick-order' ); ?>"
 		data-label-close="<?php esc_attr_e( 'Chiudi', 'studio-immens-quick-order' ); ?>"
 		data-confirm-close-all="<?php esc_attr_e( 'Chiudere tutti i tavoli attivi?', 'studio-immens-quick-order' ); ?>">
+		<?php
+		/*
+		 * Intestazione collassabile: con 30 tavoli questa barra restava sempre
+		 * aperta e occupava metà pagina. Ora parte chiusa e si apre all'occorrenza
+		 * (tasto Apri/Chiudi con lo stato letto dal DOM), mostrando sempre quante
+		 * sessioni sono attive. In modalità compatta resta com'era.
+		 */
+		?>
 		<div class="siqo-table-session-head">
-			<div class="siqo-table-session-head-text">
-				<h2 class="siqo-table-session-title"><?php esc_html_e( 'Tavoli', 'studio-immens-quick-order' ); ?></h2>
-				<p class="siqo-table-session-help"><?php esc_html_e( 'Apri un tavolo per permettere agli ospiti di ordinare dal menù.', 'studio-immens-quick-order' ); ?></p>
-			</div>
+			<button type="button" class="siqo-table-session-toggle" data-session-toggle aria-expanded="false">
+				<span class="siqo-table-session-toggle-caret" aria-hidden="true"></span>
+				<span class="siqo-table-session-head-text">
+					<span class="siqo-table-session-title"><?php esc_html_e( 'Tavoli', 'studio-immens-quick-order' ); ?><?php if ( ! empty( $active_ids ) ) : ?> <span class="siqo-table-session-active-count"><?php echo esc_html( count( $active_ids ) ); ?></span><?php endif; ?></span>
+					<span class="siqo-table-session-help"><?php esc_html_e( 'Apri un tavolo o mostra il QR per far ordinare gli ospiti.', 'studio-immens-quick-order' ); ?></span>
+				</span>
+			</button>
 			<?php if ( ! empty( $tables ) ) : ?>
 				<button type="button" class="siqo-table-close-all" data-table-close-all<?php disabled( empty( $active_ids ) ); ?>>
 					<?php esc_html_e( 'Chiudi tutti', 'studio-immens-quick-order' ); ?>
@@ -216,6 +227,7 @@ function siqo_table_session_render_bar( $compact = false ) {
 			<?php endif; ?>
 		</div>
 
+		<div class="siqo-table-session-body" data-session-body hidden>
 		<?php if ( empty( $tables ) ) : ?>
 			<p class="siqo-table-session-empty"><?php esc_html_e( 'Nessun tavolo configurato.', 'studio-immens-quick-order' ); ?></p>
 		<?php else : ?>
@@ -247,6 +259,7 @@ function siqo_table_session_render_bar( $compact = false ) {
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
+		</div>
 
 		<p class="siqo-table-session-status" role="status" aria-live="polite"></p>
 

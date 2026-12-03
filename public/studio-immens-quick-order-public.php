@@ -105,6 +105,7 @@ function SIQO_create_all_necessary_settings(){
 		'show_product_allergens_tax' => 'no',
 		'product_temperature_tax' => 'yes',
 		'show_product_temperature_tax' => 'no',
+		'product_quick_options_tax' => 'yes',
 		'product_sticker_tax' => 'yes',
 		'product_macro_categories_tax' => 'yes',
 		'product_ingredients_images' => 'yes',
@@ -993,6 +994,63 @@ if (SIQO_get_meta('product_sticker_tax') == 'yes') {
 function SIQO_show_sticker_tax_to_product_page(){
  echo get_the_term_list( get_the_ID(), 'siqo_stickers', '<span class="tagged_as">Sticker: ', ', ', '</span>' );
 }
+
+/**
+ * Opzioni rapide (ghiaccio, limone, senza zucchero…).
+ *
+ * Tassonomia piatta e condivisa: i termini si creano una volta e si spuntano sui
+ * prodotti. Compare da sola in Catalogo → Prodotti → Tassonomie, perché quella
+ * pagina elenca tutte le tassonomie del prodotto, e nel form prodotto come le
+ * altre. Nel pannello ordine diventa una riga di pulsanti a selezione multipla.
+ */
+function SIQO_custom_taxonomy_quick_options() {
+	$labels = array(
+		'name'                       => esc_html__( 'Opzioni rapide', 'studio-immens-quick-order' ),
+		'singular_name'              => esc_html__( 'Opzione rapida', 'studio-immens-quick-order' ),
+		'menu_name'                  => esc_html__( 'Opzioni rapide', 'studio-immens-quick-order' ),
+		'all_items'                  => esc_html__( 'Tutte le Opzioni rapide', 'studio-immens-quick-order' ),
+		'new_item_name'              => esc_html__( 'Nuova Opzione rapida', 'studio-immens-quick-order' ),
+		'add_new_item'               => esc_html__( 'Aggiungi Nuova Opzione rapida', 'studio-immens-quick-order' ),
+		'edit_item'                  => esc_html__( 'Edita Opzione rapida', 'studio-immens-quick-order' ),
+		'update_item'                => esc_html__( 'Aggiorna Opzione rapida', 'studio-immens-quick-order' ),
+		'view_item'                  => esc_html__( 'Visualizza Opzione rapida', 'studio-immens-quick-order' ),
+		'separate_items_with_commas' => esc_html__( 'Separa le Opzioni rapide con la virgola', 'studio-immens-quick-order' ),
+		'add_or_remove_items'        => esc_html__( 'Aggiungi o Rimuovi Opzioni rapide', 'studio-immens-quick-order' ),
+		'choose_from_most_used'      => esc_html__( 'Scegli fra le più usate', 'studio-immens-quick-order' ),
+		'popular_items'              => esc_html__( 'Opzioni rapide Popolari', 'studio-immens-quick-order' ),
+		'search_items'               => esc_html__( 'Cerca Opzioni rapide', 'studio-immens-quick-order' ),
+		'not_found'                  => esc_html__( 'Nessun risultato', 'studio-immens-quick-order' ),
+		'no_terms'                   => esc_html__( 'Nessuna Opzione rapida', 'studio-immens-quick-order' ),
+		'items_list'                 => esc_html__( 'lista Opzioni rapide', 'studio-immens-quick-order' ),
+		'items_list_navigation'      => esc_html__( 'navigazione lista Opzioni rapide', 'studio-immens-quick-order' ),
+	);
+	$args = array(
+		'labels'             => $labels,
+		'hierarchical'       => false,
+		'public'             => true,
+		'show_ui'            => true,
+		'show_admin_column'  => true,
+		'show_in_menu'       => true,
+		'show_in_nav_menus'  => true,
+		'show_in_quick_edit' => true,
+		'show_tagcloud'      => true,
+		'show_in_rest'       => true,
+	);
+	register_taxonomy( 'siqo_quick_options', array( 'product', 'product_variation', 'siqo_flash_product' ), $args );
+}
+/*
+ * Opzioni rapide: attive di default.
+ *
+ * `SIQO_create_all_necessary_settings()` scrive i default solo all'attivazione:
+ * su un sito che aggiorna il plugin la chiave non esiste e la tassonomia non si
+ * registrerebbe mai. Qui l'assenza vale "sì"; si spegne solo con un "no"
+ * esplicito dalle impostazioni.
+ */
+$siqo_quick_options_enabled = SIQO_get_meta( 'product_quick_options_tax' );
+if ( $siqo_quick_options_enabled !== 'no' ) {
+	add_action( 'init', 'SIQO_custom_taxonomy_quick_options', 0 );
+}
+
 
 
 
@@ -3212,8 +3270,22 @@ function SIQO_get_products_for_loop( $args = array() ){
 	) );
 	if ( count($products_categories->terms) > 0 ){
 		foreach ( $products_categories->terms as $products_category ) {
+			/*
+			 * `'category' => slug` fa includere a WooCommerce anche i prodotti
+			 * delle categorie figlie: una pizza su "Pizze Classiche" compariva
+			 * sia nella sezione padre "Pizze" sia nella propria, e il pannello
+			 * ordine mostrava due blocchi temperatura per lo stesso prodotto.
+			 * Ogni categoria mostra quindi SOLO i propri prodotti.
+			 */
 			$temp_args = array(
-				'category' 			=> $products_category->slug,
+				'tax_query'         => array(
+					array(
+						'taxonomy'         => 'product_cat',
+						'field'            => 'slug',
+						'terms'            => array( $products_category->slug ),
+						'include_children' => false,
+					),
+				),
 				'orderby' 			=> 'title',
 				'order'             => 'DESC',
 				'limit'             => 200,
@@ -3290,8 +3362,16 @@ function SIQO_get_products_macro_for_loop( $args = array() ){
 	if ( count($products_categories->terms) > 0 ){
 		foreach ($products_macro_categories->terms as $key => $value) {
 			foreach ( $products_categories->terms as $products_category ) {
+				/* Solo i prodotti della categoria, non quelli delle figlie (vedi SIQO_get_products_for_loop). */
 				$temp_args = array(
-					'category' 			=> $products_category->slug,
+					'tax_query'         => array(
+						array(
+							'taxonomy'         => 'product_cat',
+							'field'            => 'slug',
+							'terms'            => array( $products_category->slug ),
+							'include_children' => false,
+						),
+					),
 					'orderby' 			=> 'title',
 					'order'             => 'DESC',
 					'limit'             => 200,
@@ -3308,6 +3388,62 @@ function SIQO_get_products_macro_for_loop( $args = array() ){
 		}
 	}
 	return $object;
+}
+
+/**
+ * Salva le opzioni rapide di una riga d'ordine.
+ *
+ * Lo stato arriva dal pannello come `"[Options][{prodotto}]" => "slug1,slug2"`.
+ * Ogni opzione diventa una meta `prod-{id}_option-{slug}` con la forma
+ * `"Nome | slug"`, la stessa delle varianti: comanda e pagina Reparti leggono
+ * già le meta `prod-*` e quindi la mostrano senza modifiche.
+ *
+ * Le meta con la stessa chiave vengono sovrascritte (update_meta_data sostituisce
+ * la chiave): deselezionando tutte le opzioni il valore sparisce dalla comanda.
+ *
+ * @param WC_Order $order  Ordine in costruzione.
+ * @param string   $prefix Prefisso della riga d'ordine nel post.
+ * @param array    $item   Riga del post.
+ * @return array{int, string[]} id prodotto => nomi delle opzioni scelte.
+ */
+function siqo_save_order_quick_options( $order, $prefix, $item ) {
+	$applied = array();
+
+	if ( ! isset( $item['Options'] ) || ! is_array( $item['Options'] ) ) {
+		return $applied;
+	}
+
+	foreach ( $item['Options'] as $product_id => $slugs ) {
+		$product_id = absint( $product_id );
+		if ( ! $product_id ) {
+			continue;
+		}
+
+		if ( ! is_array( $slugs ) ) {
+			$slugs = explode( ',', (string) $slugs );
+		}
+
+		$names = array();
+		foreach ( $slugs as $slug ) {
+			$slug = sanitize_title( (string) $slug );
+			if ( '' === $slug ) {
+				continue;
+			}
+			$term = get_term_by( 'slug', $slug, 'siqo_quick_options' );
+			if ( ! $term || is_wp_error( $term ) ) {
+				continue;
+			}
+			$names[] = $term->name;
+			$order->update_meta_data(
+				'{' . $prefix . '}prod-' . $product_id . '_option-' . $slug,
+				$term->name . ' | ' . $slug
+			);
+		}
+
+		$applied[ $product_id ] = $names;
+	}
+
+	return $applied;
 }
 
 function siqo_flash_orders_ordination() {
@@ -3375,6 +3511,7 @@ foreach ( siqo_posted_array( 'foindex' ) as $K => $E ) {
 			$order->update_meta_data( '{'.$K.'}prod-'.$index.'_temperature-'.$index, $index.' | '.$element );
 		}
 	}
+	siqo_save_order_quick_options( $order, $K, $E );
 }
 	// foreach ($products as $k => $v) {
 	  // $order->update_meta_data( 'Product-'.$k, $v );
@@ -3495,6 +3632,9 @@ if (isset($_POST['foserialmap'])) {
 					$info_string['siqo_temperatures'][$index] = $element;
 					$order->update_meta_data( '{'.substr($pos,1).'}prod-'.$index.'_temperature-'.$index, $index.' | '.$element );
 				}
+			}
+			foreach ( siqo_save_order_quick_options( $order, substr( $pos, 1 ), $item ) as $opt_pid => $opt_names ) {
+				$info_string['Options'][ $opt_pid ] = $opt_names;
 			}
 			if (isset($item['searched'])) {
 				$info_string['searched'] = sanitize_text_field(wp_unslash( array_values( $item['searched'] )[0] ));
@@ -5031,6 +5171,7 @@ JS
 								<input fo_tab_target="qty" type="hidden" name="[qty][<?php echo esc_attr($product->get_id());?>]" value="1">
 								<input fo_tab_target="siqo_ingredients" type="hidden" name="[Ingredienti][<?php echo esc_attr($product->get_id());?>]" value="">
 								<input fo_tab_target="Temperature" type="hidden" name="[Temperature][<?php echo esc_attr($product->get_id());?>]" value="">
+								<input fo_tab_target="options" type="hidden" name="[Options][<?php echo esc_attr($product->get_id());?>]" value="">
 								<input fo_tab_target="price" type="hidden" name="[price][<?php echo esc_attr($product->get_id());?>]" value="<?php echo esc_attr($product->get_price());?>" regularPrice="<?php echo esc_attr($product->get_price());?>" price_added="">
 
 								<input fo_tab_target="note" type="hidden" name="[note][<?php echo esc_attr($product->get_id());?>]" value="">
@@ -5122,12 +5263,31 @@ JS
 						if ( !empty( $temperature ) && $temperature != null ) { ?>
 						<div class="FO_flash_tab_temperature" style="display:none;" foprodidtarget="<?php echo esc_attr($product->get_id());?>" fo_modificable="true" style="display:none;">
 							<div class="fovariant fovariant_fix">
-								<strong style="flex-basis:100%;"><?php esc_html_e('siqo_temperatures','studio-immens-quick-order');?></strong>
+								<strong style="flex-basis:100%;"><?php esc_html_e('Temperatura','studio-immens-quick-order');?></strong>
 								<?php
 								// SIQO_debug($temperature_terms);
 								foreach ($temperature as $key => $term) { ?>
 									<div class="fo_button_thin" fo_prod_id="<?php echo esc_attr($product->get_id());?>" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){jQuery(this).find('input').prop('checked', true);siqo_tab_parse_temp(jQuery(this).find('input'));}"><?php echo esc_attr($term->name);?>
 										<input name="[Temperature][<?php echo esc_attr($product->get_id());?>]" type="radio" value="<?php echo esc_attr($term->slug);?>">
+									</div>
+								<?php } ?>
+							</div>
+						</div>
+						<?php } ?>
+						<?php
+						/*
+						 * Opzioni rapide: selezione multipla (ghiaccio, limone…).
+						 * I termini sono condivisi e modificabili da Catalogo → Prodotti
+						 * → Tassonomie; qui si spuntano per la singola riga d'ordine.
+						 */
+						$quick_options = get_the_terms( $product->get_id(), 'siqo_quick_options' );
+						if ( ! empty( $quick_options ) && ! is_wp_error( $quick_options ) ) { ?>
+						<div class="FO_flash_tab_quick_options" style="display:none;" foprodidtarget="<?php echo esc_attr($product->get_id());?>" fo_modificable="true">
+							<div class="fovariant fovariant_fix">
+								<strong style="flex-basis:100%;"><?php esc_html_e('Opzioni rapide','studio-immens-quick-order');?></strong>
+								<?php foreach ( $quick_options as $term ) { ?>
+									<div class="fo_button_thin" fo_prod_id="<?php echo esc_attr($product->get_id());?>" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){var q=jQuery(this).find('input');q.prop('checked', ! q.prop('checked'));siqo_tab_parse_option(q);}"><?php echo esc_html( $term->name );?>
+										<input name="[Options][<?php echo esc_attr($product->get_id());?>][]" type="checkbox" value="<?php echo esc_attr( $term->slug );?>">
 									</div>
 								<?php } ?>
 							</div>

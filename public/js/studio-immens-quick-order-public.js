@@ -1468,7 +1468,18 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	jQuery('.fo_target_item_note_prod').val(jQuery(input).find('[fo_tab_target="item_note"]').val());
 	jQuery('.fo_target_item_note_prod').attr('fo_modificable',jQuery(input).attr('fo_modificable'));
 	jQuery('.FO_flash_tab_item_note').show();
-	
+
+//opzioni rapide -----------------------------------------
+	jQuery('.FO_flash_tab_quick_options').hide();
+	var optPanel = jQuery('.FO_flash_tab_quick_options[foprodidtarget="'+slug_target+'"]');
+	var optValue = ( jQuery(input).find('[fo_tab_target="options"]').val() || '' ).split(',');
+	optPanel.find('input[type="checkbox"]').each(function(){
+		var checked = optValue.indexOf( jQuery(this).val() ) !== -1;
+		jQuery(this).prop('checked', checked).closest('.fo_button_thin').toggleClass('is-selected', checked);
+	});
+	optPanel.attr('fo_modificable',jQuery(input).attr('fo_modificable'));
+	optPanel.show();
+
 	if ( jQuery(input).attr('fo_type') == 'new' ) {
 		siqo_tab_add_product_to_order();
 	}
@@ -1633,6 +1644,25 @@ function siqo_tab_parse_temp( input ){
 			jQuery(input).closest('.fo_button_thin').addClass('is-selected').siblings('.fo_button_thin').removeClass('is-selected');
 		}
 	}
+}
+
+/*
+ * Opzioni rapide: selezione multipla. Lo stato finisce nell'hidden `options`
+ * della card come lista di slug separati da virgola; il server lo trasforma in
+ * meta dell'ordine con la stessa forma delle varianti, così compare da solo su
+ * comanda e in Reparti.
+ */
+function siqo_tab_parse_option( input ){
+	var prodId = jQuery('.fo_actual_prod').text();
+	var prod = jQuery('.fo_tab_prod[foprodid="'+prodId+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
+	if ( jQuery(prod).attr('fo_modificable') != 'true' ) { return; }
+	if ( prod.attr('fo_special') == 'Special' || prod.attr('fo_special') == 'Sconto' ) { return; }
+
+	var chosen = jQuery('.FO_flash_tab_quick_options[foprodidtarget="'+prodId+'"] input[type="checkbox"]:checked')
+		.map(function(){ return jQuery(this).val(); }).get();
+
+	prod.find('input[fo_tab_target="options"]').val(chosen.join(','));
+	jQuery(input).closest('.fo_button_thin').toggleClass('is-selected', jQuery(input).prop('checked'));
 }
 
 function siqo_tab_parse_variant( input ){
@@ -3183,51 +3213,31 @@ function SIQO_settings_hide(){
 
 
 
-function SIQO_tab_show_keyboard_button(){
-	/*
-	 * Toggle del tastierino.
-	 *
-	 * Prima si leggeva solo l'attributo fo_show: se la colonna era nascosta
-	 * per CSS ma senza attributo (o con l'attributo non aggiornato dopo un
-	 * errore), il primo click la NASCONDEVA invece di mostrarla e servivano
-	 * due click. Ora lo stato reale si ricava dal display calcolato.
-	 */
-	var $col = jQuery('.fo_tab_col_3');
-	var visibile = $col.is(':visible');
-
-	if ( visibile ) {
-		$col.hide().attr('fo_show', 'hide');
-	} else {
-		$col.show().attr('fo_show', 'show');
+/*
+ * Toggle dei pannelli laterali del pannello ordine.
+ *
+ * `style.display` con priorità important: le colonne hanno `display: flex
+ * !important` nel CSS, quindi jQuery.hide()/show() (che scrivono uno stile
+ * senza priorità) venivano ignorati e il bottone sembrava bloccato — succedeva
+ * nella fascia 1000–1100px, dove il CSS legacy mostra il bottone ma il layout a
+ * tre colonne tiene la colonna sempre visibile.
+ */
+function siqo_toggle_panel_column( selector ) {
+	var el = document.querySelector( selector );
+	if ( ! el ) {
+		return;
 	}
+	var isHidden = el.style.display === 'none' || getComputedStyle( el ).display === 'none';
+	el.style.setProperty( 'display', isHidden ? 'flex' : 'none', 'important' );
+	el.setAttribute( 'fo_show', isHidden ? 'show' : 'hide' );
+}
+
+function SIQO_tab_show_keyboard_button(){
+	siqo_toggle_panel_column( '.fo_tab_col_3' );
 }
 
 function SIQO_tab_show_variation_button(){
-	if (  window.screen.width > 600 && window.screen.width <= 1100 ) {
-		if ( jQuery('.fo_tab_col_2').attr('fo_show') == 'hide' ) {
-			jQuery('.fo_tab_col_2').show();
-			jQuery('.fo_tab_col_2').attr('fo_show','show');
-			jQuery('.fo_tab_col_1').attr('style','width:calc(65% - 21px);');
-		} else{
-			jQuery('.fo_tab_col_2').hide();
-			jQuery('.fo_tab_col_2').attr('fo_show','hide');
-			jQuery('.fo_tab_col_1').attr('style','width:calc(100% - 21px);');
-		}
-		
-	} else if ( window.screen.width <= 600 ) {
-		jQuery('.fo_tab_col_1').attr('style','width:calc(100% - 21px);');
-		if ( jQuery('.fo_tab_col_2').attr('fo_show') == 'hide' ) {
-			jQuery('.fo_tab_col_2').show();
-			jQuery('.fo_tab_col_2').attr('fo_show','show');
-			//jQuery('.fo_tab_col_1').attr('style','width:calc(55% - 21px);');
-		} else{
-			jQuery('.fo_tab_col_2').hide();
-			jQuery('.fo_tab_col_2').attr('fo_show','hide');
-			//jQuery('.fo_tab_col_1').attr('style','width:calc(65% - 21px);');
-		}
-	} else{
-
-	}
+	siqo_toggle_panel_column( '.fo_tab_col_2' );
 }
 
 

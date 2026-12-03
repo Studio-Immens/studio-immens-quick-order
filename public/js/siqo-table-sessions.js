@@ -305,6 +305,27 @@
     }
 
     document.addEventListener('click', function (event) {
+        /*
+         * Collasso della barra Tavoli/QR: lo stato reale si legge dal DOM
+         * (hidden sul body), così non serve memoria e due istanze non si
+         * pestano i piedi. La barra parte chiusa per non rubare mezza pagina
+         * quando i tavoli sono tanti.
+         */
+        var sessionToggle = event.target.closest('[data-session-toggle]');
+        if (sessionToggle) {
+            var sessionBar = sessionToggle.closest('.siqo-table-session-bar');
+            var sessionBody = sessionBar ? sessionBar.querySelector('[data-session-body]') : null;
+            if (sessionBody) {
+                var willOpen = sessionBody.hidden;
+                sessionBody.hidden = !willOpen;
+                sessionToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+                if (sessionBar) {
+                    sessionBar.setAttribute('data-collapsed', willOpen ? '0' : '1');
+                }
+            }
+            return;
+        }
+
         var qrClose = event.target.closest('[data-qr-close]');
         if (qrClose) {
             closeQr(qrClose.closest('[data-qr-modal]'));

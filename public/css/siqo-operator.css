@@ -611,8 +611,18 @@ body.siqo-table-open .FO_flash_tab_order_container {
     min-height: 0;
     padding: 12px !important;
     margin: 0 !important;
-    overflow: hidden;
+    /*
+     * Il pannello occupa 100dvh con header e footer fissi: se il contenuto è
+     * più alto della viewport (telefono in orizzontale, testo zoomato) il body
+     * DEVE scorrere, altrimenti le sezioni in basso (Modifiche, tasti 0 . AC)
+     * restano irraggiungibili. Prima era `overflow: hidden`.
+     */
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
     background: var(--siqo-cream);
+    scrollbar-color: var(--siqo-sand-strong) transparent;
+    scrollbar-width: thin;
 }
 
 .FO_flash_tab_body > .FO_flash_tab_column,
@@ -625,6 +635,18 @@ body.siqo-table-open .FO_flash_tab_order_container {
     border: 0 !important;
     background: transparent !important;
     overflow: hidden;
+}
+
+/*
+ * Su mobile le colonne 2 (varianti/temperature/modifiche) e 3 (tastierino)
+ * diventano fogli in `position: fixed` sopra il menù: con `background:
+ * transparent` il testo finiva direttamente sul menù sottostante e sembrava
+ * «senza sfondo», illeggibile. Da qui in giù il bianco vince.
+ */
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_2,
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_3 {
+    background: var(--siqo-white) !important;
+    color: var(--siqo-espresso) !important;
 }
 
 .FO_flash_tab_body > .fo_tab_col_1 {
@@ -3668,9 +3690,28 @@ body.siqo-story-open {
     background-image: none !important;
 }
 
-#SIQO_Front_Content .FO_story_background,
-#SIQO_Front_Content .FO_new_background {
+/*
+ * Le colonne del pannello ordine portano anche la classe legacy
+ * `FO_new_background`: qui è esclusa, altrimenti il suo `background:
+ * transparent !important` (selettore con ID, quindi più specifico) cancellava
+ * lo sfondo bianco dei fogli su mobile.
+ */
+#SIQO_Front_Content .FO_story_background:not(.fo_tab_col_2):not(.fo_tab_col_3),
+#SIQO_Front_Content .FO_new_background:not(.fo_tab_col_2):not(.fo_tab_col_3) {
     background: transparent !important;
+    background-image: none !important;
+}
+
+/*
+ * Su mobile le colonne 2 (varianti/temperature/modifiche) e 3 (tastierino)
+ * diventano fogli in `position: fixed` sopra il menù: senza sfondo il testo
+ * finiva direttamente sul menù sottostante e sembrava «senza sfondo».
+ */
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_2.FO_new_background,
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_3.FO_new_background,
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_2,
+#SIQO_Front_Content .FO_flash_tab_body > .fo_tab_col_3 {
+    background: var(--siqo-white) !important;
     background-image: none !important;
 }
 
@@ -4631,10 +4672,63 @@ body.siqo-story-open {
 #SIQO_Front_Content .siqo-operator-session .siqo-table-session-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 6px 14px;
     margin-bottom: 12px;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-bar[data-collapsed="1"] .siqo-table-session-head {
+    margin-bottom: 0;
+}
+
+/* Intestazione = pulsante di collasso: target grande, testo allineato a sinistra. */
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-toggle {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-toggle-caret {
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    border-top: 6px solid #6f6258;
+    border-right: 5px solid transparent;
+    border-left: 5px solid transparent;
+    transition: transform 0.18s ease;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-toggle[aria-expanded="true"] .siqo-table-session-toggle-caret {
+    transform: rotate(180deg);
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-head-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+#SIQO_Front_Content .siqo-operator-session .siqo-table-session-active-count {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #cbe3c3;
+    color: #1e6b12;
+    font-size: 11px;
+    font-weight: 800;
 }
 
 #SIQO_Front_Content .siqo-operator-session .siqo-table-session-title {
