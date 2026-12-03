@@ -138,21 +138,22 @@ function SIQO_manage_table( $embedded = false ){
             </div>
             <?php
             /*
-             * I controlli della mappa vivono in questo gruppo e compaiono SOLO
-             * in vista Disposizione (classe is-plan-only, gestita da setView):
-             * in griglia non servono a nulla e rubavano spazio alla barra.
+             * "Gestisci" e "Ricarica" servono in QUALUNQUE vista: dal manager si
+             * creano piani/zone/tavoli anche partendo dalla griglia. Restano
+             * quindi fuori dal gruppo is-plan-only. Solo Modifica e zoom
+             * appartengono alla mappa.
              */
             ?>
+            <button type="button" class="siqo-plan-manage" data-plan-manage aria-expanded="false" aria-controls="siqo-plan-manager"><?php esc_html_e( 'Gestisci', 'studio-immens-quick-order' ); ?></button>
+            <button type="button" data-plan-reload title="<?php esc_attr_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ricarica', 'studio-immens-quick-order' ); ?></button>
             <div class="siqo-plan-map-controls" data-plan-map-controls>
                 <button type="button" class="siqo-plan-edit" data-plan-edit aria-pressed="false" title="<?php esc_attr_e( 'Modifica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Modifica', 'studio-immens-quick-order' ); ?></button>
-                <button type="button" class="siqo-plan-manage" data-plan-manage aria-expanded="false" aria-controls="siqo-plan-manager"><?php esc_html_e( 'Gestisci', 'studio-immens-quick-order' ); ?></button>
                 <div class="siqo-plan-zoom" role="group" aria-label="<?php esc_attr_e( 'Zoom', 'studio-immens-quick-order' ); ?>">
                     <button type="button" data-plan-zoom="out" aria-label="<?php esc_attr_e( 'Riduci zoom', 'studio-immens-quick-order' ); ?>">&minus;</button>
                     <span data-plan-zoom-value>100%</span>
                     <button type="button" data-plan-zoom="in" aria-label="<?php esc_attr_e( 'Aumenta zoom', 'studio-immens-quick-order' ); ?>">+</button>
                     <button type="button" data-plan-zoom="fit"><?php esc_html_e( 'Adatta', 'studio-immens-quick-order' ); ?></button>
                 </div>
-                <button type="button" data-plan-reload title="<?php esc_attr_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ricarica', 'studio-immens-quick-order' ); ?></button>
                 <?php
                 /*
                  * Qui c'era "Mappa intera" (Fullscreen API sullo stage). Duplicava
@@ -163,8 +164,14 @@ function SIQO_manage_table( $embedded = false ){
                  * browser, non al pulsante.
                  */
                 ?>
-                <span class="siqo-plan-status" data-plan-status aria-live="polite"></span>
             </div>
+            <?php
+            /*
+             * Lo status resta FUORI dal gruppo mappa: anche creando un tavolo
+             * dalla griglia il messaggio ("Tavolo creato", errori) deve vedersi.
+             */
+            ?>
+            <span class="siqo-plan-status" data-plan-status aria-live="polite"></span>
             <div class="siqo-plan-tabs" data-plan-tabs role="tablist" aria-label="<?php esc_attr_e( 'Piani', 'studio-immens-quick-order' ); ?>"></div>
             <p class="siqo-plan-hint" data-plan-hint hidden><?php esc_html_e( 'Modifica da computer o tablet', 'studio-immens-quick-order' ); ?></p>
         </div>

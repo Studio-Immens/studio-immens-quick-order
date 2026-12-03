@@ -1473,7 +1473,8 @@ body.siqo-customer-mode .entry-content {
 
 .siqo-plan-manager [data-floor-add],
 .siqo-plan-manager [data-zone-add],
-.siqo-plan-manager [data-zone-draw] {
+.siqo-plan-manager [data-zone-draw],
+.siqo-plan-manager [data-table-add] {
 	border: 1px solid #a6462f;
 	border-radius: 8px;
 	background: #fff;

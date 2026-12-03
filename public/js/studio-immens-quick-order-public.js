@@ -1858,20 +1858,38 @@ function SIQO_tab_Card_show( target ){
 	 * `.fo_story` contiene le sezioni di tutti i tavoli: titolo "STORIA" ed
 	 * elenco ordini. Mostrarle tutte rendeva lo storico globale: aprendo il
 	 * tavolo 2 si vedevano anche gli ordini del 1, del 3 e del 4.
-	 * Qui non basta mostrare i figli del tavolo scelto: va nascosto tutto ciò
-	 * che appartiene agli altri, comprese le righe già rese visibili in
-	 * precedenza da un'apertura precedente.
+	 *
+	 * OTTIMIZZAZIONE: prima si iterava su TUTTI i `.fo_story` e le righe
+	 * d'ordine a ogni click (77+43 nodi, con relativi show/hide = reflow).
+	 * Ora si tocca solo il tavolo che si sta lasciando e quello che si apre:
+	 * il costo non dipende più dal numero di tavoli/storico.
 	 */
 	var tavoloScelto = String( jQuery(target).attr('fo_tableid') );
+	var tavoloPrecedente = String( jQuery('.fo_actual_table').text() || '' );
 
-	jQuery('.fo_story, .fo_order_table_story').each(function () {
-		var idRiga = String( jQuery(this).attr('fotableid') || '' );
-		if ( idRiga === tavoloScelto ) {
-			jQuery(this).show().addClass('fo_tab_prod_story');
-		} else {
-			jQuery(this).hide().removeClass('fo_tab_prod_story');
+	if ( ! tavoloPrecedente ) {
+		/*
+		 * Prima apertura del pannello: qui serve l'unico giro completo, perché
+		 * tutti gli altri storici sono ancora visibili. Succede una volta sola.
+		 */
+		jQuery('.fo_story, .fo_order_table_story').each(function () {
+			if ( String( jQuery(this).attr('fotableid') || '' ) === tavoloScelto ) {
+				jQuery(this).show().addClass('fo_tab_prod_story');
+			} else {
+				jQuery(this).hide().removeClass('fo_tab_prod_story');
+			}
+		});
+	} else {
+		/* Cambio tavolo: si toccano solo il precedente e il nuovo. */
+		if ( tavoloPrecedente !== tavoloScelto ) {
+			jQuery('.fo_story[fotableid="' + tavoloPrecedente + '"], .fo_order_table_story[fotableid="' + tavoloPrecedente + '"]')
+				.hide()
+				.removeClass('fo_tab_prod_story');
 		}
-	});
+		jQuery('.fo_story[fotableid="' + tavoloScelto + '"], .fo_order_table_story[fotableid="' + tavoloScelto + '"]')
+			.show()
+			.addClass('fo_tab_prod_story');
+	}
 
 	jQuery('input[name="table_name_cpt"]').val( jQuery(target).attr('fotable') );
 	jQuery('input[name="table_ID"]').val( jQuery(target).attr('fo_tableid') );
