@@ -1952,12 +1952,18 @@ body.siqo-table-open .FO_flash_tab_order_container {
          */
         min-height: min(58dvh, 320px);
         max-height: 82dvh;
-        padding: 13px 13px calc(13px + env(safe-area-inset-bottom)) !important;
+        /*
+         * Il padding deve corrispondere all'altezza REALE del footer (misurata
+         * dal JS in --siqo-order-footer-h), non a un 72px fisso: su un telefono
+         * il footer va a capo e supera i 120px, coprendo la fine del pannello.
+         */
+        padding: 13px 13px calc(var(--siqo-order-footer-h, 72px) + env(safe-area-inset-bottom)) !important;
         border: 0 !important;
         border-radius: 20px 20px 0 0 !important;
         box-shadow: 0 -14px 46px rgba(28, 23, 20, 0.32);
         overflow-y: auto !important;
         overscroll-behavior: contain;
+        scroll-padding-bottom: calc(var(--siqo-order-footer-h, 72px) + env(safe-area-inset-bottom));
     }
 
     #SIQO_Front_Content .fo_tab_col_2[fo_show="show"],
@@ -3902,7 +3908,7 @@ body.siqo-story-open {
          * ora corrisponde all'ingombro reale del footer e la colonna ha
          * abbastanza altezza per mostrare tutte e 5 le righe.
          */
-        padding-bottom: calc(72px + env(safe-area-inset-bottom)) !important;
+        padding-bottom: calc(var(--siqo-order-footer-h, 72px) + env(safe-area-inset-bottom)) !important;
         min-height: min(76dvh, 620px) !important;
     }
 
@@ -4358,6 +4364,22 @@ body.siqo-story-open {
     row-gap: 6px;
 }
 
+/*
+ * Controlli della mappa (Modifica, Gestisci, zoom, Ricarica): vivono in un
+ * gruppo che compare solo in vista Disposizione. In griglia la barra resta
+ * ridotta a "Griglia | Disposizione".
+ *
+ * `display: contents` fa sì che i figli continuino a disporsi nella barra come
+ * se il wrapper non esistesse (mantiene il layout flex della toolbar).
+ */
+#SIQO_Front_Content .siqo-plan-map-controls {
+    display: contents !important;
+}
+
+#SIQO_Front_Content .siqo-plan-map-controls[hidden] {
+    display: none !important;
+}
+
 #SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-tabs {
     flex: 1 1 100% !important;
     order: 50;
@@ -4369,6 +4391,15 @@ body.siqo-story-open {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible;
+}
+
+/*
+ * Va DOPO la regola base dei tab: entrambe usano !important, quindi vince
+ * l'ultima. Senza questo ordine `hidden` non nascondeva nulla e i piani
+ * restavano visibili anche con un piano solo.
+ */
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-tabs[hidden] {
+    display: none !important;
 }
 
 #SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-tabs button {

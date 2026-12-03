@@ -360,6 +360,17 @@
             return;
         }
         refs.tabs.innerHTML = '';
+
+        /*
+         * Con un solo piano i tab non servono a niente e rubavano spazio alla
+         * barra: si mostrano solo quando i piani sono più di uno.
+         */
+        var multipleFloors = state.floors.length > 1;
+        refs.tabs.hidden = !multipleFloors;
+        if (!multipleFloors) {
+            return;
+        }
+
         state.floors.forEach(function (floor) {
             var btn = document.createElement('button');
             btn.type = 'button';
@@ -466,6 +477,16 @@
             btn.classList.toggle('is-active', active);
             btn.setAttribute('aria-pressed', String(active));
         });
+
+        /*
+         * In griglia restano solo "Griglia | Disposizione": modifica, gestisci,
+         * zoom e ricarica riguardano la mappa e non devono occupare la barra.
+         */
+        var mapControls = qs('[data-plan-map-controls]', refs.toolbar);
+        if (mapControls) {
+            mapControls.hidden = !isPlan;
+        }
+
         if (isPlan) {
             mountCards();
             applyCanvas();
@@ -1724,45 +1745,52 @@
         }
 
         /*
-         * Schermo intero: la mappa deve poter occupare tutto il display, senza
-         * la barra di stato né l'header della sezione. Usiamo la Fullscreen API
-         * sullo stage (non sul body), così il resto della pagina non si muove.
+         * Schermo intero: il pulsante dedicato ("Mappa intera") è stato rimosso
+         * perché duplicava "Schermo intero" della barra di stato. Il blocco che
+         * segue resta perché gestisce gli EVENTI del browser (syncFs): quando si
+         * entra o si esce dal fullscreen, la toolbar viene spostata dentro lo
+         * stage e lo zoom viene ricalcolato. Senza il pulsante il listener sul
+         * click non viene registrato, ma la sincronizzazione sì.
          */
         var fsBtn = qs('[data-plan-fullscreen]', refs.toolbar);
-        if (fsBtn && refs.stage) {
-            fsBtn.addEventListener('click', function () {
-                var doc = document;
-                if (doc.fullscreenElement || doc.webkitFullscreenElement) {
-                    var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
-                    if (exit) {
-                        var p1 = exit.call(doc);
-                        if (p1 && p1.catch) {
-                            p1.catch(function () {});
+        if (refs.stage) {
+            if (fsBtn) {
+                fsBtn.addEventListener('click', function () {
+                    var doc = document;
+                    if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+                        var exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+                        if (exit) {
+                            var p1 = exit.call(doc);
+                            if (p1 && p1.catch) {
+                                p1.catch(function () {});
+                            }
                         }
+                        return;
                     }
-                    return;
-                }
-                var target = refs.stage;
-                var req = target.requestFullscreen || target.webkitRequestFullscreen;
-                if (!req) {
-                    setStatus('Schermo intero non supportato da questo browser', true);
-                    return;
-                }
-                var p2 = req.call(target);
-                if (p2 && p2.catch) {
-                    // Su alcuni browser il fullscreen richiede un gesto utente o
-                    // può essere bloccato da policy: niente errore in console.
-                    p2.catch(function () {
-                        setStatus('Schermo intero non disponibile', true);
-                    });
-                }
-            });
+                    var target = refs.stage;
+                    var req = target.requestFullscreen || target.webkitRequestFullscreen;
+                    if (!req) {
+                        setStatus('Schermo intero non supportato da questo browser', true);
+                        return;
+                    }
+                    var p2 = req.call(target);
+                    if (p2 && p2.catch) {
+                        // Su alcuni browser il fullscreen richiede un gesto utente o
+                        // può essere bloccato da policy: niente errore in console.
+                        p2.catch(function () {
+                            setStatus('Schermo intero non disponibile', true);
+                        });
+                    }
+                });
+            }
 
             var syncFs = function () {
                 var active = !!(document.fullscreenElement || document.webkitFullscreenElement);
-                fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                if (fsBtn) {
+                    fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+                }
                 document.body.classList.toggle('siqo-plan-fs', active);
-                var label = qs('.siqo-plan-fullscreen-label', fsBtn);
+                var label = fsBtn ? qs('.siqo-plan-fullscreen-label', fsBtn) : null;
                 if (label) {
                     label.textContent = active ? 'Esci' : 'Mappa intera';
                 }
