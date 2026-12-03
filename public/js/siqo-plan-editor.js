@@ -504,10 +504,25 @@
         });
     }
 
+    /*
+     * Quali maniglie ha senso mostrare, data la forma del tavolo.
+     *
+     * `beginResize` mantiene quadrate le forme regolari (quadrato, tondo,
+     * esagono, triangolo): trascinando il bordo laterale la larghezza cresce
+     * e viene subito riallineata al lato minore, quindi il tavolo non cambia
+     * di una riga e la maniglia sembra rotta. Su quelle forme restano solo
+     * le maniglie d'angolo, che funzionano; rettangolo e ovale, che possono
+     * essere piu' larghi che alti, tengono tutte e tre.
+     */
+    function handlesForShape(shape) {
+        return (shape === 'rect' || shape === 'oval') ? ['se', 'e', 's'] : ['se'];
+    }
+
     function addHandles(el) {
         removeHandles(el);
         var name = el.getAttribute('data-table-name') || 'tavolo';
-        ['se', 'e', 's'].forEach(function (dir) {
+        var shape = el.dataset.planShape || 'rect';
+        handlesForShape(shape).forEach(function (dir) {
             var handle = document.createElement('span');
             handle.className = 'siqo-plan-handle siqo-plan-handle-' + dir;
             handle.setAttribute('data-plan-handle', dir);
@@ -757,6 +772,14 @@
         });
         cardSet(card, current);
         writeCard(card, current);
+        /*
+         * Cambiando forma cambiano anche le maniglie disponibili:
+         * passando da rettangolo a tondo le laterali sparivano solo
+         * dopo un nuovo click. Qui si riallineano subito.
+         */
+        if (state.editing && state.selected === card) {
+            addHandles(card);
+        }
         saveLayout();
         return current;
     }
@@ -916,18 +939,26 @@
         function onMove(ev) {
             var p = pointToCanvas(ev);
             var c = cardData(owner);
+            var dw = p.x - start.x;
+            var dh = p.y - start.y;
+            var regular = (c.shape !== 'rect' && c.shape !== 'oval');
             if (dir === 'se' || dir === 'e') {
-                c.w = origin.w + (p.x - start.x);
+                c.w = origin.w + dw;
             }
             if (dir === 'se' || dir === 's') {
-                c.h = origin.h + (p.y - start.y);
+                c.h = origin.h + dh;
             }
             c.w = Math.max(D.minW, Math.round(c.w / D.step) * D.step);
             c.h = Math.max(D.minH, Math.round(c.h / D.step) * D.step);
             // Le forme regolari restano proporzionate; l'ovale e il rettangolo
             // devono poter essere più larghi che alti.
-            if (c.shape !== 'rect' && c.shape !== 'oval') {
-                var side = Math.max(D.minW, Math.min(c.w, c.h));
+            if (regular) {
+                /*
+                 * Con una sola maniglia d'angolo il lato deve seguire il
+                 * trascinamento piu' deciso, non il minore: chi allarga verso
+                 * destra senza scendere abbastanza vedeva il tavolo fermo.
+                 */
+                var side = Math.max(D.minW, Math.round(Math.max(c.w, c.h) / D.step) * D.step);
                 c.w = side;
                 c.h = side;
             }

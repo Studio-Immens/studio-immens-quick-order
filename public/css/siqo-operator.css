@@ -4892,6 +4892,47 @@ body.siqo-story-open {
     word-break: break-all;
 }
 
+/* Azioni del QR: scarica, stampa, chiudi (vanno a capo sui telefoni). */
+#SIQO_Front_Content .siqo-qr-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-download,
+#SIQO_Front_Content .siqo-qr-modal-print {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #d8cbba;
+    border-radius: 999px;
+    background: #fff;
+    color: #3d332c;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#SIQO_Front_Content .siqo-qr-modal-download:hover,
+#SIQO_Front_Content .siqo-qr-modal-print:hover {
+    border-color: var(--siqo-terracotta, #a6462f);
+    color: var(--siqo-terracotta, #a6462f);
+}
+
+#SIQO_Front_Content .siqo-qr-modal-download .dashicons,
+#SIQO_Front_Content .siqo-qr-modal-print .dashicons {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+}
+
 #SIQO_Front_Content .siqo-qr-modal-close {
     display: inline-flex;
     align-items: center;

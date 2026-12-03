@@ -162,6 +162,15 @@
             if (link) {
                 link.textContent = data.link || '';
             }
+            /*
+             * Nome file leggibile: "QR-Tavolo-1.png" finisce nella cartella
+             * Download e si riconosce subito, invece di table_101_480_ab12cd34.
+             */
+            var download = modal.querySelector('[data-qr-download]');
+            if (download && data.url) {
+                download.href = data.url;
+                download.setAttribute('download', 'QR-' + String(data.table || tableId).replace(/[^\w\-]+/g, '-') + '.png');
+            }
             modal.hidden = false;
             setStatus(bar, '', false);
         }).catch(function (error) {
@@ -169,6 +178,68 @@
         }).then(function () {
             button.disabled = false;
         });
+    }
+
+    /*
+     * Stampa del QR: si stampa solo l'immagine con il nome del tavolo, non
+     * tutta la pagina del gestionale. La finestra di stampa e' isolata in un
+     * iframe nascosto, cosi' il layout su schermo non viene toccato.
+     */
+    function printQr(modal) {
+        var image = modal.querySelector('.siqo-qr-modal-img');
+        var title = modal.querySelector('.siqo-qr-modal-title');
+        var link = modal.querySelector('.siqo-qr-modal-url');
+        if (!image || !image.src) {
+            return;
+        }
+
+        var frame = document.getElementById('siqo-qr-print-frame');
+        if (!frame) {
+            frame = document.createElement('iframe');
+            frame.id = 'siqo-qr-print-frame';
+            frame.setAttribute('aria-hidden', 'true');
+            frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none;';
+            document.body.appendChild(frame);
+        }
+
+        var doc = frame.contentDocument || frame.contentWindow.document;
+        var table = title ? title.textContent : '';
+        var url = link ? link.textContent : '';
+
+        doc.open();
+        doc.write(
+            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>QR ' + table + '</title>' +
+            '<style>' +
+            '@page{margin:14mm}' +
+            'body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-align:center;color:#241c17}' +
+            'h1{font-size:26px;margin:0 0 4px;font-weight:800}' +
+            'p{margin:0 0 16px;font-size:12px;color:#6f6258;word-break:break-all}' +
+            'img{width:78mm;height:78mm;image-rendering:pixelated}' +
+            '.hint{margin-top:16px;font-size:13px;color:#3d332c}' +
+            '</style></head><body>' +
+            '<h1>' + table.replace(/[<>&]/g, '') + '</h1>' +
+            '<img src="' + image.src + '" alt="">' +
+            '<p class="hint">Inquadra con la fotocamera per ordinare</p>' +
+            '<p>' + url.replace(/[<>&]/g, '') + '</p>' +
+            '</body></html>'
+        );
+        doc.close();
+
+        var fire = function () {
+            try {
+                frame.contentWindow.focus();
+                frame.contentWindow.print();
+            } catch (e) {
+                // Se il browser blocca la stampa programmatica si apre l'immagine.
+                window.open(image.src, '_blank');
+            }
+        };
+
+        if (doc.readyState === 'complete') {
+            fire();
+        } else {
+            frame.onload = fire;
+        }
     }
 
     function closeQr(modal) {
@@ -237,6 +308,12 @@
         var qrClose = event.target.closest('[data-qr-close]');
         if (qrClose) {
             closeQr(qrClose.closest('[data-qr-modal]'));
+            return;
+        }
+
+        var qrPrint = event.target.closest('[data-qr-print]');
+        if (qrPrint) {
+            printQr(qrPrint.closest('[data-qr-modal]'));
             return;
         }
 

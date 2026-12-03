@@ -1882,6 +1882,47 @@ body.siqo-customer-mode .entry-content {
     word-break: break-all;
 }
 
+/* Azioni del QR: scarica, stampa, chiudi. Su mobile vanno a capo. */
+.siqo-table-session-bar .siqo-qr-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-download,
+.siqo-table-session-bar .siqo-qr-modal-print {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid #d8cbba;
+    border-radius: 999px;
+    background: #fff;
+    color: #3d332c;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-download:hover,
+.siqo-table-session-bar .siqo-qr-modal-print:hover {
+    border-color: #a6462f;
+    color: #a6462f;
+}
+
+.siqo-table-session-bar .siqo-qr-modal-download .dashicons,
+.siqo-table-session-bar .siqo-qr-modal-print .dashicons {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+}
+
 .siqo-table-session-bar .siqo-qr-modal-close {
     display: inline-flex;
     align-items: center;

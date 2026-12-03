@@ -23,6 +23,9 @@ on:
       - main
     paths:
       - 'studio-immens-quick-order.php'
+  # Permette di ricostruire una release rimasta indietro (tag creato a mano,
+  # job fallito) senza dover inventare un commit nuovo.
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -45,14 +48,24 @@ jobs:
 
       - name: Check if Tag exists
         id: check_tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v${{ steps.get_version.outputs.VERSION }}"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
+          # Il tag non basta: se il tag viene creato a mano (o il job fallisce
+          # dopo averlo creato) la release non esiste. Prima bastava
+          # `git rev-parse` e il workflow saltava build e pubblicazione,
+          # lasciando tag orfani senza alcuno zip scaricabile.
+          RELEASE=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}")
+          if [ "$RELEASE" = "200" ]; then
             echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Tag $TAG already exists."
+            echo "Release $TAG already exists: nothing to do."
           else
             echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Tag $TAG does not exist. Proceeding with release."
+            echo "Release $TAG missing (HTTP $RELEASE): building it now."
           fi
 
       - name: Build distributable ZIP

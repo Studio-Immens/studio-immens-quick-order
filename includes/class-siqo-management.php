@@ -262,7 +262,16 @@ class SIQO_Management {
 			$is_tables_view = true; // barra sessioni anche nella pagina operatore /manage-tables/
 		}
 
-		if ( $is_tables_view ) {
+		/*
+		 * La barra dei tavoli compare anche in Ordini Reparti, ma lo script che
+		 * la fa funzionare (Apri/Chiudi, QR) era caricato solo nella vista
+		 * Tavoli: la' i bottoni esistevano e non facevano nulla. La condizione
+		 * ora copre entrambe le viste.
+		 */
+		$is_stations_view = ( is_page( self::PAGE_SLUG ) && isset( $_GET['view'] ) && 'stations' === sanitize_key( wp_unslash( $_GET['view'] ) ) )
+			|| false !== strpos( $content, 'SIQO_station_orders_section' );
+
+		if ( $is_tables_view || $is_stations_view ) {
 			wp_enqueue_script(
 				'siqo-table-sessions',
 				plugins_url( 'public/js/siqo-table-sessions.js', SIQO_PLUGIN_FILE ),
@@ -297,19 +306,13 @@ class SIQO_Management {
 	}
 
 	public static function admin_menu() {
-		if ( ! class_exists( 'SIQO_Back_Office' ) || ! SIQO_Back_Office::can_access() ) {
-			return;
-		}
-		$capability = current_user_can( 'manage_options' ) ? 'manage_options' : 'siqo_manage_suppliers';
-		add_menu_page(
-			__( 'Back Office', 'studio-immens-quick-order' ),
-			__( 'Back Office', 'studio-immens-quick-order' ),
-			$capability,
-			'siqo-back-office',
-			array( __CLASS__, 'redirect_back_office' ),
-			'dashicons-businessman',
-			58
-		);
+		/*
+		 * Il Back Office e' una pagina del sito (permalink /back-office/), non
+		 * una schermata di wp-admin: la voce nel menu di WordPress lo faceva
+		 * sembrare "parte del backend". L'accesso ora avviene solo dalla
+		 * navigazione del gestionale (vedi SIQO_Back_Office::register_module).
+		 */
+		return;
 	}
 
 	public static function redirect_back_office() {
@@ -386,7 +389,7 @@ class SIQO_Management {
 			'sistema'  => array(
 				'label'   => esc_html__( 'Sistema', 'studio-immens-quick-order' ),
 				'icon'    => 'admin-generic',
-				'modules' => array( 'reports', 'receipts', 'printers' ),
+				'modules' => array( 'reports', 'receipts', 'printers', 'back-office' ),
 			),
 		);
 

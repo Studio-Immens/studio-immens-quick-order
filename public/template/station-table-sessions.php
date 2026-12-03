@@ -257,7 +257,17 @@ function siqo_table_session_render_bar( $compact = false ) {
 				<h3 class="siqo-qr-modal-title" id="siqo-qr-modal-title"><?php esc_html_e( 'Tavolo', 'studio-immens-quick-order' ); ?></h3>
 				<img class="siqo-qr-modal-img" src="" alt="" />
 				<p class="siqo-qr-modal-url"></p>
-				<button type="button" class="siqo-qr-modal-close" data-qr-close><?php esc_html_e( 'Chiudi', 'studio-immens-quick-order' ); ?></button>
+				<div class="siqo-qr-modal-actions">
+					<a class="siqo-qr-modal-download" data-qr-download download href="#">
+						<span class="dashicons dashicons-download" aria-hidden="true"></span>
+						<?php esc_html_e( 'Scarica PNG', 'studio-immens-quick-order' ); ?>
+					</a>
+					<button type="button" class="siqo-qr-modal-print" data-qr-print>
+						<span class="dashicons dashicons-printer" aria-hidden="true"></span>
+						<?php esc_html_e( 'Stampa', 'studio-immens-quick-order' ); ?>
+					</button>
+					<button type="button" class="siqo-qr-modal-close" data-qr-close><?php esc_html_e( 'Chiudi', 'studio-immens-quick-order' ); ?></button>
+				</div>
 			</div>
 		</div>
 	</div>

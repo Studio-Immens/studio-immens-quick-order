@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.35
+Stable tag: 1.2.36
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -103,6 +103,13 @@ This plugin does not connect to external services. QR codes are generated locall
 = 1.2.32 =
 * NEW: the standalone /manage-tables/ page is retired. Table management lives only in Gestione → Sala; the old URL now redirects there (302), so bookmarks and old links keep working and there is no second page to maintain.
 * FIX: the table toolbar (Griglia/Disposizione/Modifica/zoom/…) no longer sticks to the top. It scrolls with the page: on mobile it was covering almost the whole screen and hiding the map.
+
+= 1.2.36 =
+* NEW: the table QR window has a "Scarica PNG" button (the file lands in Download as QR-Tavolo-1.png) and a "Stampa" button that prints only the QR with the table name, in a clean sheet.
+* FIX: the table bar in Ordini Reparti (Apri/Chiudi, QR, Chiudi tutti) did nothing. The bar was rendered there, but the script that drives it was only loaded in Gestione -> Sala. It is loaded in both views now.
+* FIX: the resize handles now match the table shape. Square, round, hexagon and triangle tables keep a single corner handle: a side handle on a shape that must stay square did nothing visible, because the width was immediately realigned to the shorter side. Rectangle and oval keep all three handles.
+* FIX: on regular shapes the corner handle now follows the stronger direction of the drag, so pulling right without pulling down still resizes the table.
+* CHANGE: the Back Office is a frontend page (/back-office/, theme header, WordPress login) and is now reachable from Gestione -> Sistema -> Back Office. The wp-admin menu entry has been removed, so it no longer looks like a backend screen.
 
 = 1.2.35 =
 * FIX: chairs on the floor plan were collapsing into a single dot. A generic rule (`#SIQO_Front_Content .siqo-plan-canvas .fo_table_cell > *`) set `position: relative` on every child, including the chairs layer, which therefore measured 0×0 and every chair stacked at its origin. The layer is absolute again, so chairs sit around each table (all shapes: rect, square, round, oval, hexagon, triangle).
