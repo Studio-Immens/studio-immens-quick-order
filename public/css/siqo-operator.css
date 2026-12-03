@@ -858,6 +858,39 @@ body.siqo-table-open .FO_flash_tab_order_container {
     border-color: var(--siqo-amber) !important;
 }
 
+/*
+ * Feedback visivo della riga selezionata NEL CARRELLO.
+ *
+ * Le regole qui sopra valgono solo per la colonna prodotti: cliccando una riga
+ * già aggiunta (colonna riepilogo) non cambiava nulla a schermo, quindi non si
+ * capiva quale articolo si stesse modificando. Qui il bordo diventa terracotta
+ * e la riga prende un fondo caldo.
+ */
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod.fo_tab_prod_selected,
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod.fo_tab_prod_modify {
+    border-color: var(--siqo-terracotta) !important;
+    background: #fdf3ec !important;
+    box-shadow: 0 0 0 2px var(--siqo-terracotta) inset;
+}
+
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod.fo_tab_prod_selected::before,
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod.fo_tab_prod_modify::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--siqo-terracotta);
+}
+
+/* Anche una riga dello storico selezionata deve vedersi. */
+#SIQO_Front_Content .fo_column_story .fo_tab_prod.fo_tab_prod_story {
+    border-color: var(--siqo-terracotta) !important;
+    box-shadow: 0 0 0 2px rgba(166, 70, 47, 0.35) inset;
+}
+
 #SIQO_Front_Content .fo_column_riepilogo {
     grid-column: 2;
     grid-row: 2;

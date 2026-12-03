@@ -1421,9 +1421,10 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	var tempValue = jQuery(input).find('[fo_tab_target="Temperature"]').val();
 	var tempPanel = jQuery('.FO_flash_tab_temperature[foprodidtarget="'+slug_target+'"]');
 	tempPanel.find('input').prop('checked', false);
-	tempPanel.find('.fo_button_thin').removeClass('is-selected');
+	tempPanel.find('.fo_button_thin').removeClass('is-selected').attr('data-siqo-temp-on', '0');
 	if ( tempValue ) {
-		tempPanel.find('input[value="'+tempValue+'"]').prop('checked', true).closest('.fo_button_thin').addClass('is-selected');
+		var $tempInput = tempPanel.find('input[value="'+tempValue+'"]');
+		$tempInput.prop('checked', true).closest('.fo_button_thin').addClass('is-selected').attr('data-siqo-temp-on', '1');
 	}
 	tempPanel.attr('fo_modificable',jQuery(input).attr('fo_modificable') );
 	jQuery('.FO_flash_tab_temperature').hide();
@@ -1636,14 +1637,47 @@ function siqo_tab_parse_item_note( input ){
 	}
 }
 
+/*
+ * Temperatura: selezione singola, ma DESELEZIONABILE.
+ *
+ * Il markup usa un `<input type="radio">`, che il browser non permette di
+ * togliere cliccandolo di nuovo. L'operatore restava quindi legato alla
+ * temperatura scelta e doveva chiudere e riaprire l'ordine. Qui il secondo
+ * click sulla stessa temperatura la azzera (e svuota il campo nascosto).
+ */
 function siqo_tab_parse_temp( input ){
 	var prod = jQuery('.fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
-	if ( jQuery(prod).attr('fo_modificable') == 'true' ) {
-		if ( prod.attr('fo_special') != 'Special' &&  prod.attr('fo_special') != 'Sconto' ) {
-			prod.find('input[fo_tab_target="Temperature"]').val(jQuery(input).val());
-			jQuery(input).closest('.fo_button_thin').addClass('is-selected').siblings('.fo_button_thin').removeClass('is-selected');
-		}
+	if ( jQuery(prod).attr('fo_modificable') != 'true' ) { return; }
+	if ( prod.attr('fo_special') == 'Special' || prod.attr('fo_special') == 'Sconto' ) { return; }
+
+	var $input = jQuery(input);
+	var $btn = $input.closest('.fo_button_thin');
+	var slug = String( $input.val() );
+
+	/*
+	 * Il click sul radio lo spunta PRIMA che parta l'onclick: quindi
+	 * `is-selected` da solo non dice se era già scelta. Lo stato vero si tiene
+	 * in un data-attribute, aggiornato solo qui.
+	 */
+	var eraSelezionata = String( $btn.attr('data-siqo-temp-on') || '' ) === '1';
+
+	if ( eraSelezionata ) {
+		/* Secondo click sulla stessa temperatura: la toglie. */
+		$btn.removeClass('is-selected').attr('data-siqo-temp-on', '0');
+		$input.prop('checked', false);
+		prod.find('input[fo_tab_target="Temperature"]').val('');
+		return;
 	}
+
+	$btn.addClass('is-selected').attr('data-siqo-temp-on', '1')
+		.siblings('.fo_button_thin')
+		.removeClass('is-selected')
+		.attr('data-siqo-temp-on', '0')
+		.find('input')
+		.prop('checked', false);
+
+	$input.prop('checked', true);
+	prod.find('input[fo_tab_target="Temperature"]').val( slug );
 }
 
 /*
