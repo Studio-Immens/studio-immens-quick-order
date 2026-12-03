@@ -1834,9 +1834,19 @@ function SIQO_add_special_product( text ){
 	var tab_price = jQuery('.fo_tab_price').text();
 	if (tab_price==''||tab_price==null) {tab_price='0';}
 
-	prodSpecial.find('input').each(function(i,e){
-		jQuery(e).attr('name', '['+index+']'+jQuery(e).attr('name')+'['+text+index+']' );
+	/*
+	 * Il campo che il server legge come prodotto generico è
+	 * `[indice][prod_generic][NOME] = PREZZO`. Prima qui si generava
+	 * `[indice][prod_generic][NOME+indice]`, così la fee finiva in cucina con il
+	 * nome "Bar4" e la quantità/il prezzo associati al nome sbagliato: gli
+	 * articoli flash (Special, Bar, Bevande) non arrivavano corretti.
+	 */
+	prodSpecial.find('[fo_tab_target="id"]').attr('name', '[' + index + '][prod_generic][' + text + ']');
+
+	prodSpecial.find('input').not('[fo_tab_target="id"]').each(function(i,e){
+		jQuery(e).attr('name', '[' + index + ']' + jQuery(e).attr('name') + '[' + text + index + ']' );
 	});
+
 	prodSpecial.attr('foprodid', text+index );
 	prodSpecial.attr('fo_index', index);
 	prodSpecial.attr('fo_index_story', index_story);
@@ -1845,6 +1855,7 @@ function SIQO_add_special_product( text ){
 	prodSpecial.removeClass('fo_tab_prod_selected');
 
 	prodSpecial.find('[fo_tab_target="price"]').val(tab_price);
+	/* Il valore del campo generico è il PREZZO: è quello che il server usa come totale. */
 	prodSpecial.find('[fo_tab_target="id"]').val(tab_price);
 
 	prodSpecial.find('[fo_tab_target="price"]').attr('regularPrice',tab_price);

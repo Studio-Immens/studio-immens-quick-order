@@ -145,11 +145,54 @@
             var itemNote = text($item.find('[fo_tab_target="item_note"]').first().val());
             var $note = $item.find('.siqo-cart-item-note');
 
+            /*
+             * Riepilogo leggibile a colpo d'occhio.
+             *
+             * Prima il carrello mostrava SOLO le modifiche, e su una riga sola
+             * troncata: per sapere se un articolo aveva note, temperatura,
+             * opzioni o ingredienti cambiati bisognava aprirlo uno per uno.
+             * Qui si raccolgono tutte le voci e si scrivono su righe separate.
+             */
+            var righe = [];
             if (itemNote !== '') {
+                righe.push('Modifiche: ' + itemNote);
+            }
+
+            var itemNota = text($item.find('[fo_tab_target="note"]').first().val());
+            if (itemNota !== '') {
+                righe.push('Note: ' + itemNota);
+            }
+
+            var temperatura = text($item.find('[fo_tab_target="Temperature"]').first().val());
+            if (temperatura !== '') {
+                righe.push('Temperatura: ' + temperatura);
+            }
+
+            var opzioni = text($item.find('[fo_tab_target="options"]').first().val());
+            if (opzioni !== '') {
+                righe.push('Opzioni: ' + opzioni.split(',').join(', '));
+            }
+
+            /* Varianti: gli input nascosti portano `nome | valore`. */
+            var varianti = [];
+            $item.find('[fo_tab_target="variante"]').each(function () {
+                var v = text($(this).val());
+                if (v !== '') {
+                    varianti.push(v.replace(' | ', ': '));
+                }
+            });
+            if (varianti.length) {
+                righe.push('Variante: ' + varianti.join(', '));
+            }
+
+            if (righe.length) {
                 if (!$note.length) {
                     $note = $('<span class="siqo-cart-item-note"></span>').appendTo($item);
                 }
-                $note.text(itemNote);
+                $note.empty();
+                righe.forEach(function (riga) {
+                    $('<span class="siqo-cart-item-note-row"></span>').text(riga).appendTo($note);
+                });
                 $item.addClass('has-item-note');
             } else {
                 $note.remove();
@@ -628,6 +671,19 @@
         var offset = header ? Math.round(header.getBoundingClientRect().height) : 0;
 
         document.documentElement.style.setProperty('--siqo-app-header-offset', offset + 'px');
+
+        /*
+         * Altezza REALE del footer del pannello ordine.
+         *
+         * Su mobile i pannelli varianti/tastierino sono fogli fissi che scorrono:
+         * il padding-bottom era fisso a 72px, ma il footer su un telefono arriva
+         * a ~123px (si avvolge su due righe). Il risultato era che l'ultimo
+         * pezzo del pannello (la textarea "Modifiche", i tasti in basso) restava
+         * coperto dalla barra. Qui la misura si legge dal DOM e il CSS la usa.
+         */
+        var footer = document.querySelector('.FO_flash_tab_footer');
+        var footerH = footer ? Math.round(footer.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty('--siqo-order-footer-h', (footerH + 12) + 'px');
     }
 
     function refresh() {

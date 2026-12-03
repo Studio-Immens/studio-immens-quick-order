@@ -898,11 +898,22 @@ body.siqo-table-open .FO_flash_tab_order_container {
     flex-direction: column;
     flex-wrap: nowrap !important;
     gap: 7px;
+    /*
+     * Deve scorrere dentro la propria cella della griglia.
+     *
+     * Con `height: auto` la colonna cresceva col contenuto: con 8-9 articoli
+     * arrivava a 731px dentro un pannello da 518px, usciva sotto il footer e
+     * `overflow-y: auto` non poteva fare nulla (non c'è overflow se l'altezza
+     * segue il contenuto). Qui l'altezza è vincolata alla riga della griglia.
+     */
     min-height: 0;
-    height: auto !important;
+    height: 100% !important;
+    max-height: 100% !important;
     margin: 0 !important;
     padding: 0 0 8px !important;
     overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
     border: 1px solid var(--siqo-sand) !important;
     border-radius: 16px !important;
     background: var(--siqo-white) !important;
@@ -3653,16 +3664,42 @@ body.siqo-story-open {
     row-gap: 2px;
 }
 
+/*
+ * Dettagli dell'articolo nel carrello: modifiche, note, temperatura, opzioni.
+ * Prima erano una sola riga troncata con `nowrap` + ellipsis, quindi il testo
+ * lungo spariva. Ora vanno a capo e restano leggibili senza aprire l'articolo.
+ */
 #SIQO_Front_Content .fo_column_riepilogo .siqo-cart-item-note {
     order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     flex: 0 0 100%;
-    overflow: hidden;
+    max-width: 100%;
+    margin-top: 2px;
+    padding-left: 8px;
+    border-left: 2px solid rgba(166, 70, 47, 0.35);
+    overflow: visible;
     color: var(--siqo-terracotta);
     font-size: 10px;
     font-weight: 700;
-    line-height: 1.2;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+#SIQO_Front_Content .fo_column_riepilogo .siqo-cart-item-note-row {
+    display: block;
+    margin: 0;
+    padding: 1px 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+#SIQO_Front_Content .fo_column_riepilogo .siqo-cart-item-note-row + .siqo-cart-item-note-row {
+    margin-top: 2px;
 }
 
 #SIQO_Front_Content .fo_story .siqo-row-item-note {

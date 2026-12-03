@@ -840,6 +840,7 @@ function siqo_station_get_item_details( $order, $product_id, $item = null ) {
 		'variant'      => array(),
 		'temperature'  => array(),
 		'ingredients'  => array(),
+		'options'      => array(),
 		'note'         => '',
 		'modification' => '',
 	);
@@ -867,6 +868,13 @@ function siqo_station_get_item_details( $order, $product_id, $item = null ) {
 			$details['temperature'][] = siqo_station_meta_after_pipe( $value );
 		} elseif ( 0 === strpos( $rest, 'ingredient-' ) ) {
 			$details['ingredients'][] = str_replace( ' | ', ': ', $value );
+		} elseif ( 0 === strpos( $rest, 'option-' ) ) {
+			/*
+			 * Opzioni rapide (ghiaccio, limone…): prima non venivano lette, quindi
+			 * non arrivavano MAI in cucina/bar nonostante fossero salvate
+			 * sull'ordine. Stessa forma delle varianti: "Nome | slug".
+			 */
+			$details['options'][] = siqo_station_meta_after_pipe( $value );
 		} elseif ( 0 === strpos( $rest, 'note-' ) && '' === $details['note'] ) {
 			$details['note'] = trim( $value );
 		}
@@ -875,6 +883,7 @@ function siqo_station_get_item_details( $order, $product_id, $item = null ) {
 	$details['variant']     = array_values( array_unique( array_filter( $details['variant'] ) ) );
 	$details['temperature'] = array_values( array_unique( array_filter( $details['temperature'] ) ) );
 	$details['ingredients'] = array_values( array_unique( array_filter( $details['ingredients'] ) ) );
+	$details['options']     = array_values( array_unique( array_filter( $details['options'] ) ) );
 
 	return $details;
 }
@@ -1121,11 +1130,16 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 				if ( ! empty( $item['details']['temperature'] ) ) {
 					$detail_parts[] = implode( ', ', $item['details']['temperature'] );
 				}
+				if ( ! empty( $item['details']['options'] ) ) {
+					/* translators: %s: quick options chosen for the item. */
+					$detail_parts[] = sprintf( __( 'Opzioni: %s', 'studio-immens-quick-order' ), implode( ', ', $item['details']['options'] ) );
+				}
 				if ( ! empty( $item['details']['ingredients'] ) ) {
 					$detail_parts[] = implode( ', ', $item['details']['ingredients'] );
 				}
 				if ( ! empty( $item['details']['note'] ) ) {
-					$detail_parts[] = $item['details']['note'];
+					/* translators: %s: item note. */
+					$detail_parts[] = sprintf( __( 'Note: %s', 'studio-immens-quick-order' ), $item['details']['note'] );
 				}
 				if ( ! empty( $item['details']['modification'] ) ) {
 					/* translators: %s: order modification details. */
