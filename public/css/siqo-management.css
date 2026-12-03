@@ -707,10 +707,37 @@ body.siqo-customer-mode .entry-content {
 	overflow-x: auto;
 }
 
+/*
+ * Il tema (Blocksy) applica a TUTTE le tabelle:
+ *   table { height: 100%; max-width: 100%; }
+ *   .table, table { overflow: auto !important; }
+ *
+ * Su una tabella con solo l'intestazione il `height: 100%` la gonfia fino a
+ * ~273px e il <tbody> vuoto si prende ~244px di vuoto: il pannello che la
+ * contiene non cresce (il grid lo limita) e il contenuto successivo finisce
+ * fuori dalla card. Qui la tabella torna alta quanto il suo contenuto.
+ */
 .siqo-table {
 	width: 100%;
+	height: auto !important;
+	max-height: none !important;
 	border-collapse: collapse;
 	font-size: 0.8rem;
+	overflow: visible !important;
+}
+
+.siqo-table tbody {
+	height: auto;
+}
+
+/*
+ * I pannelli che contengono tabelle (Coda di stampa, Ponti) devono poter
+ * crescere quanto il contenuto: senza `min-width: 0` + `align-items: start`
+ * il grid li schiaccia all'altezza della riga e il resto sborda fuori.
+ */
+.siqo-panel {
+	display: flow-root;
+	height: auto;
 }
 
 .siqo-table th {

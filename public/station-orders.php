@@ -1206,6 +1206,14 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 
 		<footer class="siqo-station-order-foot">
 			<span class="siqo-station-total"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>
+			<?php
+			/*
+			 * Punto di aggancio per le azioni sul singolo ordine.
+			 * Il Pro aggiunge qui il pulsante "Stampa comanda"; il free non
+			 * deve conoscere le stampanti, quindi si limita a offrire lo slot.
+			 */
+			do_action( 'siqo_station_order_footer_actions', $order, $station );
+			?>
 			<?php if ( $action ) : ?>
 				<div class="siqo-station-actions"><?php echo wp_kses( $action, siqo_allowed_html() ); ?></div>
 			<?php endif; ?>

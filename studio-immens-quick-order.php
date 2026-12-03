@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Studio Immens Quick Order
  * Plugin URI:        https://github.com/Studio-Immens/studio-immens-quick-order
  * Description:       Manage restaurant orders, tables, kitchen stations, QR menus and table sessions from WooCommerce.
- * Version:           1.2.36
+ * Version:           1.2.37
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Studio Immens
@@ -44,7 +44,7 @@ define( 'SIQO_PLUGIN_FILE', __FILE__ );
  * Currently plugin version.
  * Start at version 1.0.0
  */
-define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.36' );
+define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.37' );
 
 /**
  * Currently database version for siqo_meta table.
@@ -277,6 +277,8 @@ if ( ! function_exists( 'siqo_ajax_capability_guard' ) ) {
 				'siqo_table_close'                      => 'manage_tables',
 				'siqo_station_order_stage'              => 'view_stations',
 				'siqo_station_qr'                       => 'manage_tables',
+				'siqo_ticket_print'                     => 'manage_printers',
+				'siqo_ticket_printers'                  => 'manage_printers',
 			);
 
 			if ( isset( $plugin_caps[ $action ] ) ) {
