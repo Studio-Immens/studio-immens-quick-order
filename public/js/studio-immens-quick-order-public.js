@@ -2527,6 +2527,11 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 				siqo_pay_show_warning(response.warning);
 			}
 
+			if (action === 'SIQO_flash_tab_pay_ajax') {
+				// Pagato: il pannello torna pulito per il prossimo tavolo.
+				SIQO_pay_tenders_reset('', true);
+			}
+
 			/*
 			 * La card del tavolo va aggiornata ovunque si trovi.
 			 *
@@ -2730,7 +2735,13 @@ function siqo_keyboard_qty_value( number ){
 function SIQO_pay_tab_Card_show( input ){
 	jQuery('.FO_flash_tab_order_pay_container').addClass('is-open');
 	jQuery('.fo_pay_tab_show').show();
-	siqo_pay_hide_warning();
+
+	/*
+	 * Il pannello e' uno solo per la pagina: si riparte sempre dallo stato
+	 * iniziale del server, senza ereditare righe o casella fiscale dal
+	 * tavolo precedente.
+	 */
+	SIQO_pay_tenders_reset( jQuery(input).attr('fotableid') || jQuery('input[name="table_ID"]').val() || '', false );
 	jQuery('.fo_tab_prod').removeClass('fo_tab_prod_story');
 	SIQO_toggle_header_footer();
 	SIQO_set_theme_chrome( false );
@@ -3189,17 +3200,60 @@ function SIQO_reset_pay_discounts() {
  * controlli: qui servono a non far partire un pagamento che verrebbe
  * comunque rifiutato, non a sostituirlo.
  */
+function siqo_pay_parse_money(value) {
+	var text = String(value == null ? '' : value).trim();
+	if (text === '') {
+		return NaN;
+	}
+
+	var negative = /^-/.test(text);
+	text = text.replace(/[^\d.,]/g, '');
+	if (text === '') {
+		return NaN;
+	}
+
+	var lastComma = text.lastIndexOf(',');
+	var lastDot = text.lastIndexOf('.');
+	var decimalIndex = Math.max(lastComma, lastDot);
+	var separators = (text.match(/[.,]/g) || []).length;
+	var whole = text;
+	var fraction = '';
+
+	if (decimalIndex !== -1) {
+		if (separators === 1) {
+			// Un solo separatore: e' decimale, come fa il server.
+			whole = text.slice(0, decimalIndex);
+			fraction = text.slice(decimalIndex + 1);
+		} else {
+			// Piu' separatori: l'ultimo e' decimale, gli altri sono migliaia.
+			whole = text.slice(0, decimalIndex).replace(/[.,]/g, '');
+			fraction = text.slice(decimalIndex + 1).replace(/[.,]/g, '');
+		}
+	}
+
+	if (whole === '' && fraction === '') {
+		return NaN;
+	}
+
+	var number = parseFloat((whole === '' ? '0' : whole) + (fraction ? '.' + fraction : ''));
+	if (isNaN(number)) {
+		return NaN;
+	}
+
+	return negative ? -number : number;
+}
+
 function siqo_pay_panel_total() {
 	var text = jQuery.trim(String(jQuery('.fo_pay_total').first().text() || ''));
 	if (!text) {
 		return NaN;
 	}
-	var match = text.match(/-?\d+(?:[.,]\d+)?/);
+	// Tutto il numero, non solo la prima parte: "1.234,50€" non e' 1.234.
+	var match = text.match(/-?\d[\d.,]*/);
 	if (!match) {
 		return NaN;
 	}
-	var value = parseFloat(match[0].replace(',', '.'));
-	return isNaN(value) ? NaN : value;
+	return siqo_pay_parse_money(match[0]);
 }
 
 function siqo_pay_money(value) {
@@ -3209,12 +3263,19 @@ function siqo_pay_money(value) {
 }
 
 function siqo_tender_parse_amount(value) {
-	var text = String(value == null ? '' : value).replace(/\s/g, '').replace(',', '.');
+	var text = String(value == null ? '' : value).trim();
 	if (text === '') {
 		return 0;
 	}
-	var number = parseFloat(text);
-	return isNaN(number) ? NaN : number;
+	return siqo_pay_parse_money(text);
+}
+
+/*
+ * Stessa regola del server: differenza assoluta <= 0,01 dopo i centesimi.
+ * Se cambia qui deve cambiare anche in siqo_normalize_tenders().
+ */
+function siqo_pay_tenders_square(total, sum) {
+	return Math.abs(Math.round((total - sum) * 100) / 100) <= 0.01;
 }
 
 function siqo_pay_tender_mismatch_message(total, sum) {
@@ -3253,6 +3314,7 @@ function siqo_pay_show_warning(message) {
 
 function siqo_pay_hide_warning() {
 	jQuery('[data-siqo-pay-warning]').text('').prop('hidden', true);
+	jQuery('#siqo-pay-warning-banner').remove();
 }
 
 function siqo_pay_collect_tenders() {
@@ -3331,7 +3393,7 @@ function SIQO_pay_tenders_refresh() {
 		return;
 	}
 
-	if (Math.abs(rounded) < 0.005) {
+	if (siqo_pay_tenders_square(total, sum)) {
 		$residual.addClass('is-square').text('Quadra');
 		$button.prop('disabled', false).removeAttr('title');
 		return;
@@ -3339,6 +3401,57 @@ function SIQO_pay_tenders_refresh() {
 
 	$residual.addClass('is-off').text('Residuo ' + siqo_pay_money(rounded));
 	$button.prop('disabled', true).attr('title', siqo_pay_tender_mismatch_message(total, sum));
+}
+
+/*
+ * Riporta il blocco allo stato iniziale, per il tavolo che si sta aprendo.
+ *
+ * Il pannello e' uno solo per la pagina: senza questo reset, la
+ * ripartizione e la casella fiscale del tavolo precedente resterebbero
+ * attive. Lo stato iniziale arriva dal server (`data-siqo-default-state`),
+ * cosi' righe e casella hanno una sola definizione.
+ */
+function SIQO_pay_tenders_reset(tableId, keepWarning) {
+	var $block = jQuery('[data-siqo-pay-tenders]').first();
+	if (!$block.length) {
+		return;
+	}
+
+	var state = null;
+	var raw = String($block.attr('data-siqo-default-state') || '');
+	if (raw) {
+		try {
+			state = JSON.parse(raw);
+		} catch (e) {
+			state = null;
+		}
+	}
+
+	var rows = (state && Array.isArray(state.tenders) && state.tenders.length)
+		? state.tenders
+		: [{ type: 'elettronico', amount: '' }];
+	var emitDefault = !(state && state.emit_fiscal === false);
+
+	var $list = $block.find('[data-siqo-tender-list]').first();
+	var $first = $list.find('[data-siqo-tender-row]').first();
+	var $prototype = $first.length ? $first.clone() : jQuery('<div class="siqo-pay-tender-row" data-siqo-tender-row></div>');
+
+	$list.empty();
+	jQuery.each(rows, function (index, row) {
+		var $row = $prototype.clone();
+		$row.find('[data-siqo-tender-type]').val(row && row.type ? row.type : 'elettronico');
+		$row.find('[data-siqo-tender-amount]').val(row && row.amount != null ? row.amount : '');
+		$list.append($row);
+	});
+
+	$block.find('[data-siqo-emit-fiscal]').prop('checked', emitDefault);
+	$block.attr('data-siqo-table-id', tableId == null ? '' : String(tableId));
+
+	if (!keepWarning) {
+		siqo_pay_hide_warning();
+	}
+
+	SIQO_pay_tenders_refresh();
 }
 
 function SIQO_pay_tenders_reset_total(total) {
@@ -3379,7 +3492,7 @@ function SIQO_pay_tenders_check() {
 		return false;
 	}
 
-	if (Math.abs(Math.round((total - sum) * 100) / 100) < 0.005) {
+	if (siqo_pay_tenders_square(total, sum)) {
 		return true;
 	}
 

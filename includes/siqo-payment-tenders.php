@@ -39,6 +39,60 @@ if ( ! function_exists( 'siqo_tender_types' ) ) {
 	}
 }
 
+if ( ! function_exists( 'siqo_parse_decimal' ) ) {
+	/**
+	 * Legge un numero con la semantica decimale di WooCommerce.
+	 *
+	 * Il separatore decimale e quello delle migliaia sono impostazioni del
+	 * negozio: `str_replace( ',', '.', ... )` andava bene finche' arrivavano
+	 * float interni, ma su un totale grezzo "1.234,50" produceva 1,23.
+	 *
+	 * @param mixed $value Valore da leggere.
+	 * @return float
+	 */
+	function siqo_parse_decimal( $value ) {
+		if ( is_float( $value ) || is_int( $value ) ) {
+			return (float) $value;
+		}
+
+		if ( function_exists( 'wc_format_decimal' ) ) {
+			return (float) wc_format_decimal( (string) $value );
+		}
+
+		return (float) str_replace( ',', '.', (string) $value );
+	}
+}
+
+if ( ! function_exists( 'siqo_pay_tenders_default_state' ) ) {
+	/**
+	 * Stato iniziale del blocco "Strumenti di pagamento" per un tavolo.
+	 *
+	 * Il pannello e' uno solo per tutta la pagina: senza questo stato, la
+	 * ripartizione del tavolo precedente resterebbe nelle righe. Lo stato e'
+	 * deciso qui, una volta, e il JavaScript lo applica quando apre il
+	 * pannello (unica sorgente, niente due reset che divergono).
+	 *
+	 * Sempre una sola riga `elettronico` con importo vuoto (lo riempie il
+	 * totale del tavolo) e casella fiscale spuntata, il default documentato.
+	 *
+	 * @param int|string $table_id Tavolo che si sta pagando.
+	 * @return array ['table_id' => string, 'tenders' => array, 'emit_fiscal' => bool]
+	 */
+	function siqo_pay_tenders_default_state( $table_id = 0 ) {
+		return array(
+			'table_id'    => (string) $table_id,
+			'tenders'     => array(
+				array(
+					'type'   => 'elettronico',
+					'amount' => '',
+					'note'   => '',
+				),
+			),
+			'emit_fiscal' => true,
+		);
+	}
+}
+
 if ( ! function_exists( 'siqo_format_tender_amount' ) ) {
 	/**
 	 * Importo formattato con la valuta e le impostazioni del negozio.
@@ -93,7 +147,7 @@ if ( ! function_exists( 'siqo_normalize_tenders' ) ) {
 			);
 		}
 
-		$expected = round( (float) str_replace( ',', '.', (string) $total ), 2 );
+		$expected = round( siqo_parse_decimal( $total ), 2 );
 		$rows     = $raw;
 
 		if ( is_string( $raw ) ) {
@@ -288,9 +342,7 @@ if ( ! function_exists( 'siqo_payment_boot' ) ) {
 			if ( '' === $raw ) {
 				continue;
 			}
-			$total = function_exists( 'wc_format_decimal' )
-				? (float) wc_format_decimal( $raw )
-				: (float) str_replace( ',', '.', $raw );
+			$total = siqo_parse_decimal( $raw );
 			break;
 		}
 

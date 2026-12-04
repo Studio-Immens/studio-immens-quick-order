@@ -6126,12 +6126,18 @@ function SIQO_pay_this_order_tab(){
 
 			<?php
 			$siqo_tender_types   = function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array();
+			$siqo_tender_default = function_exists( 'siqo_pay_tenders_default_state' )
+				? siqo_pay_tenders_default_state()
+				: array(
+					'tenders'     => array( array( 'type' => 'elettronico', 'amount' => '', 'note' => '' ) ),
+					'emit_fiscal' => true,
+				);
 			$siqo_fiscal_switch  = false;
 			if ( class_exists( 'SIQO_Fiscal' ) && method_exists( 'SIQO_Fiscal', 'driver' ) ) {
 				$siqo_fiscal_switch = null !== SIQO_Fiscal::driver();
 			}
 			?>
-			<div class="siqo-pay-tenders" data-siqo-pay-tenders>
+			<div class="siqo-pay-tenders" data-siqo-pay-tenders data-siqo-default-state="<?php echo esc_attr( wp_json_encode( $siqo_tender_default ) ); ?>">
 				<div class="fo_pay_section_head">
 					<div>
 						<span class="fo_pay_section_kicker"><?php esc_html_e( 'Incasso', 'studio-immens-quick-order' ); ?></span>
