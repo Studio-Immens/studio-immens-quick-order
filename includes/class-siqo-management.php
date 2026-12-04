@@ -389,7 +389,7 @@ class SIQO_Management {
 			'sistema'  => array(
 				'label'   => esc_html__( 'Sistema', 'studio-immens-quick-order' ),
 				'icon'    => 'admin-generic',
-				'modules' => array( 'reports', 'receipts', 'printers', 'back-office' ),
+				'modules' => array( 'reports', 'receipts', 'printers', 'fiscal', 'back-office' ),
 			),
 		);
 
@@ -762,7 +762,7 @@ JS;
 		}
 
 		$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'dashboard';
-		$views = array( 'dashboard', 'tables', 'stations', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts' );
+		$views = array( 'dashboard', 'tables', 'stations', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal' );
 		if ( ! in_array( $view, $views, true ) ) {
 			$view = 'dashboard';
 		}
@@ -778,7 +778,14 @@ JS;
 			'catering'     => array( 'SIQO_Catering', 'manage_catering' ),
 			'users'        => array( 'SIQO_Users', 'manage_users' ),
 			'discounts'    => array( 'SIQO_Discounts', 'manage_discounts' ),
+			'fiscal'       => array( 'SIQO_Fiscal', 'manage_settings' ),
 		);
+		/*
+		 * Moduli configurabili anche senza licenza Pro (D11): l'anagrafica
+		 * fiscale e la scelta dell'uscita si compilano prima di comprare.
+		 * L'emissione dei documenti resta protetta dentro il modulo.
+		 */
+		$panels_without_license = array( 'fiscal' );
 		$free_views = array(
 			'tables'   => 'manage_tables',
 			'stations' => 'view_stations',
@@ -793,7 +800,7 @@ JS;
 			if ( ! isset( $panels[ $view ] ) || ! class_exists( $panels[ $view ][0] ) || ! self::can( $panels[ $view ][1] ) ) {
 				return '<div class="siqo-denied">' . esc_html__( 'Modulo non disponibile.', 'studio-immens-quick-order' ) . '</div>';
 			}
-			if ( ! self::license_active() && 'manager' !== self::role_level() ) {
+			if ( ! self::license_active() && 'manager' !== self::role_level() && ! in_array( $view, $panels_without_license, true ) ) {
 				return '<div class="siqo-denied">' . esc_html__( 'Licenza Quick Order Pro non attiva.', 'studio-immens-quick-order' ) . '</div>';
 			}
 		}
@@ -831,7 +838,7 @@ JS;
 			echo wp_kses( self::render_account_panel(), siqo_allowed_html() );
 		} else {
 			$class = $panels[ $view ][0];
-			if ( ! self::license_active() ) {
+			if ( ! self::license_active() && ! in_array( $view, $panels_without_license, true ) ) {
 				echo '<section class="siqo-panel siqo-license-lock">';
 				echo '<h2>' . esc_html__( 'Licenza Quick Order Pro non attiva', 'studio-immens-quick-order' ) . '</h2>';
 				echo '<p class="siqo-muted">' . esc_html__( 'Attiva la licenza per usare questo modulo. I dati esistenti restano intatti.', 'studio-immens-quick-order' ) . '</p>';
