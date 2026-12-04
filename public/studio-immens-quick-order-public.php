@@ -4788,6 +4788,18 @@ $table_total = (float)$table_total + (float)$order->get_total();
 
 	if ($clear && '' !== $table_id) {
 		/*
+		 * Ripartizione dell'incasso e interruttore fiscale.
+		 *
+		 * Prima del cambio di stato: il router fiscale ascolta
+		 * `woocommerce_order_status_processing` e accoda il documento in quel
+		 * momento, con il totale e gli strumenti gia' sull'ordine. Scritti
+		 * dopo, non fermerebbero e non accompagnerebbero piu' nulla.
+		 */
+		if ( function_exists( 'siqo_apply_payment_intent' ) ) {
+			siqo_apply_payment_intent( $order );
+		}
+
+		/*
 		 * Tavolo incassato: l'ordine deve risultare PAGATO.
 		 *
 		 * Prima restava `pending`. Conseguenze reali:
@@ -4915,6 +4927,43 @@ function SIQO_flash_tab_pay_ajax(){
 	if ( ! $table_id ) {
 		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
 	}
+
+	/*
+	 * La ripartizione dell'incasso si valida QUI, prima di creare l'ordine.
+	 *
+	 * Il totale di riferimento e' quello che l'operatore ha davanti nel
+	 * pannello (`siqo_pay_total`, letto da `.fo_pay_total`), non un numero
+	 * ricalcolato qui: il server ricostruisce l'ordine dai prezzi di listino
+	 * e un prezzo modificato in sala puo' divergere. `table_total` resta
+	 * accettato come ripiego per i client che non mandano il campo nuovo.
+	 */
+	$siqo_pay_total = null;
+	foreach ( array( 'siqo_pay_total', 'table_total' ) as $siqo_total_field ) {
+		if ( ! isset( $_POST[ $siqo_total_field ] ) ) {
+			continue;
+		}
+		$siqo_total_raw = trim( (string) wp_unslash( $_POST[ $siqo_total_field ] ) );
+		if ( '' === $siqo_total_raw ) {
+			continue;
+		}
+		$siqo_pay_total = (float) wc_format_decimal( $siqo_total_raw );
+		break;
+	}
+
+	$siqo_tenders_check = siqo_normalize_tenders(
+		isset( $_POST['tenders'] ) ? wp_unslash( $_POST['tenders'] ) : array(),
+		$siqo_pay_total
+	);
+	if ( empty( $siqo_tenders_check['ok'] ) ) {
+		wp_send_json_error( array( 'message' => $siqo_tenders_check['message'] ), 400 );
+	}
+
+	$siqo_payment_context = array( 'tenders' => $siqo_tenders_check['tenders'] );
+	if ( isset( $_POST['emit_fiscal'] ) ) {
+		$siqo_payment_context['emit_fiscal'] = '1' === (string) sanitize_text_field( wp_unslash( $_POST['emit_fiscal'] ) );
+	}
+	siqo_payment_context( $siqo_payment_context );
+
 	// do_action( 'SIQO_flash_tab_clear_table', $order_id );
 	$_POST['siqo_table_status'] = 'completed';
 	// $_POST['pay_status_order'] = 'completed';
@@ -6076,6 +6125,54 @@ function SIQO_pay_this_order_tab(){
 				</div>
 
 				<p class="siqo-pay-coupon-message" data-siqo-pay-coupon-message hidden></p>
+			</div>
+
+			<?php
+			$siqo_tender_types   = function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array();
+			$siqo_fiscal_switch  = false;
+			if ( class_exists( 'SIQO_Fiscal' ) && method_exists( 'SIQO_Fiscal', 'driver' ) ) {
+				$siqo_fiscal_switch = null !== SIQO_Fiscal::driver();
+			}
+			?>
+			<div class="siqo-pay-tenders" data-siqo-pay-tenders>
+				<div class="fo_pay_section_head">
+					<div>
+						<span class="fo_pay_section_kicker"><?php esc_html_e( 'Incasso', 'studio-immens-quick-order' ); ?></span>
+						<h3><?php esc_html_e( 'Strumenti di pagamento', 'studio-immens-quick-order' ); ?></h3>
+					</div>
+					<span class="siqo-pay-tenders-residual" data-siqo-tenders-residual aria-live="polite"></span>
+				</div>
+
+				<p class="fo_pay_hint"><?php esc_html_e( 'Come è stato pagato il conto? La somma degli strumenti deve quadrare con il totale.', 'studio-immens-quick-order' ); ?></p>
+
+				<div class="siqo-pay-tender-rows" data-siqo-tender-list>
+					<div class="siqo-pay-tender-row" data-siqo-tender-row>
+						<select class="siqo-pay-tender-type" data-siqo-tender-type aria-label="<?php esc_attr_e( 'Strumento di pagamento', 'studio-immens-quick-order' ); ?>">
+							<?php foreach ( $siqo_tender_types as $siqo_tender_code => $siqo_tender_label ) : ?>
+								<option value="<?php echo esc_attr( $siqo_tender_code ); ?>" <?php selected( 'elettronico', $siqo_tender_code ); ?>><?php echo esc_html( $siqo_tender_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<input type="text" class="siqo-pay-tender-amount" data-siqo-tender-amount inputmode="decimal" autocomplete="off" value="" placeholder="<?php esc_attr_e( '0,00', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Importo dello strumento', 'studio-immens-quick-order' ); ?>">
+						<button type="button" class="siqo-pay-tender-remove" data-siqo-tender-remove aria-label="<?php esc_attr_e( 'Rimuovi strumento', 'studio-immens-quick-order' ); ?>">
+							<span class="dashicons dashicons-trash" aria-hidden="true"></span>
+						</button>
+					</div>
+				</div>
+
+				<button type="button" class="siqo-pay-tender-add" data-siqo-tender-add>
+					<span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>
+					<span><?php esc_html_e( 'Aggiungi strumento', 'studio-immens-quick-order' ); ?></span>
+				</button>
+
+				<?php if ( $siqo_fiscal_switch ) : ?>
+					<div class="siqo-pay-fiscal" data-siqo-pay-fiscal>
+						<label class="siqo-pay-fiscal-toggle">
+							<input type="checkbox" data-siqo-emit-fiscal checked>
+							<span><?php esc_html_e( 'Emetti documento fiscale', 'studio-immens-quick-order' ); ?></span>
+						</label>
+						<p class="fo_pay_hint"><?php esc_html_e( 'Se lo togli, questo ordine non produrrà un documento fiscale.', 'studio-immens-quick-order' ); ?></p>
+					</div>
+				<?php endif; ?>
 			</div>
 
 		</div>

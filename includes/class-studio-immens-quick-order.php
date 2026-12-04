@@ -119,6 +119,7 @@ class SIQO_Plugin {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-table-sessions.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-plan-layout.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-term-surcharge.php';
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/siqo-payment-tenders.php';
 
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-studio-immens-quick-order-admin.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/studio-immens-quick-order-admin.php';

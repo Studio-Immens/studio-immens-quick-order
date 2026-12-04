@@ -2486,10 +2486,20 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 
 	// console.log(jQuery('input[name="user_ID"]').val());
 	
+	var siqo_pay_extra = {};
+	if (action === 'SIQO_flash_tab_pay_ajax') {
+		var siqo_panel_total = siqo_pay_panel_total();
+		siqo_pay_extra.siqo_pay_total = isNaN(siqo_panel_total) ? '' : siqo_panel_total.toFixed(2);
+		siqo_pay_extra.tenders = JSON.stringify(siqo_pay_collect_tenders());
+		if (jQuery('[data-siqo-emit-fiscal]').length) {
+			siqo_pay_extra.emit_fiscal = jQuery('[data-siqo-emit-fiscal]').prop('checked') ? 1 : 0;
+		}
+	}
+
 	jQuery.ajax({
 		type: 'POST',
 		url: siqo_ajax_view_orders_vars.ajaxurl,
-		data: {
+		data: jQuery.extend({
 			action: action,
 			nonce: siqo_ajax_view_orders_vars.nonce,
 			table_name_cpt: jQuery('input[name="table_name_cpt"]').val(),
@@ -2509,7 +2519,7 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			foserial: foserial,
 			foserialmap: foserialmap,
 			_siqononce_flash_tab_order: jQuery('input[name="_siqononce_flash_tab_order"]').val(),
-		},
+		}, siqo_pay_extra),
 		success: function (response) {
 			console.log(response);
 
@@ -2600,6 +2610,9 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 					: (xhr.responseJSON.data.message || msg);
 			}
 			window.alert(msg);
+
+			// La conferma torna usabile: l'operatore deve poter correggere e riprovare.
+			jQuery('.fo_pay_table_button').prop('disabled', false).removeAttr('title');
 
 			// Il tavolo torna cliccabile e il suo loader sparisce.
 			jQuery('.fo_table_cell[fo_tableid="' + jQuery('input[name="table_ID"]').val() + '"]')
@@ -2816,6 +2829,7 @@ var index = 10000;
 	jQuery('.fo_pay_total')
 		.data('siqo-base-total', parseFloat(tot))
 		.text( parseFloat(tot).toFixed(2) + jQuery('.fo_woo_symb').text() );
+	SIQO_pay_tenders_reset_total( parseFloat( tot ) );
 	jQuery('.fo_pay_count').text( pay_items_count );
 	SIQO_init_pay_discounts();
 
@@ -2843,6 +2857,7 @@ var index = 10000;
 			});
 			jQuery('.fo_pay_total').text(nuovoTot.toFixed(2) + jQuery('.fo_woo_symb').text());
 			jQuery('.fo_pay_count').text(nuoveRighe);
+			SIQO_pay_tenders_refresh();
 		});
 }
 function SIQO_pay_tab_Card_hide( input ){
@@ -3081,6 +3096,7 @@ function siqo_pay_quote_coupons() {
 		jQuery('.fo_pay_total').text(base.toFixed(2) + symbol);
 		discountLine.prop('hidden', true).text('');
 		siqo_pay_coupon_message('');
+		SIQO_pay_tenders_refresh();
 		return;
 	}
 
@@ -3129,6 +3145,7 @@ function siqo_pay_quote_coupons() {
 		} else {
 			siqo_pay_coupon_message('');
 		}
+		SIQO_pay_tenders_refresh();
 	}).fail(function () {
 		siqo_pay_coupon_message('Impossibile calcolare lo sconto. Riprova.');
 	}).always(function () {
@@ -3160,6 +3177,230 @@ function SIQO_reset_pay_discounts() {
 	jQuery('[data-siqo-coupon]').removeClass('is-applied').attr('aria-pressed', 'false')
 		.find('.siqo-pay-coupon-action').text('Aggiungi');
 }
+
+/*
+ * Strumenti di pagamento: il pannello mostra una riga per ogni strumento e
+ * il residuo si aggiorna a ogni modifica. Il server ripete gli stessi
+ * controlli: qui servono a non far partire un pagamento che verrebbe
+ * comunque rifiutato, non a sostituirlo.
+ */
+function siqo_pay_panel_total() {
+	var text = jQuery.trim(String(jQuery('.fo_pay_total').first().text() || ''));
+	if (!text) {
+		return NaN;
+	}
+	var match = text.match(/-?\d+(?:[.,]\d+)?/);
+	if (!match) {
+		return NaN;
+	}
+	var value = parseFloat(match[0].replace(',', '.'));
+	return isNaN(value) ? NaN : value;
+}
+
+function siqo_pay_money(value) {
+	var symbol = jQuery('.fo_woo_symb').text() || '';
+	var amount = Math.abs(value) < 0.005 ? '0.00' : value.toFixed(2);
+	return amount + symbol;
+}
+
+function siqo_tender_parse_amount(value) {
+	var text = String(value == null ? '' : value).replace(/\s/g, '').replace(',', '.');
+	if (text === '') {
+		return 0;
+	}
+	var number = parseFloat(text);
+	return isNaN(number) ? NaN : number;
+}
+
+function siqo_pay_tender_mismatch_message(total, sum) {
+	return 'Gli strumenti di pagamento sommano ' + siqo_pay_money(sum) + ' ma il conto è ' + siqo_pay_money(total) + '.';
+}
+
+function siqo_pay_collect_tenders() {
+	var rows = [];
+	jQuery('[data-siqo-pay-tenders] [data-siqo-tender-row]').each(function () {
+		var $row = jQuery(this);
+		var type = String($row.find('[data-siqo-tender-type]').val() || '');
+		var raw = jQuery.trim(String($row.find('[data-siqo-tender-amount]').val() || ''));
+		if (type === '' && raw === '') {
+			return;
+		}
+		var amount = siqo_tender_parse_amount(raw);
+		rows.push({
+			type: type,
+			amount: isNaN(amount) ? raw : amount,
+			note: ''
+		});
+	});
+	return rows;
+}
+
+function SIQO_pay_tenders_refresh() {
+	var $block = jQuery('[data-siqo-pay-tenders]').first();
+	if (!$block.length) {
+		return;
+	}
+
+	var total = siqo_pay_panel_total();
+	var sum = 0;
+	var invalid = false;
+	var empty = true;
+
+	$block.find('[data-siqo-tender-row]').each(function () {
+		var $row = jQuery(this);
+		var type = String($row.find('[data-siqo-tender-type]').val() || '');
+		var raw = jQuery.trim(String($row.find('[data-siqo-tender-amount]').val() || ''));
+		if (type === '' && raw === '') {
+			return;
+		}
+		empty = false;
+		var amount = siqo_tender_parse_amount(raw);
+		if (isNaN(amount) || amount < 0) {
+			invalid = true;
+			return;
+		}
+		sum += amount;
+	});
+
+	var $residual = $block.find('[data-siqo-tenders-residual]').first();
+	var $button = jQuery('.fo_pay_table_button');
+	$residual.removeClass('is-square is-off');
+
+	if (isNaN(total)) {
+		$residual.text('');
+		$button.prop('disabled', false).removeAttr('title');
+		return;
+	}
+
+	var rounded = Math.round((total - sum) * 100) / 100;
+
+	if (invalid) {
+		$residual.addClass('is-off').text('Importo non valido');
+		$button.prop('disabled', true).attr('title', 'Controlla gli importi degli strumenti di pagamento.');
+		return;
+	}
+
+	if (empty && Math.abs(total) < 0.005) {
+		$residual.addClass('is-square').text('Quadra');
+		$button.prop('disabled', false).removeAttr('title');
+		return;
+	}
+
+	if (empty) {
+		$residual.addClass('is-off').text('Residuo ' + siqo_pay_money(total));
+		$button.prop('disabled', true).attr('title', siqo_pay_tender_mismatch_message(total, sum));
+		return;
+	}
+
+	if (Math.abs(rounded) < 0.005) {
+		$residual.addClass('is-square').text('Quadra');
+		$button.prop('disabled', false).removeAttr('title');
+		return;
+	}
+
+	$residual.addClass('is-off').text('Residuo ' + siqo_pay_money(rounded));
+	$button.prop('disabled', true).attr('title', siqo_pay_tender_mismatch_message(total, sum));
+}
+
+function SIQO_pay_tenders_reset_total(total) {
+	var $rows = jQuery('[data-siqo-pay-tenders] [data-siqo-tender-row]');
+	if ($rows.length === 1) {
+		var $amount = $rows.eq(0).find('[data-siqo-tender-amount]');
+		if (jQuery.trim(String($amount.val() || '')) === '' && !isNaN(total)) {
+			$amount.val(total.toFixed(2));
+		}
+	}
+	SIQO_pay_tenders_refresh();
+}
+
+function SIQO_pay_tenders_check() {
+	var $block = jQuery('[data-siqo-pay-tenders]');
+	if (!$block.length) {
+		return true;
+	}
+
+	var total = siqo_pay_panel_total();
+	if (isNaN(total)) {
+		return true;
+	}
+
+	var sum = 0;
+	var invalid = false;
+	jQuery.each(siqo_pay_collect_tenders(), function (index, row) {
+		var amount = typeof row.amount === 'number' ? row.amount : siqo_tender_parse_amount(row.amount);
+		if (isNaN(amount) || amount < 0) {
+			invalid = true;
+			return;
+		}
+		sum += amount;
+	});
+
+	if (invalid) {
+		window.alert('Controlla gli importi degli strumenti di pagamento.');
+		return false;
+	}
+
+	if (Math.abs(Math.round((total - sum) * 100) / 100) < 0.005) {
+		return true;
+	}
+
+	window.alert(siqo_pay_tender_mismatch_message(total, sum));
+	return false;
+}
+
+function siqo_pay_tender_add_row(type, amount) {
+	var $list = jQuery('[data-siqo-tender-list]').first();
+	var $first = $list.find('[data-siqo-tender-row]').first();
+	if (!$first.length) {
+		return;
+	}
+
+	var $row = $first.clone();
+	$row.find('[data-siqo-tender-amount]').val(amount == null ? '' : amount);
+	if (type) {
+		$row.find('[data-siqo-tender-type]').val(type);
+	}
+	$list.append($row);
+	SIQO_pay_tenders_refresh();
+}
+
+jQuery(document)
+	.off('input.siqoPayTender', '[data-siqo-tender-amount]')
+	.on('input.siqoPayTender', '[data-siqo-tender-amount]', function () {
+		SIQO_pay_tenders_refresh();
+	})
+	.off('change.siqoPayTender', '[data-siqo-tender-type]')
+	.on('change.siqoPayTender', '[data-siqo-tender-type]', function () {
+		SIQO_pay_tenders_refresh();
+	})
+	.off('click.siqoPayTenderAdd', '[data-siqo-tender-add]')
+	.on('click.siqoPayTenderAdd', '[data-siqo-tender-add]', function (event) {
+		event.preventDefault();
+		var $rows = jQuery('[data-siqo-pay-tenders] [data-siqo-tender-row]');
+		var used = {};
+		$rows.each(function () {
+			used[String(jQuery(this).find('[data-siqo-tender-type]').val() || '')] = true;
+		});
+		var next = '';
+		jQuery.each(['carta', 'contante', 'ticket', 'elettronico'], function (index, code) {
+			if (!used[code]) {
+				next = code;
+				return false;
+			}
+		});
+		siqo_pay_tender_add_row(next, '');
+	})
+	.off('click.siqoPayTenderRemove', '[data-siqo-tender-remove]')
+	.on('click.siqoPayTenderRemove', '[data-siqo-tender-remove]', function (event) {
+		event.preventDefault();
+		var $rows = jQuery('[data-siqo-pay-tenders] [data-siqo-tender-row]');
+		if ($rows.length <= 1) {
+			$rows.find('[data-siqo-tender-amount]').val('');
+		} else {
+			jQuery(this).closest('[data-siqo-tender-row]').remove();
+		}
+		SIQO_pay_tenders_refresh();
+	});
 
 jQuery(document)
 	.off('click.siqoPayCoupon', '[data-siqo-coupon]')
@@ -3255,6 +3496,9 @@ function SIQO_order_tab_pay_ajax(){
 	// });
 
 	// console.log(' order submitted sucessfully 2 !!! ');
+	if (!SIQO_pay_tenders_check()) {
+		return;
+	}
 	SIQO_order_tab_ajax('.fo_pay_ajax_container', 'SIQO_flash_tab_pay_ajax');
 	// SIQO_tab_clear_table(true, false);
 }

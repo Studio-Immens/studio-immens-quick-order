@@ -3201,6 +3201,144 @@ body.siqo-table-open .FO_flash_tab_order_container {
     font-variant-numeric: tabular-nums;
 }
 
+.FO_flash_tab_order_pay_container .siqo-pay-tenders {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--siqo-sand);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tenders .fo_pay_section_head {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tenders-residual {
+    color: var(--siqo-muted);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tenders-residual.is-square {
+    color: #2f7a4f;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tenders-residual.is-off {
+    color: var(--siqo-terracotta);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 90px 32px;
+    align-items: center;
+    gap: 6px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-type,
+.FO_flash_tab_order_pay_container .siqo-pay-tender-amount {
+    width: 100% !important;
+    height: 38px;
+    padding: 0 10px !important;
+    border: 1px solid var(--siqo-sand-strong) !important;
+    border-radius: 10px !important;
+    background: var(--siqo-white) !important;
+    color: var(--siqo-espresso) !important;
+    font: inherit;
+    font-size: 12px !important;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-amount {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--siqo-muted);
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-remove:hover {
+    border-color: rgba(166, 70, 47, 0.24);
+    background: var(--siqo-red-soft);
+    color: var(--siqo-terracotta);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-remove .dashicons {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-add {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    padding: 6px 10px;
+    border: 1px dashed var(--siqo-sand-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--siqo-terracotta);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tender-add .dashicons {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fiscal {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 12px;
+    background: var(--siqo-cream);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fiscal-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--siqo-espresso);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fiscal .fo_pay_hint {
+    margin: 0;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_table_button[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 .FO_flash_tab_order_pay_container .fo_pay_total.is-loading {
     opacity: 0.55;
 }
