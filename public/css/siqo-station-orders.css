@@ -1100,7 +1100,12 @@
     flex-direction: column;
     gap: 8px;
     margin: 12px 0 0;
-    padding: 10px 0 0;
+    /*
+     * Padding orizzontale: prima era 0, quindi il nome del reparto ("Bar",
+     * "Cucina") e il pulsante "Inizia" erano appiccicati al bordo della card.
+     * Il padding inferiore evita lo stesso effetto sull'ultima riga.
+     */
+    padding: 10px 14px 14px;
     border-top: 1px dashed var(--siqo-station-sand, #e2d8ca);
 }
 

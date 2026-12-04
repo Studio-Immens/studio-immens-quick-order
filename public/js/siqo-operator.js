@@ -137,9 +137,17 @@
             }
 
             totalQty += qty;
+            /*
+             * La riga mostra "2× · <prezzo unitario>".
+             *
+             * Prima `data-price-label` conteneva `price * qty`: modificando la
+             * quantità il prezzo accanto all'articolo raddoppiava/triplicava,
+             * come se fosse il totale riga. Qui deve restare il prezzo
+             * UNITARIO; la moltiplicazione la mostra il totale del riepilogo.
+             */
             $item.attr({
                 'data-qty-label': qty + '×',
-                'data-price-label': currency.format(price * qty)
+                'data-price-label': currency.format(price)
             });
 
             var itemNote = text($item.find('[fo_tab_target="item_note"]').first().val());

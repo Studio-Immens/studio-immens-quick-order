@@ -2657,6 +2657,12 @@ var pay_items_count = 0;
 	 */
 	function siqo_build_pay_row( source ) {
 		var item_clone = jQuery( source ).clone();
+		/*
+		 * Il riquadro visibile del conto è il wrapper, non la riga clonata:
+		 * così note e modificatori restano sempre dentro la card anche quando
+		 * aggiungono più righe di testo.
+		 */
+		var $payRow = jQuery('<div class="siqo-pay-row"></div>');
 		var item_price = parseFloat( jQuery( source ).find('[fo_tab_target="price"]').val() ) || 0;
 		var item_qty = parseInt( jQuery( source ).find('[fo_tab_target="qty"]').val(), 10 ) || 1;
 		var item_line_total = item_price * item_qty;
@@ -2714,7 +2720,9 @@ var pay_items_count = 0;
 
 		tot = parseFloat( tot ) + item_line_total;
 		pay_items_count++;
-		return item_clone;
+
+		$payRow.append( item_clone );
+		return $payRow;
 	}
 
 	jQuery('.fo_tab_prod[fotableid="'+jQuery(input).attr('fotableid')+'"]').each(function(i,e){
@@ -2745,7 +2753,7 @@ var index = 10000;
 		.on('click.siqoPayRemove', '.siqo-pay-line-remove', function (event) {
 			event.preventDefault();
 			event.stopPropagation();
-			var $row = jQuery(this).closest('.fo_tab_prod, .siqo-pay-line');
+			var $row = jQuery(this).closest('.siqo-pay-row, .fo_tab_prod, .siqo-pay-line');
 			$row.remove();
 
 			var nuovoTot = 0;

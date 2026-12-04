@@ -4668,6 +4668,56 @@ body.siqo-story-open {
     white-space: normal;
 }
 
+/*
+ * Card del conto: wrapper dedicato.
+ *
+ * Prima la card era la riga `.fo_tab_prod` stessa. Quando i dettagli
+ * (note/modifiche/temperatura/opzioni) aggiungevano una terza riga, alcune
+ * regole del tema con altezza fissa potevano impedire alla card di crescere:
+ * il testo usciva dal riquadro e finiva sotto l'articolo successivo.
+ *
+ * Qui il riquadro visibile è `.siqo-pay-row` (sempre in grado di crescere),
+ * mentre `.fo_tab_prod` interno fa solo da griglia. I dettagli restano dentro
+ * il bordo per costruzione, non per effetto di un override di altezza.
+ */
+.FO_flash_tab_order_pay_container .fo_list_items {
+    display: flex !important;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.FO_flash_tab_order_pay_container .fo_list_items > .siqo-pay-row {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+    padding: 9px 10px 10px 12px;
+    overflow: hidden;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 13px;
+    background: var(--siqo-cream);
+}
+
+.FO_flash_tab_order_pay_container .fo_list_items > .siqo-pay-row > .fo_tab_prod {
+    display: grid !important;
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-rows: auto auto auto;
+    align-items: center;
+    gap: 4px 12px;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--siqo-espresso) !important;
+    cursor: default;
+}
+
 /* Il pulsante "Paga tavolo" DENTRO il pannello paga deve essere sempre visibile.
    Il tema nasconde .fo_pay_table_button quando nell'attributo style compare
    "display: none" (regola pensata per il footer dell'ordine): nel pannello paga

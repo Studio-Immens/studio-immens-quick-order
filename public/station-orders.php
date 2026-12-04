@@ -350,18 +350,30 @@ function siqo_station_orders_shortcode() {
 }
 
 function siqo_station_enqueue_assets() {
+	/*
+	 * Versione basata sull'ora di modifica del file.
+	 *
+	 * Con una costante fissa l'URL resta identico a ogni deploy e Cloudflare
+	 * continua a servire il CSS/JS vecchio dalla cache. Usando la mtime l'URL
+	 * cambia da solo, senza dover bumpare la versione del plugin.
+	 */
+	$css_path = plugin_dir_path( __FILE__ ) . 'css/siqo-station-orders.css';
+	$js_path  = plugin_dir_path( __FILE__ ) . 'js/siqo-station-orders.js';
+	$css_ver  = file_exists( $css_path ) ? (string) filemtime( $css_path ) : SIQO_STATION_VERSION;
+	$js_ver   = file_exists( $js_path ) ? (string) filemtime( $js_path ) : SIQO_STATION_VERSION;
+
 	wp_enqueue_style(
 		'siqo-station-orders',
 		plugins_url( 'css/siqo-station-orders.css', __FILE__ ),
 		array(),
-		SIQO_STATION_VERSION
+		$css_ver
 	);
 
 	wp_enqueue_script(
 		'siqo-station-orders',
 		plugins_url( 'js/siqo-station-orders.js', __FILE__ ),
 		array(),
-		SIQO_STATION_VERSION,
+		$js_ver,
 		true
 	);
 }
