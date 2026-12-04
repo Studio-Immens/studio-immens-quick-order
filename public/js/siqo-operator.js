@@ -790,6 +790,20 @@
             window.setTimeout(refresh, 0);
         });
 
+        /*
+         * Ogni modifica deve comparire SUBITO nel riepilogo.
+         *
+         * Prima solo "Modifiche" innescava un refresh: aggiungendo note,
+         * temperatura, opzioni rapide o una variante il carrello restava
+         * fermo e il dettaglio appariva solo al prodotto successivo (era
+         * quello a far ripartire updateCartRows).
+         */
+        ['siqo_tab_parse_note', 'siqo_tab_parse_temp', 'siqo_tab_parse_option', 'siqo_tab_parse_variant'].forEach(function (fn) {
+            wrapGlobal(fn, null, function () {
+                scheduleCartRefresh();
+            });
+        });
+
         document.addEventListener('click', function (event) {
             if (event.target.closest('.siqo-pay-disabled')) {
                 event.preventDefault();

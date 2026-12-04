@@ -5298,7 +5298,7 @@ JS
 
 				<div class="FO_flash_tab_note" style="display:none;">
 					<strong style="flex-basis:100%;"><?php esc_html_e('Note','studio-immens-quick-order');?></strong>
-					<textarea class="fo_target_note_prod" name="note" onchange="siqo_tab_parse_note(this);" placeholder="<?php esc_html_e('Note del prodotto...','studio-immens-quick-order');?>"></textarea>
+					<textarea class="fo_target_note_prod" name="note" oninput="siqo_tab_parse_note(this);" onchange="siqo_tab_parse_note(this);" placeholder="<?php esc_html_e('Note del prodotto...','studio-immens-quick-order');?>"></textarea>
 					<?php siqo_add_inline_js( <<<'JS'
 
 						jQuery('.fo_target_note_prod').on('DOMSubtreeModified', function(){

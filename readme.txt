@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.37
+Stable tag: 1.2.38
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -103,6 +103,13 @@ This plugin does not connect to external services. QR codes are generated locall
 = 1.2.32 =
 * NEW: the standalone /manage-tables/ page is retired. Table management lives only in Gestione → Sala; the old URL now redirects there (302), so bookmarks and old links keep working and there is no second page to maintain.
 * FIX: the table toolbar (Griglia/Disposizione/Modifica/zoom/…) no longer sticks to the top. It scrolls with the page: on mobile it was covering almost the whole screen and hiding the map.
+
+= 1.2.38 =
+* FIX: nel pannello ordine le modifiche (note, temperatura, opzioni rapide, varianti) ora compaiono SUBITO nel riepilogo. Prima solo "Modifiche" lo aggiornava: gli altri dettagli si vedevano solo aggiungendo un altro prodotto.
+* FIX: il riepilogo mostra tutte le personalizzazioni su righe separate (Modifiche, Note, Temperatura, Opzioni, Variante) con padding leggibile; prima solo le modifiche, troncate su una riga.
+* FIX: la barra "TUTTO" del riepilogo non copre più il carrello e il riepilogo scorre su tablet/desktop.
+* FIX: gli articoli flash del tastierino (Special, Bar, Bevande) arrivavano in cucina con un nome sbagliato ("Bar4") e totale non coerente.
+* FIX: in Ordini Reparti le opzioni rapide non venivano lette: ora compaiono su comanda insieme a note e modifiche.
 
 = 1.2.37 =
 * FIX: in Gestione -> Stampanti il pannello "Ponti di stampa" veniva tagliato e il resto del contenuto finiva fuori dalla card. La causa era il tema: `table { height: 100% }` e `overflow: auto !important` su OGNI tabella. Su una tabella con solo l'intestazione il `height: 100%` la gonfiava a 273px e il corpo vuoto si prendeva 244px di spazio fantasma. Le tabelle dell'area gestionale sono ora alte quanto il loro contenuto. Verificato su Stampanti, Utenti, Ricevute, Magazzino e Prodotti: nessun pannello taglia piu' il contenuto.
