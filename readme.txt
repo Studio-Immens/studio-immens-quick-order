@@ -99,6 +99,15 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+= 1.2.41 =
+* FIX: l'attributo `aria-invalid` veniva rimosso dal filtro HTML dei pannelli gestionali: il campo segnalato non era annunciato dagli screen reader. Ora sopravvive al filtro.
+
+= 1.2.40 =
+* NEW: strumenti di pagamento nel pannello di pagamento (contante, carta, elettronico, ticket) con totale residuo, e spunta "Emetti documento fiscale" visibile solo quando un canale fiscale e' configurato.
+* FIX: gli strumenti del tavolo precedente restavano nel pannello. Se il nuovo conto aveva lo stesso totale, la riga diceva "Quadra" e si registravano gli strumenti sbagliati. Ora il blocco si azzera a ogni tavolo e la spunta fiscale torna spuntata.
+* FIX: se il totale a schermo non quadra con quello dell'ordine (sconti applicati in sala), il pagamento passa ma compare un avviso: la ripartizione non viene registrata e il documento dichiarera' un solo strumento.
+* FIX: un browser con il JavaScript vecchio in cache non riceve piu' un errore nel pagamento: senza ripartizione il tavolo si chiude come prima.
+
 
 = 1.2.32 =
 * NEW: the standalone /manage-tables/ page is retired. Table management lives only in Gestione → Sala; the old URL now redirects there (302), so bookmarks and old links keep working and there is no second page to maintain.
