@@ -1356,32 +1356,23 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 	$table     = trim( (string) $order->get_meta( 'Table_cpt' ) . ' ' . (string) $order->get_meta( 'Table' ) );
 	$created   = $order->get_date_created();
 	$time      = $created ? $created->date_i18n( 'H:i' ) : '';
-	$status    = 'pending';
-	$action    = '';
 	$is_filter = ! in_array( $station, array( '__all', '__none' ), true );
 
-	if ( $is_filter ) {
-		$status_map = $order->get_meta( SIQO_STATION_META_KEY );
-		if ( is_array( $status_map ) && isset( $status_map[ $station ] ) ) {
-			$status = $status_map[ $station ];
-		}
-
-		if ( ! in_array( $status, array( 'pending', 'preparing', 'ready', 'served' ), true ) ) {
-			$status = 'pending';
-		}
-
-		if ( 'pending' === $status ) {
-			$action = '<button type="button" class="siqo-station-action" data-station-action="preparing" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'In preparazione', 'studio-immens-quick-order' ) . '</button>';
-		} elseif ( 'preparing' === $status ) {
-			$action = '<button type="button" class="siqo-station-action" data-station-action="ready" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Pronto', 'studio-immens-quick-order' ) . '</button>';
-		} elseif ( 'ready' === $status ) {
-			$action = '<button type="button" class="siqo-station-action siqo-station-action--reset" data-station-action="pending" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Riapri', 'studio-immens-quick-order' ) . '</button>';
-		} elseif ( 'served' === $status ) {
-			$action = '<button type="button" class="siqo-station-action siqo-station-action--reset" data-station-action="ready" data-order-id="' . esc_attr( $order_id ) . '" data-station="' . esc_attr( $station ) . '">' . esc_html__( 'Riapri', 'studio-immens-quick-order' ) . '</button>';
-		}
-	}
-
 	$order_stations = siqo_station_get_order_stations( $order );
+	/*
+	 * Su un reparto specifico mostro solo la riga di QUEL reparto: lo stato
+	 * si gestisce dalla sezione dedicata, non da un pulsante globale.
+	 */
+	if ( $is_filter ) {
+		$order_stations = array_values(
+			array_filter(
+				$order_stations,
+				function ( $order_station ) use ( $station ) {
+					return isset( $order_station['slug'] ) && $order_station['slug'] === $station;
+				}
+			)
+		);
+	}
 	$stage_map      = $order->get_meta( SIQO_STATION_META_KEY );
 	if ( ! is_array( $stage_map ) ) {
 		$stage_map = array();
@@ -1541,9 +1532,6 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 			 */
 			do_action( 'siqo_station_order_footer_actions', $order, $station );
 			?>
-			<?php if ( $action ) : ?>
-				<div class="siqo-station-actions"><?php echo wp_kses( $action, siqo_allowed_html() ); ?></div>
-			<?php endif; ?>
 		</footer>
 	</article>
 	<?php
