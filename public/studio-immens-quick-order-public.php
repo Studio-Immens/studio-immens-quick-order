@@ -4816,6 +4816,7 @@ $table_total = (float)$table_total + (float)$order->get_total();
 		}
 	}
 
+do_action( 'siqo_order_created', $order_id, $order );
 do_action( 'SIQO_flash_tab_order_ajax', $order_id );
 	if (!SIQOcheck($poste) && !is_array($poste) ) {
 		wp_send_json(array(
