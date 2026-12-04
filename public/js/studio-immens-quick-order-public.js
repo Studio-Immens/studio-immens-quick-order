@@ -1450,10 +1450,14 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	jQuery('.fo_tab_reset_price').attr('fovalue', parseFloat(jQuery(input).attr('foprodtot')).toFixed(2) );
 
 //qty --------------------------------------------------
-	if ( jQuery(input).attr('fo_special') == 'Special' ||  jQuery(input).attr('fo_special') == 'Sconto' ) {
-			// prod.find('input[fo_tab_target="id"]').attr('name', prod.find('input[fo_tab_target="id"]').attr('name')+'['+jQuery(input).text()+']');
+	/*
+	 * Quantità anche per gli articoli flash (Special/Bar/Bevande): è una voce
+	 * normale, può essere ordinata in più pezzi. Lo sconto invece resta senza
+	 * quantità, perché è un importo, non un articolo.
+	 */
+	if ( jQuery(input).attr('fo_special') == 'Sconto' ) {
 		jQuery('.FO_flash_tab_qty').hide();
-	} else{
+	} else {
 		jQuery('.FO_flash_tab_qty').show();
 	}
 	jQuery('.fo_target_qty_prod').val(jQuery(input).find('[fo_tab_target="qty"]').val());

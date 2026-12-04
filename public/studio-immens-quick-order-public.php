@@ -4094,6 +4094,10 @@ function siqo_add_generic_fees( $order, $raw, $pos, &$info, $ctx = array() ) {
 	$note         = isset( $ctx['note'] ) ? sanitize_text_field( (string) $ctx['note'] ) : '';
 	$modification = isset( $ctx['modification'] ) ? sanitize_text_field( (string) $ctx['modification'] ) : '';
 	$custom_name  = isset( $ctx['name'] ) ? sanitize_text_field( (string) $ctx['name'] ) : '';
+	$qty          = isset( $ctx['qty'] ) ? absint( $ctx['qty'] ) : 1;
+	if ( $qty < 1 ) {
+		$qty = 1;
+	}
 
 	$pairs = array();
 
@@ -4141,13 +4145,17 @@ function siqo_add_generic_fees( $order, $raw, $pos, &$info, $ctx = array() ) {
 		}
 
 		$importo = is_numeric( $prezzo ) ? (float) $prezzo : 0.0;
+		$line_total = $importo * $qty;
 
 		$info['prod_generic'][ $nome ] = $prezzo;
 		$order->update_meta_data( '{' . substr( $pos, 1 ) . '}prod_generic-' . $nome, $nome . ' | ' . $prezzo );
 
 		$fee = new WC_Order_Item_Fee();
 		$fee->set_name( $nome_fee );
-		$fee->set_total( $importo );
+		/* La fee è il totale riga; quantità e prezzo unitario restano in meta. */
+		$fee->set_total( $line_total );
+		$fee->add_meta_data( '_siqo_item_qty', $qty );
+		$fee->add_meta_data( '_siqo_item_unit_price', wc_format_decimal( $importo, 2 ) );
 
 		/* Note e modifiche sulla singola fee, come per i prodotti veri. */
 		if ( '' !== $note ) {
@@ -4526,6 +4534,7 @@ if (isset($_POST['foserialmap'])) {
 					'note'         => ( isset( $siqo_row_ctx['note'] ) && is_array( $siqo_row_ctx['note'] ) ) ? (string) reset( $siqo_row_ctx['note'] ) : '',
 					'modification' => ( isset( $siqo_row_ctx['item_note'] ) && is_array( $siqo_row_ctx['item_note'] ) ) ? (string) reset( $siqo_row_ctx['item_note'] ) : '',
 					'name'         => ( isset( $siqo_row_ctx['generic_name'] ) && is_array( $siqo_row_ctx['generic_name'] ) ) ? (string) reset( $siqo_row_ctx['generic_name'] ) : '',
+					'qty'          => ( isset( $siqo_row_ctx['qty'] ) && is_array( $siqo_row_ctx['qty'] ) ) ? absint( reset( $siqo_row_ctx['qty'] ) ) : 1,
 				);
 
 				if ( function_exists( 'siqo_add_generic_fees' ) ) {
@@ -5297,6 +5306,19 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 									 */
 									$fee_note = trim( (string) $item_fee->get_meta( '_siqo_item_note' ) );
 									$fee_mod  = trim( (string) $item_fee->get_meta( '_siqo_item_modification' ) );
+									/*
+									 * Quantità e prezzo unitario della fee. La fee salva il
+									 * totale riga (unitario × qty); qui servono separati per
+									 * il conto e per la comanda.
+									 */
+									$fee_qty = (int) $item_fee->get_meta( '_siqo_item_qty' );
+									if ( $fee_qty < 1 ) {
+										$fee_qty = 1;
+									}
+									$fee_unit = (float) $item_fee->get_meta( '_siqo_item_unit_price' );
+									if ( $fee_unit <= 0 ) {
+										$fee_unit = $fee_total / $fee_qty;
+									}
 									$fee_details = array();
 									if ( '' !== $fee_mod ) {
 										$fee_details[] = __( 'Modifiche', 'studio-immens-quick-order' ) . ': ' . $fee_mod;
@@ -5305,7 +5327,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 										$fee_details[] = __( 'Note', 'studio-immens-quick-order' ) . ': ' . $fee_note;
 									}
 								?>
-									<div class="fo_tab_prod fo_story relative" foprodid="<?php echo esc_attr($fee_name);?>" foprodtot="<?php echo esc_attr($fee_total);?>" onclick="SIQO_filter_tab_variant(this,<?php echo "'".esc_attr($fee_name)."'"; ?>)" fo_index="<?php echo esc_attr($order_index);?>" fo_index_story="<?php echo esc_attr($story_v);?>" fo_modificable="false" fo_type="story" fotableid="<?php echo esc_attr($tavolo->ID);?>">
+									<div class="fo_tab_prod fo_story relative" foprodid="<?php echo esc_attr($fee_name);?>" foprodtot="<?php echo esc_attr( $fee_unit );?>" onclick="SIQO_filter_tab_variant(this,<?php echo "'".esc_attr($fee_name)."'"; ?>)" fo_index="<?php echo esc_attr($order_index);?>" fo_index_story="<?php echo esc_attr($story_v);?>" fo_modificable="false" fo_type="story" fotableid="<?php echo esc_attr($tavolo->ID);?>">
 										<div class="FO_prod_name_manage fo_text_fix">
 											<?php echo esc_attr($fee_name);?>
 										</div>
@@ -5320,9 +5342,9 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 											<img width="300" height="300" src="<?php echo esc_url(wc_placeholder_img_src( 300 )); ?>"><?php  ?>
 										</div>
 										<input fo_tab_target="id" type="hidden" name="[<?php echo esc_attr($f_i);?>][id][<?php echo esc_attr($fee_name);?>]" value="1">
-										<input fo_tab_target="qty" type="hidden" name="[<?php echo esc_attr($f_i);?>][qty][<?php echo esc_attr($fee_name);?>]" value="1">
+										<input fo_tab_target="qty" type="hidden" name="[<?php echo esc_attr($f_i);?>][qty][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_qty );?>">
 										<input fo_tab_target="siqo_ingredients" type="hidden" name="[<?php echo esc_attr($f_i);?>][Ingredienti][<?php echo esc_attr($fee_name);?>]" value="">
-										<input fo_tab_target="price" type="hidden" name="[<?php echo esc_attr($f_i);?>][price][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr($fee_total);?>">
+										<input fo_tab_target="price" type="hidden" name="[<?php echo esc_attr($f_i);?>][price][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_unit );?>">
 										<input fo_tab_target="note" type="hidden" name="[<?php echo esc_attr($f_i);?>][note][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_note );?>">
 										<input fo_tab_target="item_note" type="hidden" name="[<?php echo esc_attr($f_i);?>][item_note][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_mod );?>">
 									</div>

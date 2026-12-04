@@ -854,9 +854,14 @@ function siqo_station_get_orders_data() {
 				}
 			}
 
+			$fee_qty = (int) $fee->get_meta( '_siqo_item_qty' );
+			if ( $fee_qty < 1 ) {
+				$fee_qty = 1;
+			}
+
 			$items[] = array(
 				'name'     => $fee_name,
-				'quantity' => 1,
+				'quantity' => $fee_qty,
 				'stations' => $stations,
 				'details'  => $details,
 			);
