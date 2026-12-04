@@ -74,16 +74,27 @@ if ( ! function_exists( 'siqo_normalize_tenders' ) ) {
 	 * uno strumento sconosciuto e' un errore, non una riga da buttare: un
 	 * dato che l'operatore ha scritto non deve sparire in silenzio.
 	 *
-	 * La somma deve quadrare con il conto entro un centesimo. Con `$total`
-	 * `null` la quadratura non si controlla (serve solo a validare le righe);
-	 * un conto a zero senza strumenti e' valido: e' un ordine di cortesia.
+	 * La somma deve sempre quadrare con il conto entro un centesimo: non
+	 * esiste un "salta il controllo". Senza un totale atteso la ripartizione
+	 * non e' verificabile e viene rifiutata, perche' accettarla vorrebbe dire
+	 * dichiarare strumenti che nessuno ha confrontato col conto. Un conto a
+	 * zero senza strumenti e' valido: e' un ordine di cortesia.
 	 *
 	 * @param array|string|null $raw   Righe o JSON.
-	 * @param float|string|null $total Totale mostrato all'operatore.
+	 * @param float|string      $total Totale mostrato all'operatore (obbligatorio).
 	 * @return array ['ok' => bool, 'tenders' => array, 'message' => string]
 	 */
-	function siqo_normalize_tenders( $raw, $total = null ) {
-		$rows = $raw;
+	function siqo_normalize_tenders( $raw, $total ) {
+		if ( null === $total || '' === $total ) {
+			return array(
+				'ok'      => false,
+				'tenders' => array(),
+				'message' => __( 'Ricarica il pannello di pagamento: manca il totale del conto e non posso verificare la ripartizione.', 'studio-immens-quick-order' ),
+			);
+		}
+
+		$expected = round( (float) str_replace( ',', '.', (string) $total ), 2 );
+		$rows     = $raw;
 
 		if ( is_string( $raw ) ) {
 			$raw = trim( $raw );
@@ -175,13 +186,8 @@ if ( ! function_exists( 'siqo_normalize_tenders' ) ) {
 			);
 		}
 
-		$expected = null;
-		if ( null !== $total && '' !== $total ) {
-			$expected = round( (float) str_replace( ',', '.', (string) $total ), 2 );
-		}
-
 		if ( empty( $tenders ) ) {
-			if ( null === $expected || abs( $expected ) < 0.01 ) {
+			if ( abs( $expected ) < 0.01 ) {
 				return array(
 					'ok'      => true,
 					'tenders' => array(),
@@ -196,25 +202,23 @@ if ( ! function_exists( 'siqo_normalize_tenders' ) ) {
 			);
 		}
 
-		if ( null !== $expected ) {
-			$sum = 0.0;
-			foreach ( $tenders as $tender ) {
-				$sum += (float) $tender['amount'];
-			}
-			$sum = round( $sum, 2 );
+		$sum = 0.0;
+		foreach ( $tenders as $tender ) {
+			$sum += (float) $tender['amount'];
+		}
+		$sum = round( $sum, 2 );
 
-			if ( abs( $sum - $expected ) > 0.01 ) {
-				return array(
-					'ok'      => false,
-					'tenders' => array(),
-					'message' => sprintf(
-						/* translators: 1: sum of the instruments, 2: bill total. */
-						__( 'Gli strumenti di pagamento sommano %1$s ma il conto è %2$s.', 'studio-immens-quick-order' ),
-						siqo_format_tender_amount( $sum ),
-						siqo_format_tender_amount( $expected )
-					),
-				);
-			}
+		if ( abs( $sum - $expected ) > 0.01 ) {
+			return array(
+				'ok'      => false,
+				'tenders' => array(),
+				'message' => sprintf(
+					/* translators: 1: sum of the instruments, 2: bill total. */
+					__( 'Gli strumenti di pagamento sommano %1$s ma il conto è %2$s.', 'studio-immens-quick-order' ),
+					siqo_format_tender_amount( $sum ),
+					siqo_format_tender_amount( $expected )
+				),
+			);
 		}
 
 		return array(
@@ -248,6 +252,87 @@ if ( ! function_exists( 'siqo_payment_context' ) ) {
 	}
 }
 
+if ( ! function_exists( 'siqo_payment_boot' ) ) {
+	/**
+	 * Decide cosa fare con la ripartizione prima di creare l'ordine.
+	 *
+	 * Un client con il vecchio JavaScript non manda affatto `tenders`: per
+	 * lui non c'e' nessuna ripartizione da verificare e il pagamento deve
+	 * proseguire come prima di questa funzione. Se invece il campo c'e' ma e'
+	 * vuoto, l'operatore ha provato a compilarlo e non ha messo nulla: e' un
+	 * errore, non un'assenza.
+	 *
+	 * Non scrive nulla: restituisce la decisione, e il chiamante la applica.
+	 *
+	 * @param array $post Dati della richiesta (tipicamente `$_POST`).
+	 * @return array ['ok' => bool, 'error' => string, 'context' => array|null]
+	 */
+	function siqo_payment_boot( $post ) {
+		$result = array(
+			'ok'      => true,
+			'error'   => '',
+			'context' => null,
+		);
+
+		if ( ! is_array( $post ) || ! array_key_exists( 'tenders', $post ) ) {
+			// Client precedente: nessuna ripartizione dichiarata, nessun contesto.
+			return $result;
+		}
+
+		$total = null;
+		foreach ( array( 'siqo_pay_total', 'table_total' ) as $field ) {
+			if ( ! isset( $post[ $field ] ) ) {
+				continue;
+			}
+			$raw = trim( (string) wp_unslash( $post[ $field ] ) );
+			if ( '' === $raw ) {
+				continue;
+			}
+			$total = function_exists( 'wc_format_decimal' )
+				? (float) wc_format_decimal( $raw )
+				: (float) str_replace( ',', '.', $raw );
+			break;
+		}
+
+		$check = siqo_normalize_tenders( wp_unslash( $post['tenders'] ), $total );
+		if ( empty( $check['ok'] ) ) {
+			$result['ok']    = false;
+			$result['error'] = (string) $check['message'];
+
+			return $result;
+		}
+
+		$context = array( 'tenders' => $check['tenders'] );
+		if ( array_key_exists( 'emit_fiscal', $post ) ) {
+			$context['emit_fiscal'] = '1' === (string) sanitize_text_field( (string) wp_unslash( $post['emit_fiscal'] ) );
+		}
+
+		$result['context'] = $context;
+
+		return $result;
+	}
+}
+
+if ( ! function_exists( 'siqo_payment_warning' ) ) {
+	/**
+	 * Avviso di pagamento da mostrare, registrato nel contesto della richiesta.
+	 *
+	 * La risposta AJAX legge qui: cosi' il testo mostrato e quello salvato
+	 * nella nota dell'ordine sono per costruzione lo stesso.
+	 *
+	 * @return string Vuoto quando non c'e' nulla da segnalare.
+	 */
+	function siqo_payment_warning() {
+		$context = siqo_payment_context();
+
+		if ( is_array( $context ) && ! empty( $context['warning'] ) ) {
+			return (string) $context['warning'];
+		}
+
+		return '';
+	}
+}
+
 if ( ! function_exists( 'siqo_apply_payment_intent' ) ) {
 	/**
 	 * Salva la ripartizione e l'interruttore fiscale sull'ordine pagato.
@@ -258,17 +343,19 @@ if ( ! function_exists( 'siqo_apply_payment_intent' ) ) {
 	 *
 	 * La ripartizione si salva solo se quadra col totale dell'ordine: un
 	 * documento fiscale con strumenti che non tornano sarebbe peggio di un
-	 * documento assente, quindi in caso di divergenza si scrive una nota e
-	 * non si tocca `_siqo_tenders`.
+	 * documento assente. In caso di divergenza la si lascia fuori, si scrive
+	 * l'avviso nel contesto della richiesta (cosi' il pannello lo mostra) e
+	 * lo stesso testo resta come nota dell'ordine.
 	 *
 	 * @param WC_Order|null $order   Ordine.
 	 * @param array|null    $context Contesto; se null si usa quello della richiesta.
-	 * @return array ['tenders_saved' => bool, 'emit_written' => bool, 'message' => string]
+	 * @return array ['tenders_saved' => bool, 'emit_written' => bool, 'warning' => string, 'message' => string]
 	 */
 	function siqo_apply_payment_intent( $order, $context = null ) {
 		$result = array(
 			'tenders_saved' => false,
 			'emit_written'  => false,
+			'warning'       => '',
 			'message'       => '',
 		);
 
@@ -284,7 +371,8 @@ if ( ! function_exists( 'siqo_apply_payment_intent' ) ) {
 		}
 
 		if ( array_key_exists( 'tenders', $context ) ) {
-			$check = siqo_normalize_tenders( $context['tenders'], (float) $order->get_total() );
+			$rows  = $context['tenders'];
+			$check = siqo_normalize_tenders( $rows, (float) $order->get_total() );
 
 			if ( $check['ok'] ) {
 				if ( ! empty( $check['tenders'] ) ) {
@@ -293,14 +381,42 @@ if ( ! function_exists( 'siqo_apply_payment_intent' ) ) {
 					$result['tenders_saved'] = true;
 				}
 			} else {
-				$result['message'] = $check['message'];
-				$order->add_order_note(
-					sprintf(
-						/* translators: %s: explanation of the mismatch. */
-						__( 'Ripartizione di pagamento non salvata: %s', 'studio-immens-quick-order' ),
-						$check['message']
-					)
+				if ( is_string( $rows ) ) {
+					$decoded = json_decode( $rows, true );
+					$rows    = is_array( $decoded ) ? $decoded : array();
+				}
+
+				$sum = 0.0;
+				foreach ( (array) $rows as $tender ) {
+					if ( is_array( $tender ) && isset( $tender['amount'] ) ) {
+						$sum += (float) str_replace( ',', '.', (string) $tender['amount'] );
+					}
+				}
+
+				$warning = sprintf(
+					/* translators: 1: sum of the instruments, 2: order total. */
+					__( 'Gli strumenti di pagamento sommano %1$s ma l\'ordine vale %2$s: la ripartizione non è stata salvata e il documento fiscale dichiarerà un unico strumento elettronico.', 'studio-immens-quick-order' ),
+					siqo_format_tender_amount( round( $sum, 2 ) ),
+					siqo_format_tender_amount( (float) $order->get_total() )
 				);
+
+				$result['warning'] = $warning;
+				$result['message'] = $check['message'];
+
+				// Seconda traccia, la stessa: chi apre l'ordine legge il perche'.
+				$order->add_order_note( $warning );
+
+				/*
+				 * Il pannello legge la risposta HTTP, non l'oggetto ordine: la
+				 * divergenza va scritta nel contesto della richiesta, oppure
+				 * l'operatore non la vede mai.
+				 */
+				$stored = siqo_payment_context();
+				if ( ! is_array( $stored ) ) {
+					$stored = $context;
+				}
+				$stored['warning'] = $warning;
+				siqo_payment_context( $stored );
 			}
 		}
 

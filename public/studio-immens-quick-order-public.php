@@ -4830,6 +4830,17 @@ $table_total = (float)$table_total + (float)$order->get_total();
 
 do_action( 'siqo_order_created', $order_id, $order );
 do_action( 'SIQO_flash_tab_order_ajax', $order_id );
+
+/*
+ * La ripartizione non salvata deve arrivare all'operatore nella risposta:
+ * il pannello la mostra, non la nasconde nei log. Vuota quando non c'e'
+ * nulla da segnalare.
+ */
+$siqo_payment_warning = '';
+if ( function_exists( 'siqo_payment_warning' ) ) {
+	$siqo_payment_warning = siqo_payment_warning();
+}
+
 	if (!SIQOcheck($poste) && !is_array($poste) ) {
 		wp_send_json(array(
 			// 'time_exec' => $time,
@@ -4838,6 +4849,7 @@ do_action( 'SIQO_flash_tab_order_ajax', $order_id );
 			'order_id'=> wp_json_encode($order_id),
 			'order_date' => $order->get_date_created() ? wp_date( 'd/m/Y H:i', $order->get_date_created()->getTimestamp() ) : '',
 			'order_total'=> (string)$order->get_total(),
+			'warning' => $siqo_payment_warning,
 			'price_array' => $price_array,
 			// 'vari_arr' => $vari_arr
 		));
@@ -4848,6 +4860,7 @@ do_action( 'SIQO_flash_tab_order_ajax', $order_id );
 			'order_id'=> wp_json_encode($order_id),
 			'order_date' => $order->get_date_created() ? wp_date( 'd/m/Y H:i', $order->get_date_created()->getTimestamp() ) : '',
 			'order_total'=> (string)$order->get_total(),
+			'warning' => $siqo_payment_warning,
 			//'price_array' => $price_array,
 		));
 		die();
@@ -4931,38 +4944,22 @@ function SIQO_flash_tab_pay_ajax(){
 	/*
 	 * La ripartizione dell'incasso si valida QUI, prima di creare l'ordine.
 	 *
-	 * Il totale di riferimento e' quello che l'operatore ha davanti nel
-	 * pannello (`siqo_pay_total`, letto da `.fo_pay_total`), non un numero
-	 * ricalcolato qui: il server ricostruisce l'ordine dai prezzi di listino
-	 * e un prezzo modificato in sala puo' divergere. `table_total` resta
-	 * accettato come ripiego per i client che non mandano il campo nuovo.
+	 * Un client con il vecchio JavaScript non manda `tenders`: per lui non
+	 * c'e' nessuna ripartizione da verificare, e il pagamento deve funzionare
+	 * come prima (nessun `_siqo_tenders`, documento col default elettronico).
+	 * Se il campo c'e' ma e' vuoto resta un errore. Il totale di riferimento
+	 * e' quello che l'operatore ha davanti nel pannello (`siqo_pay_total`,
+	 * letto da `.fo_pay_total`), non un numero ricalcolato qui: il server
+	 * ricostruisce l'ordine dai prezzi di listino e un prezzo modificato in
+	 * sala puo' divergere.
 	 */
-	$siqo_pay_total = null;
-	foreach ( array( 'siqo_pay_total', 'table_total' ) as $siqo_total_field ) {
-		if ( ! isset( $_POST[ $siqo_total_field ] ) ) {
-			continue;
-		}
-		$siqo_total_raw = trim( (string) wp_unslash( $_POST[ $siqo_total_field ] ) );
-		if ( '' === $siqo_total_raw ) {
-			continue;
-		}
-		$siqo_pay_total = (float) wc_format_decimal( $siqo_total_raw );
-		break;
+	$siqo_payment_boot = siqo_payment_boot( $_POST );
+	if ( empty( $siqo_payment_boot['ok'] ) ) {
+		wp_send_json_error( array( 'message' => $siqo_payment_boot['error'] ), 400 );
 	}
-
-	$siqo_tenders_check = siqo_normalize_tenders(
-		isset( $_POST['tenders'] ) ? wp_unslash( $_POST['tenders'] ) : array(),
-		$siqo_pay_total
-	);
-	if ( empty( $siqo_tenders_check['ok'] ) ) {
-		wp_send_json_error( array( 'message' => $siqo_tenders_check['message'] ), 400 );
+	if ( null !== $siqo_payment_boot['context'] ) {
+		siqo_payment_context( $siqo_payment_boot['context'] );
 	}
-
-	$siqo_payment_context = array( 'tenders' => $siqo_tenders_check['tenders'] );
-	if ( isset( $_POST['emit_fiscal'] ) ) {
-		$siqo_payment_context['emit_fiscal'] = '1' === (string) sanitize_text_field( wp_unslash( $_POST['emit_fiscal'] ) );
-	}
-	siqo_payment_context( $siqo_payment_context );
 
 	// do_action( 'SIQO_flash_tab_clear_table', $order_id );
 	$_POST['siqo_table_status'] = 'completed';
@@ -6212,6 +6209,7 @@ function SIQO_pay_this_order_tab(){
 					<div class="spinner-button-big" style="font-size:15px!important;" onclick="SIQO_order_discount_list(this,'.fo_target_discount');"><?php esc_html_e('AGGIUNGI','studio-immens-quick-order');?></div>
 				</div> -->
 */ ?>
+		<p class="siqo-pay-warning" data-siqo-pay-warning hidden></p>
 		<div class="fo_pay_footer">
 			<div class="fo_pay_total_block">
 				<span class="fo_pay_total_label"><?php esc_html_e('Totale da pagare','studio-immens-quick-order');?></span>

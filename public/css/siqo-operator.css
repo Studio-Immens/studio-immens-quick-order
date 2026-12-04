@@ -3334,6 +3334,62 @@ body.siqo-table-open .FO_flash_tab_order_container {
     margin: 0;
 }
 
+.FO_flash_tab_order_pay_container .siqo-pay-warning {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid rgba(166, 70, 47, 0.32);
+    border-radius: 12px;
+    background: var(--siqo-red-soft);
+    color: var(--siqo-terracotta);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-warning[hidden] {
+    display: none !important;
+}
+
+.siqo-pay-warning-banner {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 100000;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    max-width: min(460px, calc(100vw - 48px));
+    padding: 14px 16px;
+    border: 1px solid rgba(166, 70, 47, 0.4);
+    border-radius: 14px;
+    background: #fff7f2;
+    color: #7a2f1e;
+    box-shadow: 0 18px 44px rgba(47, 34, 27, 0.22);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+}
+
+.siqo-pay-warning-banner .siqo-pay-warning-text {
+    flex: 1 1 auto;
+}
+
+.siqo-pay-warning-banner .siqo-pay-warning-close {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(122, 47, 30, 0.1);
+    color: #7a2f1e;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+}
+
 .FO_flash_tab_order_pay_container .fo_pay_table_button[disabled] {
     opacity: 0.5;
     cursor: not-allowed;

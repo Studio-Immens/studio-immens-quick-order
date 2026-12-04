@@ -2523,6 +2523,10 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 		success: function (response) {
 			console.log(response);
 
+			if (response && response.warning) {
+				siqo_pay_show_warning(response.warning);
+			}
+
 			/*
 			 * La card del tavolo va aggiornata ovunque si trovi.
 			 *
@@ -2726,6 +2730,7 @@ function siqo_keyboard_qty_value( number ){
 function SIQO_pay_tab_Card_show( input ){
 	jQuery('.FO_flash_tab_order_pay_container').addClass('is-open');
 	jQuery('.fo_pay_tab_show').show();
+	siqo_pay_hide_warning();
 	jQuery('.fo_tab_prod').removeClass('fo_tab_prod_story');
 	SIQO_toggle_header_footer();
 	SIQO_set_theme_chrome( false );
@@ -3214,6 +3219,40 @@ function siqo_tender_parse_amount(value) {
 
 function siqo_pay_tender_mismatch_message(total, sum) {
 	return 'Gli strumenti di pagamento sommano ' + siqo_pay_money(sum) + ' ma il conto è ' + siqo_pay_money(total) + '.';
+}
+
+/*
+ * Avviso di pagamento: la ripartizione non e' stata registrata.
+ *
+ * Il pannello si chiude appena il pagamento riesce, quindi il solo testo
+ * dentro il pannello non lo vedrebbe nessuno: oltre a scriverlo li' (per
+ * quando lo si riapre) si mostra un avviso fisso nella pagina, chiudibile.
+ */
+function siqo_pay_show_warning(message) {
+	var text = String(message || '').trim();
+	if (!text) {
+		return;
+	}
+
+	jQuery('[data-siqo-pay-warning]').text(text).prop('hidden', false);
+
+	var $banner = jQuery('#siqo-pay-warning-banner');
+	if (!$banner.length) {
+		$banner = jQuery('<div id="siqo-pay-warning-banner" class="siqo-pay-warning-banner" role="alert"></div>')
+			.appendTo('body');
+	}
+	$banner.empty();
+	jQuery('<span class="siqo-pay-warning-text"></span>').text(text).appendTo($banner);
+	jQuery('<button type="button" class="siqo-pay-warning-close" aria-label="Chiudi avviso">&times;</button>')
+		.on('click', function () {
+			jQuery('#siqo-pay-warning-banner').remove();
+		})
+		.appendTo($banner);
+	$banner.show();
+}
+
+function siqo_pay_hide_warning() {
+	jQuery('[data-siqo-pay-warning]').text('').prop('hidden', true);
 }
 
 function siqo_pay_collect_tenders() {
