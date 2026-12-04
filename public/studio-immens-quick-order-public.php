@@ -7443,7 +7443,7 @@ function SIQO_extract_meta_object( $meta ){
 				$array[$index]['ingredient'][$i] = substr( (string)$value->meta_key, strpos((string)$value->meta_key,'ingredient-')+11 );
 				$i++;
 			}
-			if ( siqo_str_contains( (string)$value->meta_key, 'siqo_temperatures' ) ) {
+			if ( siqo_str_contains( (string)$value->meta_key, 'siqo_temperatures' ) || siqo_str_contains( (string)$value->meta_key, '_temperature-' ) ) {
 				$array[$index]['siqo_temperatures'] = substr($value->meta_value,strpos($value->meta_value,'| ')+2);
 			}
 			if ( siqo_str_contains( (string)$value->meta_key, 'variant' ) ) {
