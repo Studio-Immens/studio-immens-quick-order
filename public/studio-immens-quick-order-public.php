@@ -5133,6 +5133,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 									$allergeni = (isset($meta_value['siqo_allergens'])) ? $meta_value['siqo_allergens'] : '';
 									$temperature = (isset($meta_value['siqo_temperatures'])) ? $meta_value['siqo_temperatures'] : '';
 									$variant = (isset($meta_value['variant'])) ? $meta_value['variant'] : array();
+									$options = (isset($meta_value['options']) && is_array($meta_value['options'])) ? implode(', ', $meta_value['options']) : '';
 
 									// $product = $item->get_product();
 									$product = wc_get_product($prod_id);
@@ -5142,8 +5143,34 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 									$short_title = (SIQOcheck(get_post_meta($prod_id,'short_title')) && get_post_meta($prod_id,'short_title')[0]!='')?get_post_meta($prod_id,'short_title')[0]:$product->get_name();
 									$slang_title = ( SIQOcheck(get_post_meta($prod_id,'slang_title') ) && get_post_meta($prod_id,'slang_title')[0]!='' )?get_post_meta($prod_id,'slang_title')[0]:$short_title;
 									$order_index++;
+									/*
+									 * Dettagli riga (note, modifiche, temperatura, opzioni,
+									 * varianti) per il riepilogo del tavolo e il conto: prima
+									 * si mostrava solo "Modifiche" e il resto andava perso.
+									 */
+									$row_details = array();
+									if ( '' !== trim( (string) $modification ) ) {
+										$row_details[] = __( 'Modifiche', 'studio-immens-quick-order' ) . ': ' . $modification;
+									}
+									if ( '' !== trim( (string) $note ) ) {
+										$row_details[] = __( 'Note', 'studio-immens-quick-order' ) . ': ' . $note;
+									}
+									if ( '' !== trim( (string) $temperature ) ) {
+										$row_details[] = __( 'Temperatura', 'studio-immens-quick-order' ) . ': ' . $temperature;
+									}
+									if ( '' !== trim( (string) $options ) ) {
+										$row_details[] = __( 'Opzioni', 'studio-immens-quick-order' ) . ': ' . $options;
+									}
+									if ( ! empty( $variant ) && is_array( $variant ) ) {
+										$variant_parts = array();
+										foreach ( $variant as $vk => $vv ) {
+											$variant_parts[] = $vk . ': ' . $vv;
+										}
+										$row_details[] = __( 'Variante', 'studio-immens-quick-order' ) . ': ' . implode( ', ', $variant_parts );
+									}
+
 									$style = '';
-										if ( SIQOcheck($temperature) || SIQOcheck($note) || SIQOcheck($modification) ) {
+										if ( ! empty( $row_details ) ) {
 											$style = 'background-color:var(--siqo-modified);';
 										}
 										?>
@@ -5151,8 +5178,12 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 											<div class="FO_prod_name_manage fo_text_fix">
 												<?php echo esc_attr($slang_title);?>
 											</div>
-											<?php if ( $modification !== '' ) : ?>
-												<div class="siqo-row-item-note"><?php echo esc_html( $modification ); ?></div>
+											<?php if ( ! empty( $row_details ) ) : ?>
+												<div class="siqo-row-item-note">
+													<?php foreach ( $row_details as $row_detail ) : ?>
+														<span class="siqo-row-item-detail"><?php echo esc_html( $row_detail ); ?></span>
+													<?php endforeach; ?>
+												</div>
 											<?php endif; ?>
 											<div class="FO_prod_img" style="border-radius:5px;">
 												<?php echo wp_kses_post($product->get_image());?>
@@ -5170,6 +5201,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 
 											<input fo_tab_target="note" type="hidden" name="[<?php echo esc_attr($meta_index);?>][note][<?php echo esc_attr($prod_id);?>]" value="<?php echo esc_attr($note);?>">
 											<input fo_tab_target="item_note" type="hidden" name="[<?php echo esc_attr($meta_index);?>][item_note][<?php echo esc_attr($prod_id);?>]" value="<?php echo esc_attr($modification);?>">
+											<input fo_tab_target="options" type="hidden" name="[<?php echo esc_attr($meta_index);?>][Options][<?php echo esc_attr($prod_id);?>]" value="<?php echo esc_attr( implode( ',', (array) ( isset( $meta_value['options'] ) ? $meta_value['options'] : array() ) ) );?>">
 											<?php
 								// SIQO_debug($meta_data);
 								// SIQO_debug($meta_array);
@@ -5184,11 +5216,33 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 									$fee_name = $item_fee->get_name();
 									$fee_total = $item_fee->get_total();
 									$abs_total = floatval($abs_total) + floatval($fee_total);
+									/*
+									 * Gli articoli flash sono fee Woocommerce: note e
+									 * modifiche stanno sulla singola fee, non nelle meta
+									 * `prod-*`. Prima non venivano lette, quindi il conto
+									 * del tavolo le perdeva.
+									 */
+									$fee_note = trim( (string) $item_fee->get_meta( '_siqo_item_note' ) );
+									$fee_mod  = trim( (string) $item_fee->get_meta( '_siqo_item_modification' ) );
+									$fee_details = array();
+									if ( '' !== $fee_mod ) {
+										$fee_details[] = __( 'Modifiche', 'studio-immens-quick-order' ) . ': ' . $fee_mod;
+									}
+									if ( '' !== $fee_note ) {
+										$fee_details[] = __( 'Note', 'studio-immens-quick-order' ) . ': ' . $fee_note;
+									}
 								?>
 									<div class="fo_tab_prod fo_story relative" foprodid="<?php echo esc_attr($fee_name);?>" foprodtot="<?php echo esc_attr($fee_total);?>" onclick="SIQO_filter_tab_variant(this,<?php echo "'".esc_attr($fee_name)."'"; ?>)" fo_index="<?php echo esc_attr($order_index);?>" fo_index_story="<?php echo esc_attr($story_v);?>" fo_modificable="false" fo_type="story" fotableid="<?php echo esc_attr($tavolo->ID);?>">
 										<div class="FO_prod_name_manage fo_text_fix">
 											<?php echo esc_attr($fee_name);?>
 										</div>
+										<?php if ( ! empty( $fee_details ) ) : ?>
+											<div class="siqo-row-item-note">
+												<?php foreach ( $fee_details as $fee_detail ) : ?>
+													<span class="siqo-row-item-detail"><?php echo esc_html( $fee_detail ); ?></span>
+												<?php endforeach; ?>
+											</div>
+										<?php endif; ?>
 										<div class="FO_prod_img" style="border-radius:5px;">
 											<img width="300" height="300" src="<?php echo esc_url(wc_placeholder_img_src( 300 )); ?>"><?php  ?>
 										</div>
@@ -5196,7 +5250,8 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 										<input fo_tab_target="qty" type="hidden" name="[<?php echo esc_attr($f_i);?>][qty][<?php echo esc_attr($fee_name);?>]" value="1">
 										<input fo_tab_target="siqo_ingredients" type="hidden" name="[<?php echo esc_attr($f_i);?>][Ingredienti][<?php echo esc_attr($fee_name);?>]" value="">
 										<input fo_tab_target="price" type="hidden" name="[<?php echo esc_attr($f_i);?>][price][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr($fee_total);?>">
-										<input fo_tab_target="note" type="hidden" name="[<?php echo esc_attr($f_i);?>][note][<?php echo esc_attr($fee_name);?>]" value="">
+										<input fo_tab_target="note" type="hidden" name="[<?php echo esc_attr($f_i);?>][note][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_note );?>">
+										<input fo_tab_target="item_note" type="hidden" name="[<?php echo esc_attr($f_i);?>][item_note][<?php echo esc_attr($fee_name);?>]" value="<?php echo esc_attr( $fee_mod );?>">
 									</div>
 								<?php $f_i++; } ?>
 							<?php } ?>
@@ -5334,7 +5389,8 @@ JS
 												$attr_options[] = array(
 													'value' => $term->slug,
 													'label' => $term->name,
-													'price_to_add' => siqo_get_string_between( $term->description, '[', ']' ),
+													/* Supplemento del termine (campo dedicato, con fallback sul vecchio "[0.10]"). */
+													'price_to_add' => class_exists( 'SIQO_Term_Surcharge' ) ? SIQO_Term_Surcharge::get_for_term( $term ) : siqo_get_string_between( $term->description, '[', ']' ),
 												);
 											}
 										}
@@ -5390,9 +5446,11 @@ JS
 						<div class="FO_flash_tab_quick_options" style="display:none;" foprodidtarget="<?php echo esc_attr($product->get_id());?>" fo_modificable="true">
 							<div class="fovariant fovariant_fix">
 								<strong style="flex-basis:100%;"><?php esc_html_e('Opzioni rapide','studio-immens-quick-order');?></strong>
-								<?php foreach ( $quick_options as $term ) { ?>
-									<div class="fo_button_thin" fo_prod_id="<?php echo esc_attr($product->get_id());?>" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){var q=jQuery(this).find('input');q.prop('checked', ! q.prop('checked'));siqo_tab_parse_option(q);}"><?php echo esc_html( $term->name );?>
-										<input name="[Options][<?php echo esc_attr($product->get_id());?>][]" type="checkbox" value="<?php echo esc_attr( $term->slug );?>">
+								<?php foreach ( $quick_options as $term ) {
+									$option_surcharge = class_exists( 'SIQO_Term_Surcharge' ) ? SIQO_Term_Surcharge::get_for_term( $term ) : 0.0;
+									?>
+									<div class="fo_button_thin" fo_prod_id="<?php echo esc_attr($product->get_id());?>" fo_price_to_add="<?php echo esc_attr( $option_surcharge ); ?>" onclick="if (jQuery('.fo_target_qty_prod').attr('fo_modificable') == 'true' ){var q=jQuery(this).find('input');q.prop('checked', ! q.prop('checked'));siqo_tab_parse_option(q);}"><?php echo esc_html( $term->name );?>
+										<input name="[Options][<?php echo esc_attr($product->get_id());?>][]" type="checkbox" value="<?php echo esc_attr( $term->slug );?>" priceadded="<?php echo esc_attr( $option_surcharge ); ?>">
 									</div>
 								<?php } ?>
 							</div>
@@ -7392,6 +7450,20 @@ function SIQO_extract_meta_object( $meta ){
 				$array[$index]['variant'][substr((string)$value->meta_key,strpos((string)$value->meta_key,'variant-')+8)] = substr($value->meta_value,strpos($value->meta_value,'| ')+2);
 	//[substr((string)$value->meta_key,strpos((string)$value->meta_key,'prod-')+5,strpos((string)$value->meta_key,'_variant')-8)]
 			}
+			/*
+			 * Opzioni rapide: meta `prod-{id}_option-{slug}` con valore
+			 * "Nome | slug". Servono nel riepilogo del tavolo e nel conto.
+			 */
+			if ( siqo_str_contains( (string)$value->meta_key, '_option-' ) ) {
+				$opt_name = (string) $value->meta_value;
+				$opt_pos  = strpos( $opt_name, ' | ' );
+				if ( false !== $opt_pos ) {
+					$opt_name = substr( $opt_name, 0, $opt_pos );
+				}
+				if ( '' !== trim( $opt_name ) ) {
+					$array[$index]['options'][] = $opt_name;
+				}
+			}
 			if ( siqo_str_contains( (string)$value->meta_key, 'price' ) ) {
 				$array[$index]['total'] = $value->meta_value;
 			}
@@ -7432,6 +7504,16 @@ function SIQO_extract_meta_array( $meta ){
 			}
 			if ( siqo_str_contains( (string)$key, 'variant' ) ) {
 				$array[$index]['variant'][substr((string)$key,strpos((string)$key,'variant-')+8)] = substr($value[0],strpos($value[0],'| ')+2);
+			}
+			if ( siqo_str_contains( (string)$key, '_option-' ) ) {
+				$opt_name = (string) $value[0];
+				$opt_pos  = strpos( $opt_name, ' | ' );
+				if ( false !== $opt_pos ) {
+					$opt_name = substr( $opt_name, 0, $opt_pos );
+				}
+				if ( '' !== trim( $opt_name ) ) {
+					$array[$index]['options'][] = $opt_name;
+				}
 			}
 			if ( siqo_str_contains( (string)$key, 'price' ) ) {
 				$array[$index]['total'] = $value[0];

@@ -1482,13 +1482,18 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	optPanel.show();
 
 //nome articolo (solo articoli flash: Special/Bar/Bevande…)
-	var isGeneric = jQuery(input).attr('fo_special') == 'Special';
+	/*
+	 * Il campo "Nome articolo" serve solo agli articoli generici del tastierino.
+	 * Prima lo si mostrava in base a `fo_special == 'Special'`, ma è un
+	 * attributo fragile (Sconto lo usa per altro e i cloni possono ereditarlo).
+	 * La condizione vera è: la riga ha il campo nascosto `generic_name`.
+	 */
+	var $genericName = jQuery(input).find('[fo_tab_target="generic_name"]');
+	var isGeneric = $genericName.length > 0;
 	jQuery('.FO_flash_tab_generic_name').toggle(isGeneric);
-	if (isGeneric) {
-		jQuery('.fo_target_generic_name')
-			.val( jQuery(input).find('[fo_tab_target="generic_name"]').val() || '' )
-			.attr('fo_modificable', jQuery(input).attr('fo_modificable'));
-	}
+	jQuery('.fo_target_generic_name')
+		.val( isGeneric ? ( $genericName.val() || '' ) : '' )
+		.attr('fo_modificable', jQuery(input).attr('fo_modificable'));
 
 	if ( jQuery(input).attr('fo_type') == 'new' ) {
 		siqo_tab_add_product_to_order();
@@ -1628,21 +1633,32 @@ function siqo_tab_parse_qty( input ){
 	SIQO_calc_totals();
 }
 
+/*
+ * Note e modifiche.
+ *
+ * Prima gli articoli flash (Special/Bar/Bevande) venivano SALTATI di proposito
+ * (`fo_special == 'Special'`): il testo scritto dall'operatore non finiva mai
+ * nell'input nascosto, quindi non arrivava né nel riepilogo né in comanda.
+ * Adesso si scrive ogni volta che la riga ha davvero quel campo: la presenza
+ * dell'input è l'unica condizione che conta, non il tipo di articolo.
+ */
 function siqo_tab_parse_note( input ){
 	var prod = jQuery('.fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
-	if ( jQuery(prod).attr('fo_modificable') == 'true' ) {
-		if ( prod.attr('fo_special') != 'Special' &&  prod.attr('fo_special') != 'Sconto' ) {
-			prod.find('input[fo_tab_target="note"]').val(jQuery(input).val());
-		}
+	if ( jQuery(prod).attr('fo_modificable') != 'true' ) { return; }
+
+	var $target = prod.find('input[fo_tab_target="note"]');
+	if ( $target.length ) {
+		$target.val( jQuery(input).val() );
 	}
 }
 
 function siqo_tab_parse_item_note( input ){
 	var prod = jQuery('.fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
-	if ( jQuery(prod).attr('fo_modificable') == 'true' ) {
-		if ( prod.attr('fo_special') != 'Special' &&  prod.attr('fo_special') != 'Sconto' ) {
-			prod.find('input[fo_tab_target="item_note"]').val(jQuery(input).val());
-		}
+	if ( jQuery(prod).attr('fo_modificable') != 'true' ) { return; }
+
+	var $target = prod.find('input[fo_tab_target="item_note"]');
+	if ( $target.length ) {
+		$target.val( jQuery(input).val() );
 	}
 }
 
@@ -1724,6 +1740,55 @@ function siqo_tab_parse_generic_name( input ){
 }
 
 /*
+ * Ricalcola il prezzo di una riga: prezzo base + supplementi di varianti e
+ * opzioni rapide selezionate.
+ *
+ * Il supplemento arriva dal campo "Supplemento (€)" del termine di tassonomia
+ * (term meta `siqo_price_surcharge`) e finisce nell'attributo `priceadded`
+ * dell'input. Prima veniva sommato solo per le varianti; le opzioni rapide
+ * venivano registrate ma non incidevano sul prezzo.
+ */
+function siqo_get_options_surcharge( prodId ) {
+	var sum = 0;
+
+	jQuery('.FO_flash_tab_quick_options[foprodidtarget="'+prodId+'"] input[type="checkbox"]:checked').each(function () {
+		var v = parseFloat( jQuery(this).attr('priceadded') );
+		if ( ! isNaN( v ) ) {
+			sum += v;
+		}
+	});
+
+	return sum;
+}
+
+function siqo_recalc_product_price( prod ) {
+	var $price = prod.find('input[fo_tab_target="price"]');
+	var prodId = prod.attr('foprodid') || jQuery('.fo_actual_prod').text();
+	var base = parseFloat( $price.attr('regularPrice') );
+
+	if ( isNaN( base ) ) {
+		base = parseFloat( $price.val() ) || 0;
+	}
+
+	var extra = 0;
+
+	prod.find('input[fo_tab_target="variante"]').each(function () {
+		var v = parseFloat( jQuery(this).attr('priceadded') );
+		if ( ! isNaN( v ) ) {
+			extra += v;
+		}
+	});
+
+	extra += siqo_get_options_surcharge( prodId );
+
+	var finalPrice = ( base + extra ).toFixed( 2 );
+
+	$price.val( finalPrice );
+	jQuery('.fo_tab_price').text( finalPrice );
+	jQuery('.fo_tab_reset_price').attr( 'fovalue', finalPrice );
+}
+
+/*
  * Opzioni rapide: selezione multipla. Lo stato finisce nell'hidden `options`
  * della card come lista di slug separati da virgola; il server lo trasforma in
  * meta dell'ordine con la stessa forma delle varianti, così compare da solo su
@@ -1739,31 +1804,28 @@ function siqo_tab_parse_option( input ){
 		.map(function(){ return jQuery(this).val(); }).get();
 
 	prod.find('input[fo_tab_target="options"]').val(chosen.join(','));
-	jQuery(input).closest('.fo_button_thin').toggleClass('is-selected', jQuery(input).prop('checked'));
+
+	var checked = jQuery(input).prop('checked');
+	jQuery(input).closest('.fo_button_thin').toggleClass('is-selected', checked);
+
+	/* Solo le opzioni spuntate pesano sul prezzo. */
+	jQuery(input).attr(
+		'priceadded',
+		checked ? ( jQuery(input).closest('.fo_button_thin').attr('fo_price_to_add') || 0 ) : 0
+	);
+
+	siqo_recalc_product_price( prod );
 }
 
 function siqo_tab_parse_variant( input ){
 	var prod = jQuery('.fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
 
 	if ( prod.attr('fo_modificable') == 'true' ) {
-		var price = parseFloat(prod.find('input[fo_tab_target="price"]').attr('regularPrice')).toFixed(2);
-		var finalPrice = price;
-		var priceToAdd = 0.00;
 	//variant --------------------------------
 		prod.find('input[fo_tab_target="variante"][fovariant="'+jQuery(input).attr('fovariant')+'"]').val(jQuery(input).val());
-		var variVal = prod.find('input[fo_tab_target="variante"][fovariant="'+jQuery(input).attr('fovariant')+'"]').val();
 		prod.find('input[fo_tab_target="variante"][fovariant="'+jQuery(input).attr('fovariant')+'"]').attr('priceadded',jQuery(input).parent().attr('fo_price_to_add'));
 	//price ----------------------------------
-		prod.find('input[fo_tab_target="variante"]').each(function(i,e){
-			if ( jQuery(e).attr('priceadded') != null && jQuery(e).attr('priceadded') != '' ) {
-				priceToAdd = parseFloat( parseFloat(priceToAdd)+parseFloat( jQuery(e).attr('priceadded') ) ).toFixed(2);
-			}
-		});
-		finalPrice = parseFloat(  parseFloat(price)+parseFloat(priceToAdd) ).toFixed(2);
-		jQuery('.fo_tab_price').text( parseFloat(finalPrice).toFixed(2) );
-		jQuery('.fo_tab_reset_price').attr('fovalue', parseFloat(finalPrice).toFixed(2) );
-
-		prod.find('input[fo_tab_target="price"]').val(parseFloat(finalPrice).toFixed(2));
+		siqo_recalc_product_price( prod );
 	}
 }
 
@@ -2594,6 +2656,46 @@ var pay_items_count = 0;
 		item_clone.attr('style', '');
 		item_clone.removeAttr('onclick');
 		item_clone.find('.fo_pay_line_qty, .fo_pay_line_price, .siqo-pay-line-remove').remove();
+		/* Il vecchio dettaglio (solo "Modifiche") viene ricostruito qui sotto completo. */
+		item_clone.find('.siqo-row-item-note, .siqo-pay-line-details').remove();
+
+		/*
+		 * Dettagli dell'articolo nel conto del tavolo.
+		 *
+		 * Prima il "Paga tavolo" mostrava solo nome, quantità e prezzo: note,
+		 * modifiche, temperatura, opzioni e varianti esistevano negli input
+		 * nascosti ma non venivano mai letti. Ora l'operatore vede tutto quello
+		 * che è stato ordinato, senza dover aprire l'ordine riga per riga.
+		 */
+		var dettagli = [];
+		var payMod = jQuery.trim( String( jQuery( source ).find('[fo_tab_target="item_note"]').first().val() || '' ) );
+		if ( payMod !== '' ) { dettagli.push( 'Modifiche: ' + payMod ); }
+
+		var payNote = jQuery.trim( String( jQuery( source ).find('[fo_tab_target="note"]').first().val() || '' ) );
+		if ( payNote !== '' ) { dettagli.push( 'Note: ' + payNote ); }
+
+		var payTemp = jQuery.trim( String( jQuery( source ).find('[fo_tab_target="Temperature"]').first().val() || '' ) );
+		if ( payTemp !== '' ) { dettagli.push( 'Temperatura: ' + payTemp ); }
+
+		var payOptions = jQuery.trim( String( jQuery( source ).find('[fo_tab_target="options"]').first().val() || '' ) );
+		if ( payOptions !== '' ) { dettagli.push( 'Opzioni: ' + payOptions.split(',').join(', ') ); }
+
+		var payVariants = [];
+		jQuery( source ).find('[fo_tab_target="variante"]').each(function () {
+			var v = jQuery.trim( String( jQuery( this ).val() || '' ) );
+			if ( v !== '' ) {
+				payVariants.push( v.replace(' | ', ': ') );
+			}
+		});
+		if ( payVariants.length ) { dettagli.push( 'Variante: ' + payVariants.join(', ') ); }
+
+		if ( dettagli.length ) {
+			var $details = jQuery('<div class="siqo-pay-line-details"></div>');
+			dettagli.forEach(function ( riga ) {
+				jQuery('<span class="siqo-pay-line-detail"></span>').text( riga ).appendTo( $details );
+			});
+			item_clone.append( $details );
+		}
 
 		item_clone.append( '<span class="fo_pay_line_qty">\u00d7' + item_qty + '</span>' );
 		item_clone.append( '<span class="fo_pay_line_price">' + item_line_total.toFixed( 2 ) + '</span>' );

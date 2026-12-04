@@ -3726,11 +3726,21 @@ body.siqo-story-open {
 }
 
 #SIQO_Front_Content .fo_story .siqo-row-item-note {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     margin: 2px 0 0;
     color: var(--siqo-terracotta);
     font-size: 10px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.25;
+    white-space: normal;
+}
+
+#SIQO_Front_Content .fo_story .siqo-row-item-detail {
+    display: block;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 #SIQO_Front_Content .fo_tab_prod_story {
@@ -4620,6 +4630,42 @@ body.siqo-story-open {
     font-size: 16px;
     width: 16px;
     height: 16px;
+}
+
+/*
+ * Dettagli dell'articolo nel conto ("Paga tavolo").
+ *
+ * Note, modifiche, temperatura, opzioni e varianti devono restare leggibili:
+ * sono ciò che l'operatore deve vedere prima di incassare. Vanno sotto la riga,
+ * a piena larghezza, e a capo invece che troncati.
+ */
+.FO_flash_tab_order_pay_container .fo_list_items > .fo_tab_prod {
+    grid-template-rows: auto auto auto;
+}
+
+.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-line-details {
+    display: flex;
+    grid-column: 2 / -1;
+    grid-row: 3;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    min-width: 0;
+    margin-top: 3px;
+    padding-left: 8px;
+    border-left: 2px solid rgba(166, 70, 47, 0.35);
+    color: var(--siqo-terracotta);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-line-detail {
+    display: block;
+    margin: 0;
+    padding: 1px 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
 }
 
 /* Il pulsante "Paga tavolo" DENTRO il pannello paga deve essere sempre visibile.
