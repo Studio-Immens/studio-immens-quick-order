@@ -261,7 +261,10 @@ class SIQO_Documents {
 			foreach ( $order->get_items( 'line_item' ) as $item ) {
 				$qty        = (int) $item->get_quantity();
 				$line_total = (float) $item->get_total() + (float) $item->get_total_tax();
-				$meta       = trim( wp_strip_all_tags( wc_display_item_meta( $item, array( 'echo' => false, 'separator' => ', ', 'before' => '', 'after' => '' ) ) ) );
+				$detail_parts = function_exists( 'siqo_get_order_item_details' )
+					? siqo_get_order_item_details( $order, $item )
+					: array();
+				$meta = implode( ' · ', $detail_parts );
 
 				$subtotal += (float) $item->get_subtotal() + (float) $item->get_subtotal_tax();
 				$items[]   = array(
@@ -275,9 +278,15 @@ class SIQO_Documents {
 
 			foreach ( $order->get_items( 'fee' ) as $fee ) {
 				$fee_total = (float) $fee->get_total() + (float) $fee->get_total_tax();
+				$fee_qty   = function_exists( 'siqo_get_fee_qty' ) ? siqo_get_fee_qty( $fee ) : 1;
+				$fee_parts = function_exists( 'siqo_get_order_item_details' )
+					? siqo_get_order_item_details( $order, null, $fee )
+					: array();
 				$fees[]    = array(
 					'name'  => $fee->get_name(),
+					'qty'   => $fee_qty,
 					'total' => $fee_total,
+					'meta'  => implode( ' · ', $fee_parts ),
 				);
 				$fees_total += $fee_total;
 			}
@@ -415,7 +424,8 @@ siqo_print_inline_style_tag( str_replace( array( '__PAPER__', '__WIDTH__' ), arr
 			<div class="total-row is-discount"><span><?php esc_html_e( 'Sconti', 'studio-immens-quick-order' ); ?></span><span>-<?php echo wp_kses_post( wc_price( $data['discount'] ) ); ?></span></div>
 		<?php endif; ?>
 		<?php foreach ( $data['fees'] as $fee ) : ?>
-			<div class="total-row"><span><?php echo esc_html( $fee['name'] ); ?></span><span><?php echo wp_kses_post( wc_price( $fee['total'] ) ); ?></span></div>
+			<div class="total-row"><span><?php echo esc_html( $fee['name'] . ' × ' . (int) $fee['qty'] ); ?></span><span><?php echo wp_kses_post( wc_price( $fee['total'] ) ); ?></span></div>
+			<?php if ( ! empty( $fee['meta'] ) ) : ?><div class="item-meta"><?php echo esc_html( $fee['meta'] ); ?></div><?php endif; ?>
 		<?php endforeach; ?>
 		<?php if ( $data['shipping'] > 0 ) : ?>
 			<div class="total-row"><span><?php esc_html_e( 'Spedizione', 'studio-immens-quick-order' ); ?></span><span><?php echo wp_kses_post( wc_price( $data['shipping'] ) ); ?></span></div>
@@ -490,7 +500,14 @@ siqo_print_inline_style_tag( str_replace( array( '__PAPER__', '__WIDTH__' ), arr
 			$lines[] = self::line( __( 'Sconti', 'studio-immens-quick-order' ), '-' . self::money( $data['discount'] ), $width );
 		}
 		foreach ( $data['fees'] as $fee ) {
-			$lines[] = self::line( self::ascii( $fee['name'] ), self::money( $fee['total'] ), $width );
+			$fee_left = self::ascii( $fee['name'] ) . ' x' . (int) $fee['qty'];
+			$fee_rows = explode( "\n", wordwrap( $fee_left, $width - 10, "\n", true ) );
+			foreach ( $fee_rows as $index => $fee_row ) {
+				$lines[] = self::line( $fee_row, 0 === $index ? self::money( $fee['total'] ) : '', $width );
+			}
+			if ( ! empty( $fee['meta'] ) ) {
+				$lines[] = '  ' . self::ascii( $fee['meta'] );
+			}
 		}
 		if ( $data['shipping'] > 0 ) {
 			$lines[] = self::line( __( 'Spedizione', 'studio-immens-quick-order' ), self::money( $data['shipping'] ), $width );

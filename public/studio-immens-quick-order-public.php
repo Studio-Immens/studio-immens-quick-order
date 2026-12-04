@@ -7622,6 +7622,143 @@ function SIQO_extract_meta_array( $meta ){
 }
 
 
+if ( ! function_exists( 'siqo_get_fee_qty' ) ) {
+	/**
+	 * Quantità di un articolo flash (fee), con fallback a 1.
+	 *
+	 * @param WC_Order_Item_Fee $fee Fee.
+	 * @return int
+	 */
+	function siqo_get_fee_qty( $fee ) {
+		if ( ! $fee instanceof WC_Order_Item_Fee ) {
+			return 1;
+		}
+		$qty = (int) $fee->get_meta( '_siqo_item_qty' );
+		return $qty > 0 ? $qty : 1;
+	}
+}
+
+if ( ! function_exists( 'siqo_get_order_item_details' ) ) {
+	/**
+	 * Tutti i dettagli di una riga d'ordine, pronti per le stampe.
+	 *
+	 * Unisce:
+	 *  - meta WooCommerce formattate (attributi variante, add-on);
+	 *  - meta del plugin salvate sull'ordine per posizione
+	 *    (varianti, temperatura, opzioni, note, modifiche);
+	 *  - meta della singola riga (`_siqo_item_note`, `_siqo_item_modification`);
+	 *  - per le fee flash, note e modifiche salvate sulla fee.
+	 *
+	 * @param WC_Order                $order Ordine.
+	 * @param WC_Order_Item|null      $item  Riga prodotto.
+	 * @param WC_Order_Item_Fee|null  $fee   Fee flash.
+	 * @return string[]
+	 */
+	function siqo_get_order_item_details( $order, $item = null, $fee = null ) {
+		static $rows_cache = array();
+		static $used       = array();
+
+		$parts = array();
+
+		if ( ! $order instanceof WC_Order ) {
+			return $parts;
+		}
+
+		$order_id = $order->get_id();
+
+		if ( $item instanceof WC_Order_Item ) {
+			$variation_id = (int) $item->get_variation_id();
+			$product_id   = $variation_id ? $variation_id : (int) $item->get_product_id();
+			$parent_id    = (int) $item->get_product_id();
+			$qty          = (int) $item->get_quantity();
+
+			if ( function_exists( 'wc_display_item_meta' ) ) {
+				$meta = trim(
+					wp_strip_all_tags(
+						wc_display_item_meta(
+							$item,
+							array(
+								'echo'      => false,
+								'separator' => ' | ',
+								'before'    => '',
+								'after'     => '',
+							)
+						)
+					)
+				);
+				if ( '' !== $meta ) {
+					$parts[] = $meta;
+				}
+			}
+
+			if ( function_exists( 'SIQO_extract_meta_object' ) && function_exists( 'SIQO_get_all_order_meta' ) ) {
+				if ( ! isset( $rows_cache[ $order_id ] ) ) {
+					$rows_cache[ $order_id ] = SIQO_extract_meta_object( SIQO_get_all_order_meta( $order_id ) );
+					$used[ $order_id ]       = array();
+				}
+
+				foreach ( (array) $rows_cache[ $order_id ] as $row_index => $row ) {
+					if ( isset( $used[ $order_id ][ $row_index ] ) ) {
+						continue;
+					}
+					if ( ! isset( $row['id'] ) || ( (int) $row['id'] !== $product_id && (int) $row['id'] !== $parent_id ) ) {
+						continue;
+					}
+					if ( isset( $row['qty'] ) && (int) $row['qty'] !== $qty ) {
+						continue;
+					}
+
+					$used[ $order_id ][ $row_index ] = true;
+
+					if ( ! empty( $row['variant'] ) && is_array( $row['variant'] ) ) {
+						foreach ( $row['variant'] as $variant_key => $variant_value ) {
+							if ( '' !== trim( (string) $variant_value ) ) {
+								$parts[] = 'Variante ' . $variant_key . ': ' . $variant_value;
+							}
+						}
+					}
+					if ( ! empty( $row['siqo_temperatures'] ) ) {
+						$parts[] = 'Temperatura: ' . $row['siqo_temperatures'];
+					}
+					if ( ! empty( $row['options'] ) ) {
+						$parts[] = 'Opzioni: ' . implode( ', ', (array) $row['options'] );
+					}
+					if ( ! empty( $row['note'] ) ) {
+						$parts[] = 'Note: ' . $row['note'];
+					}
+					if ( ! empty( $row['modification'] ) ) {
+						$parts[] = 'Modifiche: ' . $row['modification'];
+					}
+					break;
+				}
+			}
+
+			$item_note = trim( (string) $item->get_meta( '_siqo_item_note' ) );
+			if ( '' !== $item_note ) {
+				$parts[] = 'Note: ' . $item_note;
+			}
+			$item_mod = trim( (string) $item->get_meta( '_siqo_item_modification' ) );
+			if ( '' !== $item_mod ) {
+				$parts[] = 'Modifiche: ' . $item_mod;
+			}
+		}
+
+		if ( $fee instanceof WC_Order_Item_Fee ) {
+			$fee_note = trim( (string) $fee->get_meta( '_siqo_item_note' ) );
+			if ( '' !== $fee_note ) {
+				$parts[] = 'Note: ' . $fee_note;
+			}
+			$fee_mod = trim( (string) $fee->get_meta( '_siqo_item_modification' ) );
+			if ( '' !== $fee_mod ) {
+				$parts[] = 'Modifiche: ' . $fee_mod;
+			}
+		}
+
+		return array_values( array_unique( array_filter( $parts ) ) );
+	}
+}
+
+
 function SIQO_get_product_image_and_ingredient( $order_id ){
 	$order = new WC_Order($order_id);
 	$meta_data = SIQO_get_order_meta_array( $order );
