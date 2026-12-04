@@ -1617,6 +1617,14 @@ function siqo_tab_parse_price( input ){
 		if ( prod.attr('fo_special') == 'Special' ) {
 			prod.find('input[fo_tab_target="id"]').val(DisplayValue);
 		}
+		/*
+		 * Il prezzo è cambiato: va ricalcolato subito il totale del pannello.
+		 * Il riepilogo riga per riga lo aggiorna `scheduleCartRefresh()` in
+		 * siqo-operator.js (label quantità × prezzo).
+		 */
+		if ( typeof SIQO_calc_totals === 'function' ) {
+			SIQO_calc_totals();
+		}
 	}
 }
 

@@ -802,11 +802,16 @@
          * Ogni modifica deve comparire SUBITO nel riepilogo.
          *
          * Prima solo "Modifiche" innescava un refresh: aggiungendo note,
-         * temperatura, opzioni rapide o una variante il carrello restava
-         * fermo e il dettaglio appariva solo al prodotto successivo (era
-         * quello a far ripartire updateCartRows).
+         * temperatura, opzioni rapide, prezzo, quantità o una variante il
+         * carrello restava fermo e il dettaglio appariva solo al prodotto
+         * successivo (era quello a far ripartire updateCartRows).
+         *
+         * Prezzo e quantità sono i più visibili: la riga mostra
+         * "2× · €5,00" tramite data-qty-label/data-price-label, che vengono
+         * scritti solo da updateCartRows(). Senza questo refresh il prezzo
+         * modificato restava vecchio anche nel conto del "Paga tavolo".
          */
-        ['siqo_tab_parse_note', 'siqo_tab_parse_temp', 'siqo_tab_parse_option', 'siqo_tab_parse_variant'].forEach(function (fn) {
+        ['siqo_tab_parse_note', 'siqo_tab_parse_temp', 'siqo_tab_parse_option', 'siqo_tab_parse_variant', 'siqo_tab_parse_price', 'siqo_tab_parse_qty'].forEach(function (fn) {
             wrapGlobal(fn, null, function () {
                 scheduleCartRefresh();
             });
