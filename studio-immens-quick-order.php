@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * Plugin Name:       Studio Immens Quick Order
  * Plugin URI:        https://github.com/Studio-Immens/studio-immens-quick-order
  * Description:       Manage restaurant orders, tables, kitchen stations, QR menus and table sessions from WooCommerce.
- * Version:           1.2.40
+ * Version:           1.2.41
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Studio Immens
@@ -44,7 +44,7 @@ define( 'SIQO_PLUGIN_FILE', __FILE__ );
  * Currently plugin version.
  * Start at version 1.0.0
  */
-define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.40' );
+define( 'STUDIO_IMMENS_QUICK_ORDER_VERSION', '1.2.41' );
 
 /**
  * Currently database version for siqo_meta table.
@@ -115,11 +115,12 @@ if ( ! function_exists( 'siqo_allowed_html' ) ) {
 			'title' => true,
 			'role'  => true,
 			'aria-*' => true,
+			'aria-invalid' => true,
 			'data-*' => true,
 		);
 		$allowed['form']     = array_merge( $common, array( 'method' => true, 'action' => true, 'enctype' => true, 'novalidate' => true ) );
-		$allowed['input']    = array_merge( $common, array( 'type' => true, 'name' => true, 'value' => true, 'placeholder' => true, 'checked' => true, 'disabled' => true, 'required' => true, 'readonly' => true, 'min' => true, 'max' => true, 'step' => true, 'autocomplete' => true, 'inputmode' => true, 'pattern' => true, 'accept' => true, 'multiple' => true ) );
-		$allowed['select']   = array_merge( $common, array( 'name' => true, 'disabled' => true, 'required' => true ) );
+		$allowed['input']    = array_merge( $common, array( 'aria-invalid' => true, 'type' => true, 'name' => true, 'value' => true, 'placeholder' => true, 'checked' => true, 'disabled' => true, 'required' => true, 'readonly' => true, 'min' => true, 'max' => true, 'step' => true, 'autocomplete' => true, 'inputmode' => true, 'pattern' => true, 'accept' => true, 'multiple' => true ) );
+		$allowed['select']   = array_merge( $common, array( 'aria-invalid' => true, 'name' => true, 'disabled' => true, 'required' => true ) );
 		$allowed['option']   = array_merge( $common, array( 'value' => true, 'selected' => true, 'disabled' => true ) );
 		$allowed['textarea'] = array_merge( $common, array( 'name' => true, 'rows' => true, 'cols' => true, 'placeholder' => true, 'required' => true, 'readonly' => true ) );
 		$allowed['label']    = array_merge( $common, array( 'for' => true ) );
