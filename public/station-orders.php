@@ -410,6 +410,15 @@ function siqo_station_orders_render( $embedded = false ) {
 	$saved_audio  = basename( (string) SIQO_get_meta( 'siqo_notify_audio' ) );
 	$default_sound = isset( $sounds[ $saved_audio ] ) ? $saved_audio : 'siqo-chime-soft.mp3';
 
+	if ( function_exists( 'siqo_add_inline_css' ) ) {
+		/*
+		 * Il tema mostra un pulsante flottante "torna su" in basso a destra:
+		 * su questa pagina copre i pulsanti delle card e finisce anche nella
+		 * stampa. Qui non serve.
+		 */
+		siqo_add_inline_css( '#eltdf-back-to-top, .eltdf-back-to-top, #back-to-top, .back-to-top { display:none!important; }' );
+	}
+
 	ob_start();
 	if ( ! $embedded ) {
 		echo '<div id="siqo-app" class="siqo-app siqo-app-staff siqo-station-app" data-theme="dark">';

@@ -1541,3 +1541,45 @@
         padding: 14px;
     }
 }
+
+/* ---------- stampa pulita della pagina Reparti ---------- */
+@media print {
+    #siqo-app .siqo-app-header,
+    #siqo-app .siqo-app-footer,
+    #siqo-station-orders .siqo-station-head-actions,
+    #siqo-station-orders .siqo-station-tabs,
+    #siqo-station-orders .siqo-ticket-actions,
+    #siqo-station-orders .siqo-order-details-button,
+    #siqo-station-orders .siqo-station-actions,
+    #siqo-station-orders .siqo-order-approval,
+    #siqo-station-orders .siqo-order-station-actions,
+    #siqo-station-orders .siqo-order-serve-all,
+    #siqo-station-orders .siqo-sheet-backdrop,
+    #eltdf-back-to-top,
+    .eltdf-back-to-top,
+    #back-to-top,
+    .back-to-top {
+        display: none !important;
+    }
+
+    body,
+    #siqo-app,
+    #siqo-app .siqo-main,
+    #siqo-station-orders,
+    #siqo-station-orders .siqo-station-order {
+        background: #fff !important;
+        color: #000 !important;
+        box-shadow: none !important;
+    }
+
+    #siqo-station-orders .siqo-station-order {
+        break-inside: avoid;
+        border: 1px solid #999 !important;
+    }
+
+    #siqo-station-orders .siqo-station-list {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 10px !important;
+    }
+}
