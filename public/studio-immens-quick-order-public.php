@@ -3783,18 +3783,7 @@ $order->update_meta_data( 'foserialmap', sanitize_text_field( wp_json_encode( si
 			}
 
 			if (isset($item['prod_generic'])) {
-				foreach ( $item['prod_generic'] as $ind => $ele) {
-					$ind = sanitize_text_field( (string) $ind );
-					$ele = is_scalar( $ele ) ? sanitize_text_field( (string) $ele ) : '';
-					$info_string['prod_generic'][$ind] = $ele;
-					$order->update_meta_data( '{'.substr($pos,1).'}prod_generic-'.$ind, $ind.' | '.$ele );
-
-					$prod_generic_fee = new WC_Order_Item_Fee();
-					$prod_generic_fee->set_name($ind);
-				  	$prod_generic_fee->set_total( $ele );
-
-				  	$order->add_item($prod_generic_fee);
-				}
+				siqo_add_generic_fees( $order, $item['prod_generic'], $pos, $info_string );
 			}
 			$order->update_meta_data( '{'.substr($pos,1).'}info-', wp_json_encode($info_string) );
 		}
@@ -4060,6 +4049,83 @@ JS
 
 
 
+
+/**
+ * Aggiunge all'ordine gli articoli "generici" (Special, Bar, Bevande…).
+ *
+ * Il dato può arrivare in due forme, a seconda di come il browser serializza
+ * i campi del tastierino:
+ *
+ *   1. annidata, come si aspetta il codice storico:
+ *      ['Bar' => '3.00']
+ *   2. piatta, quando il nome del campo resta una stringa e PHP non lo annida:
+ *      ['[4][prod_generic][Bar]' => '3.00']
+ *
+ * La seconda era la causa per cui gli articoli flash a volte non arrivavano in
+ * cucina (o arrivavano con un nome sbagliato). Qui si normalizza tutto in
+ * coppie nome/prezzo prima di creare le fee.
+ *
+ * @param WC_Order $order Ordine in costruzione.
+ * @param array    $raw   Valore di $item['prod_generic'].
+ * @param string   $pos   Posizione della riga (es. "[4]").
+ * @param array    $info  Riferimento all'array info dell'ordine.
+ */
+function siqo_add_generic_fees( $order, $raw, $pos, &$info ) {
+	if ( ! is_array( $raw ) ) {
+		return;
+	}
+
+	$pairs = array();
+
+	foreach ( $raw as $key => $value ) {
+		$key = (string) $key;
+
+		/* Formato piatto: la chiave contiene ancora le parentesi. */
+		if ( false !== strpos( $key, '[' ) && preg_match( '/\[prod_generic\]\[([^\]]+)\]/', $key, $m ) ) {
+			$pairs[] = array( $m[1], is_scalar( $value ) ? (string) $value : '' );
+			continue;
+		}
+
+		/* Formato annidato: chiave = nome, valore = prezzo. */
+		$pairs[] = array( $key, is_scalar( $value ) ? (string) $value : '' );
+	}
+
+	foreach ( $pairs as $pair ) {
+		list( $nome, $prezzo ) = $pair;
+
+		$nome   = sanitize_text_field( $nome );
+		$prezzo = sanitize_text_field( $prezzo );
+
+		if ( '' === $nome ) {
+			continue;
+		}
+
+		/*
+		 * Nome della fee. Il vecchio codice creava "Bar4" (nome + posizione):
+		 * qui si toglie la sola cifra finale SOLO se il nome originale aveva un
+		 * formato "ParolaNumeri" senza spazi, per non rovinare nomi legittimi
+		 * come "Vino rosso 2".
+		 */
+		$nome_fee = $nome;
+		if ( preg_match( '/^[A-Za-zÀ-ÿ]+(\s?[A-Za-zÀ-ÿ]+)*\d+$/', $nome ) ) {
+			$nome_fee = preg_replace( '/\d+$/', '', $nome );
+			$nome_fee = trim( $nome_fee );
+		}
+		if ( '' === $nome_fee ) {
+			$nome_fee = $nome;
+		}
+
+		$importo = is_numeric( $prezzo ) ? (float) $prezzo : 0.0;
+
+		$info['prod_generic'][ $nome ] = $prezzo;
+		$order->update_meta_data( '{' . substr( $pos, 1 ) . '}prod_generic-' . $nome, $nome . ' | ' . $prezzo );
+
+		$fee = new WC_Order_Item_Fee();
+		$fee->set_name( $nome_fee );
+		$fee->set_total( $importo );
+		$order->add_item( $fee );
+	}
+}
 
 function SIQO_flash_tab_order_ajax( $poste = '', $clear = false, $verified = false ){
 	if ( ! $verified ) {

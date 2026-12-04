@@ -680,10 +680,18 @@
          * a ~123px (si avvolge su due righe). Il risultato era che l'ultimo
          * pezzo del pannello (la textarea "Modifiche", i tasti in basso) restava
          * coperto dalla barra. Qui la misura si legge dal DOM e il CSS la usa.
+         *
+         * Se il pannello è chiuso il footer misura 0: in quel caso NON si
+         * scrive il valore, altrimenti il padding dei fogli collasserebbe a
+         * 12px e il problema tornerebbe appena aperto il tavolo. Il valore si
+         * aggiorna alla prima apertura, quando il footer ha una misura vera.
          */
         var footer = document.querySelector('.FO_flash_tab_footer');
         var footerH = footer ? Math.round(footer.getBoundingClientRect().height) : 0;
-        document.documentElement.style.setProperty('--siqo-order-footer-h', (footerH + 12) + 'px');
+
+        if (footerH > 0) {
+            document.documentElement.style.setProperty('--siqo-order-footer-h', (footerH + 12) + 'px');
+        }
     }
 
     function refresh() {
