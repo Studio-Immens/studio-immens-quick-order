@@ -4682,8 +4682,17 @@ body.siqo-story-open {
  */
 .FO_flash_tab_order_pay_container .fo_list_items {
     display: flex !important;
-    flex-direction: column;
+    flex-direction: column !important;
+    /*
+     * `.fo_flex` (classe presente sullo stesso elemento) imposta
+     * `flex-wrap: wrap`. In una colonna con altezza massima, il wrap crea
+     * NUOVE COLONNE e quindi scroll orizzontale. Qui deve restare una sola
+     * colonna verticale.
+     */
+    flex-wrap: nowrap !important;
     gap: 8px;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
 }
 
 .FO_flash_tab_order_pay_container .fo_list_items > .siqo-pay-row {

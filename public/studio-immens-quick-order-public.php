@@ -4166,6 +4166,61 @@ function siqo_add_generic_fees( $order, $raw, $pos, &$info, $ctx = array() ) {
 	}
 }
 
+/**
+ * Ricompone le voci di `foserialmap` in righe per posizione.
+ *
+ * Il payload arriva come una voce per campo:
+ *   [ {"[4]":{"prod_generic":{...}}}, {"[4]":{"note":{...}}}, ... ]
+ * Questa funzione le unisce in `[ "[4]" => [ 'prod_generic'=>..., 'note'=>... ] ]`
+ * così note, modifiche e nome articolo sono disponibili quando si crea la fee
+ * del prodotto flash.
+ *
+ * @return array<string,array>
+ */
+function siqo_get_foserial_rows() {
+	static $rows = null;
+
+	if ( null !== $rows ) {
+		return $rows;
+	}
+
+	$rows = array();
+
+	if ( ! isset( $_POST['foserialmap'] ) ) {
+		return $rows;
+	}
+
+	foreach ( siqo_posted_array( 'foserialmap' ) as $entry ) {
+		if ( ! is_array( $entry ) ) {
+			continue;
+		}
+
+		foreach ( $entry as $pos => $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+
+			if ( ! isset( $rows[ $pos ] ) ) {
+				$rows[ $pos ] = array();
+			}
+
+			foreach ( $item as $field => $value ) {
+				if (
+					isset( $rows[ $pos ][ $field ] ) &&
+					is_array( $rows[ $pos ][ $field ] ) &&
+					is_array( $value )
+				) {
+					$rows[ $pos ][ $field ] = array_merge( $rows[ $pos ][ $field ], $value );
+				} else {
+					$rows[ $pos ][ $field ] = $value;
+				}
+			}
+		}
+	}
+
+	return $rows;
+}
+
 function SIQO_flash_tab_order_ajax( $poste = '', $clear = false, $verified = false ){
 	if ( ! $verified ) {
 		if ( !isset($_POST['_siqononce_flash_tab_order']) || !wp_verify_nonce( sanitize_text_field(wp_unslash($_POST['_siqononce_flash_tab_order'])), 'SIQO_flash_tab_order' ) ) {
@@ -4326,6 +4381,12 @@ if (isset($_POST['foserialmap'])) {
 		}
 		$price_array = $price_array;
 
+		/*
+		 * Righe di `foserialmap` ricomposte per posizione: note, modifiche e
+		 * nome articolo sono in voci separate dal `prod_generic`.
+		 */
+		$siqo_row_fields = siqo_get_foserial_rows();
+
 		foreach ( $E as $pos => $item) {
 			if ( isset($item['price']) ) {
 				$order->update_meta_data( '{'.substr($pos,1).'}price-'.sanitize_text_field(key($item['price'])), sanitize_text_field( array_values( $item['price'] )[0] ) );
@@ -4456,18 +4517,30 @@ if (isset($_POST['foserialmap'])) {
 			}
 
 			if ( ! $verified && isset($item['prod_generic']) ) {
-				foreach ( $item['prod_generic'] as $ind => $ele) {
-					$ind = sanitize_text_field( (string) $ind );
-					$ele = is_scalar( $ele ) ? sanitize_text_field( (string) $ele ) : '';
-					$info_string['prod_generic'][$ind] = $ele;
-					$order->update_meta_data( '{'.substr($pos,1).'}prod_generic-'.$ind, $ind.' | '.$ele );
-					$prod_generic_fee = new WC_Order_Item_Fee();
-					$prod_generic_fee->set_name($ind);
-				  	// $qty = $E[$pos]['qty'][$ind];
-				  	// $tot = $ele * $qty;
-				  	$prod_generic_fee->set_total( $ele );
+				/*
+				 * Contesto della riga: note, modifiche e nome scelto sono in
+				 * voci diverse di `foserialmap`, ricomposte sopra per posizione.
+				 */
+				$siqo_row_ctx = isset( $siqo_row_fields[ $pos ] ) ? $siqo_row_fields[ $pos ] : array();
+				$siqo_generic_ctx = array(
+					'note'         => ( isset( $siqo_row_ctx['note'] ) && is_array( $siqo_row_ctx['note'] ) ) ? (string) reset( $siqo_row_ctx['note'] ) : '',
+					'modification' => ( isset( $siqo_row_ctx['item_note'] ) && is_array( $siqo_row_ctx['item_note'] ) ) ? (string) reset( $siqo_row_ctx['item_note'] ) : '',
+					'name'         => ( isset( $siqo_row_ctx['generic_name'] ) && is_array( $siqo_row_ctx['generic_name'] ) ) ? (string) reset( $siqo_row_ctx['generic_name'] ) : '',
+				);
 
-				  	$order->add_item($prod_generic_fee);
+				if ( function_exists( 'siqo_add_generic_fees' ) ) {
+					siqo_add_generic_fees( $order, $item['prod_generic'], $pos, $info_string, $siqo_generic_ctx );
+				} else {
+					foreach ( $item['prod_generic'] as $ind => $ele) {
+						$ind = sanitize_text_field( (string) $ind );
+						$ele = is_scalar( $ele ) ? sanitize_text_field( (string) $ele ) : '';
+						$info_string['prod_generic'][$ind] = $ele;
+						$order->update_meta_data( '{'.substr($pos,1).'}prod_generic-'.$ind, $ind.' | '.$ele );
+						$prod_generic_fee = new WC_Order_Item_Fee();
+						$prod_generic_fee->set_name($ind);
+						$prod_generic_fee->set_total( $ele );
+						$order->add_item($prod_generic_fee);
+					}
 				}
 			}
 			if ( isset($item['orders']) ) {
