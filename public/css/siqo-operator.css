@@ -1023,6 +1023,23 @@ body.siqo-table-open .FO_flash_tab_order_container {
     border-radius: 12px !important;
     background: #fbf8f4 !important;
     color: var(--siqo-espresso) !important;
+    /*
+     * Il tema applica `transition: var(--fo-main-tran)` (0,6 s) a TUTTE le
+     * .fo_tab_prod. La riga appena aggiunta e la selezione sembravano
+     * arrivare in ritardo perché bordo/sfondo si animavano per 0,6 s.
+     */
+    transition: none !important;
+}
+
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod::before,
+#SIQO_Front_Content .fo_column_riepilogo .fo_tab_prod::after {
+    transition: none !important;
+}
+
+/* Anche il feedback di selezione sulla card prodotto deve essere immediato
+   (il tema usa 0,6 s su tutte le proprietà). */
+#SIQO_Front_Content .fo_column_products .fo_tab_prod {
+    transition: background-color 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease, transform 0.1s ease !important;
 }
 
 /*

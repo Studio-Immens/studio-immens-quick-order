@@ -1411,6 +1411,30 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	jQuery('.fo_actual_index').text(jQuery(input).attr('fo_index'));
 	jQuery('.fo_actual_index_story').text(jQuery(input).attr('fo_index_story'));
 
+	/*
+	 * Aggiunta di un prodotto nuovo: prima si inserisce la riga nel carrello
+	 * (operazione breve), poi si aggiorna il pannello varianti/note/opzioni
+	 * nel frame successivo. Così l'articolo compare subito nel riepilogo e
+	 * il lavoro pesante non blocca il paint.
+	 */
+	if ( jQuery(input).attr('fo_type') == 'new' ) {
+		siqo_tab_add_product_to_order();
+		SIQO_calc_totals();
+
+		var siqoPanelInput = input;
+		var siqoPanelSlug  = slug_target;
+		window.requestAnimationFrame(function () {
+			window.setTimeout(function () {
+				SIQO_update_selected_panel(siqoPanelInput, siqoPanelSlug);
+			}, 0);
+		});
+		return;
+	}
+
+	SIQO_update_selected_panel(input, slug_target);
+}
+
+function SIQO_update_selected_panel(input, slug_target) {
 //variant -------------------------------------------
 	jQuery(input).find('[fo_tab_target="variante"]').each(function(i,e){
 		if (jQuery(e).val() == '') {
@@ -1530,9 +1554,6 @@ function SIQO_filter_tab_variant( input, slug_target ){
 		.val( isGeneric ? ( $genericName.val() || '' ) : '' )
 		.attr('fo_modificable', jQuery(input).attr('fo_modificable'));
 
-	if ( jQuery(input).attr('fo_type') == 'new' ) {
-		siqo_tab_add_product_to_order();
-	}
 	SIQO_calc_totals();
 	if ( jQuery(input).attr('fo_modificable') == 'false' ) {
 		jQuery('.FO_flash_tab_column input[type="radio"]').attr('onclick','return false;');
@@ -1612,6 +1633,9 @@ function siqo_tab_add_product_to_order(){
 		copy.attr('fo_index_story', index_story);
 		copy.attr('fo_type','modify');
 		copy.removeClass('fo_tab_prod_selected');
+		/* Classe di selezione già prima dell'inserimento: niente flash
+		   dello stile base e nessuna transizione da attendere. */
+		copy.addClass('fo_tab_prod_modify');
 		copy.find('.fo_tab_prod_remove').each(function () {
 			this.style.display = '';
 		});
