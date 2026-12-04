@@ -1265,3 +1265,279 @@
     border-left-color: var(--siqo-station-green, #2f7a3f);
     opacity: 0.72;
 }
+
+/* ---------- pannello dettagli ordine ---------- */
+#siqo-station-orders .siqo-order-details-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--siqo-station-sand, #e2d8ca);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--siqo-station-espresso, #1c1714);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+#siqo-station-orders .siqo-order-details-button:hover,
+#siqo-station-orders .siqo-order-details-button:focus-visible {
+    border-color: var(--siqo-station-terracotta, #a6462f);
+    color: var(--siqo-station-terracotta, #a6462f);
+    outline: 0;
+}
+
+#siqo-station-orders .siqo-order-details-button .dashicons {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+#siqo-station-orders .siqo-order-details-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+#siqo-station-orders .siqo-order-details-modal[hidden] {
+    display: none !important;
+}
+
+#siqo-station-orders .siqo-order-details-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 13, 11, 0.62);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+#siqo-station-orders .siqo-order-details-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(860px, 100%);
+    max-height: 90vh;
+    overflow: hidden;
+    border-radius: 18px;
+    background: var(--siqo-station-paper, #fffdf9);
+    color: var(--siqo-station-espresso, #1c1714);
+    box-shadow: 0 30px 80px rgba(17, 13, 11, 0.35);
+}
+
+#siqo-station-orders .siqo-order-details-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--siqo-station-sand, #e2d8ca);
+}
+
+#siqo-station-orders .siqo-order-details-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+#siqo-station-orders .siqo-order-details-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--siqo-station-sand, #e2d8ca);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--siqo-station-espresso, #1c1714);
+    cursor: pointer;
+}
+
+#siqo-station-orders .siqo-order-details-body {
+    padding: 16px 18px 22px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+#siqo-station-orders .siqo-order-details-section + .siqo-order-details-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--siqo-station-sand, #e2d8ca);
+}
+
+#siqo-station-orders .siqo-order-details-section h3 {
+    margin: 0 0 9px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-station-muted, #6f6258);
+}
+
+#siqo-station-orders .siqo-order-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 20px;
+}
+
+#siqo-station-orders .siqo-order-details-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+#siqo-station-orders .siqo-order-details-grid span {
+    color: var(--siqo-station-muted, #6f6258);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+#siqo-station-orders .siqo-order-details-grid strong {
+    font-size: 13px;
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+#siqo-station-orders .siqo-order-details-grid small {
+    display: block;
+    margin-top: 1px;
+    color: var(--siqo-station-muted, #6f6258);
+    font-size: 10px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+#siqo-station-orders .siqo-order-details-table-wrap {
+    overflow-x: auto;
+}
+
+#siqo-station-orders .siqo-order-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+#siqo-station-orders .siqo-order-details-table th,
+#siqo-station-orders .siqo-order-details-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--siqo-station-sand, #e2d8ca);
+    text-align: left;
+    vertical-align: top;
+}
+
+#siqo-station-orders .siqo-order-details-table th {
+    color: var(--siqo-station-muted, #6f6258);
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+#siqo-station-orders .siqo-order-details-table th:first-child,
+#siqo-station-orders .siqo-order-details-table td:first-child {
+    width: 46px;
+}
+
+#siqo-station-orders .siqo-order-details-table th:nth-child(3),
+#siqo-station-orders .siqo-order-details-table th:nth-child(4),
+#siqo-station-orders .siqo-order-details-table td:nth-child(3),
+#siqo-station-orders .siqo-order-details-table td:nth-child(4) {
+    text-align: right;
+    white-space: nowrap;
+}
+
+#siqo-station-orders .siqo-order-details-table tr.is-flash td {
+    background: #fdf3ec;
+}
+
+#siqo-station-orders .siqo-order-details-meta {
+    margin-top: 2px;
+    color: var(--siqo-station-muted, #6f6258);
+    font-size: 10px;
+    font-weight: 550;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+#siqo-station-orders .siqo-order-details-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#siqo-station-orders .siqo-order-details-totals > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+}
+
+#siqo-station-orders .siqo-order-details-totals .is-total {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--siqo-station-espresso, #1c1714);
+    font-size: 16px;
+    font-weight: 850;
+}
+
+#siqo-station-orders .siqo-order-details-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+}
+
+#siqo-station-orders .siqo-order-details-prints {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#siqo-station-orders .siqo-order-details-prints li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 12px;
+}
+
+#siqo-station-orders .siqo-order-details-prints small {
+    color: var(--siqo-station-muted, #6f6258);
+    font-size: 10px;
+}
+
+#siqo-station-orders .siqo-order-details-prints small.is-error {
+    color: #b3261e;
+    font-weight: 700;
+}
+
+#siqo-station-orders .siqo-error {
+    color: #b3261e;
+    font-weight: 700;
+}
+
+@media (max-width: 560px) {
+    #siqo-station-orders .siqo-order-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #siqo-station-orders .siqo-order-details-dialog {
+        max-height: 94vh;
+        border-radius: 14px;
+    }
+
+    #siqo-station-orders .siqo-order-details-body {
+        padding: 14px;
+    }
+}

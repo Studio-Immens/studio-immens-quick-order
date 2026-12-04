@@ -706,7 +706,92 @@
             });
     }
 
+    var detailsModal = root.querySelector('[data-order-details-modal]');
+    var detailsBody = detailsModal ? detailsModal.querySelector('[data-order-details-body]') : null;
+    var detailsTrigger = null;
+    var detailsController = null;
+
+    function closeOrderDetails() {
+        if (!detailsModal) {
+            return;
+        }
+        detailsModal.hidden = true;
+        detailsModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('siqo-details-open');
+        if (detailsTrigger) {
+            detailsTrigger.focus();
+            detailsTrigger = null;
+        }
+    }
+
+    function openOrderDetails(button) {
+        if (!detailsModal || !detailsBody) {
+            return;
+        }
+        detailsTrigger = button;
+        detailsModal.hidden = false;
+        detailsModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('siqo-details-open');
+        detailsBody.innerHTML = '<p class="siqo-muted">Caricamento dettagli…</p>';
+
+        if (detailsController) {
+            detailsController.abort();
+        }
+        detailsController = new AbortController();
+
+        var data = new URLSearchParams();
+        data.set('action', 'siqo_station_order_details');
+        data.set('nonce', nonce);
+        data.set('order_id', button.getAttribute('data-order-details') || '');
+
+        fetch(ajaxUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+            body: data.toString(),
+            signal: detailsController.signal
+        })
+            .then(function (response) { return response.json(); })
+            .then(function (payload) {
+                if (!payload || !payload.success || !payload.data || !payload.data.html) {
+                    throw new Error((payload && payload.data && payload.data.message) || 'Dettagli non disponibili.');
+                }
+                detailsBody.innerHTML = payload.data.html;
+                var closeButton = detailsModal.querySelector('.siqo-order-details-close');
+                if (closeButton) {
+                    closeButton.focus();
+                }
+            })
+            .catch(function (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+                detailsBody.innerHTML = '';
+                var message = document.createElement('p');
+                message.className = 'siqo-error';
+                message.textContent = error.message || 'Errore di comunicazione.';
+                detailsBody.appendChild(message);
+            });
+    }
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && detailsModal && !detailsModal.hidden) {
+            closeOrderDetails();
+        }
+    });
+
     root.addEventListener('click', function (event) {
+        if (event.target.closest('[data-order-details-close]')) {
+            closeOrderDetails();
+            return;
+        }
+
+        var detailsButton = event.target.closest('[data-order-details]');
+        if (detailsButton) {
+            openOrderDetails(detailsButton);
+            return;
+        }
+
         var closeAllButton = event.target.closest('[data-table-close-all]');
         if (closeAllButton) {
             closeAllTables(closeAllButton);

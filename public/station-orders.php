@@ -480,6 +480,21 @@ function siqo_station_orders_render( $embedded = false ) {
 		<div id="siqo-station-list" class="siqo-station-list" aria-live="polite" aria-busy="false">
 			<?php echo wp_kses( siqo_station_render_list( $data, $station ), siqo_allowed_html() ); ?>
 		</div>
+
+		<div class="siqo-order-details-modal" data-order-details-modal hidden>
+			<div class="siqo-order-details-backdrop" data-order-details-close></div>
+			<div class="siqo-order-details-dialog" role="dialog" aria-modal="true" aria-labelledby="siqo-order-details-title">
+				<header class="siqo-order-details-header">
+					<h2 id="siqo-order-details-title"><?php esc_html_e( 'Dettagli ordine', 'studio-immens-quick-order' ); ?></h2>
+					<button type="button" class="siqo-order-details-close" data-order-details-close aria-label="<?php esc_attr_e( 'Chiudi dettagli', 'studio-immens-quick-order' ); ?>">
+						<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+					</button>
+				</header>
+				<div class="siqo-order-details-body" data-order-details-body>
+					<p class="siqo-muted"><?php esc_html_e( 'Caricamento…', 'studio-immens-quick-order' ); ?></p>
+				</div>
+			</div>
+		</div>
 	</div>
 	<?php
 	if ( ! $embedded ) {
@@ -487,6 +502,220 @@ function siqo_station_orders_render( $embedded = false ) {
 		SIQO_Management::render_shell_end();
 	}
 	return ob_get_clean();
+}
+
+/**
+ * Dettagli completi di un ordine per il pannello "Dettagli" in Reparti.
+ *
+ * @param WC_Order $order Ordine.
+ * @return string HTML.
+ */
+function siqo_station_render_order_details( $order ) {
+	if ( ! $order instanceof WC_Order ) {
+		return '';
+	}
+
+	$order_id   = $order->get_id();
+	$created    = $order->get_date_created() ? $order->get_date_created()->date_i18n( 'd/m/Y H:i' ) : '—';
+	$table      = trim( (string) $order->get_meta( 'Table_cpt' ) . ' ' . (string) $order->get_meta( 'Table' ) );
+	$status     = wc_get_order_status_name( $order->get_status() );
+	$stations   = function_exists( 'siqo_station_get_order_stations' ) ? siqo_station_get_order_stations( $order ) : array();
+	$station_names = array();
+	foreach ( $stations as $station_row ) {
+		if ( ! empty( $station_row['name'] ) ) {
+			$station_names[] = $station_row['name'];
+		}
+	}
+
+	$operator_id = (int) $order->get_meta( '_siqo_inserted_by' );
+	$operator    = $operator_id ? get_userdata( $operator_id ) : null;
+	$source      = (string) $order->get_meta( '_siqo_order_source' );
+	$source_map  = array(
+		'operator'         => __( 'Operatore', 'studio-immens-quick-order' ),
+		'customer_session' => __( 'Cliente (QR)', 'studio-immens-quick-order' ),
+	);
+	$source_label = isset( $source_map[ $source ] ) ? $source_map[ $source ] : ( $source ? $source : '—' );
+
+	$approval = (string) $order->get_meta( '_siqo_approval' );
+	$approval_map = array(
+		'pending'       => __( 'Da confermare', 'studio-immens-quick-order' ),
+		'auto_approved' => __( 'Approvato', 'studio-immens-quick-order' ),
+		'rejected'      => __( 'Rifiutato', 'studio-immens-quick-order' ),
+	);
+	$approval_label = isset( $approval_map[ $approval ] ) ? $approval_map[ $approval ] : '—';
+
+	$subtotal   = (float) $order->get_subtotal();
+	$fees_total = (float) $order->get_total_fees();
+	$discount   = (float) $order->get_discount_total();
+	$shipping   = (float) $order->get_shipping_total();
+	$tax        = (float) $order->get_total_tax();
+	$total      = (float) $order->get_total();
+
+	$billing_name  = trim( $order->get_formatted_billing_full_name() );
+	$billing_email = (string) $order->get_billing_email();
+	$billing_phone = (string) $order->get_billing_phone();
+	$customer_note = (string) $order->get_customer_note();
+
+	ob_start();
+	?>
+	<div class="siqo-order-details">
+		<section class="siqo-order-details-section">
+			<h3><?php esc_html_e( 'Riepilogo', 'studio-immens-quick-order' ); ?></h3>
+			<div class="siqo-order-details-grid">
+				<div><span><?php esc_html_e( 'Ordine', 'studio-immens-quick-order' ); ?></span><strong>#<?php echo esc_html( $order->get_order_number() ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Data e ora', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $created ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Tavolo', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $table ? $table : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Stato', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $status ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Reparti', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $station_names ? implode( ', ', $station_names ) : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Approvazione', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $approval_label ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Operatore', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $operator ? $operator->display_name : '—' ); ?><?php if ( $operator && $operator->user_email ) : ?><small><?php echo esc_html( $operator->user_email ); ?></small><?php endif; ?></strong></div>
+				<div><span><?php esc_html_e( 'Fonte', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $source_label ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Sessione', 'studio-immens-quick-order' ); ?></span><strong>#<?php echo esc_html( (int) $order->get_meta( '_siqo_session_id' ) ); ?></strong></div>
+			</div>
+		</section>
+
+		<section class="siqo-order-details-section">
+			<h3><?php esc_html_e( 'Articoli', 'studio-immens-quick-order' ); ?></h3>
+			<div class="siqo-order-details-table-wrap">
+				<table class="siqo-order-details-table">
+					<thead>
+						<tr>
+							<th><?php esc_html_e( 'Q.tà', 'studio-immens-quick-order' ); ?></th>
+							<th><?php esc_html_e( 'Articolo', 'studio-immens-quick-order' ); ?></th>
+							<th><?php esc_html_e( 'Unitario', 'studio-immens-quick-order' ); ?></th>
+							<th><?php esc_html_e( 'Totale', 'studio-immens-quick-order' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $order->get_items() as $item ) : ?>
+							<?php
+							$qty   = max( 1, (int) $item->get_quantity() );
+							$line  = (float) $item->get_total() + (float) $item->get_total_tax();
+							$unit  = $line / $qty;
+							$parts = function_exists( 'siqo_get_order_item_details' ) ? siqo_get_order_item_details( $order, $item ) : array();
+							?>
+							<tr>
+								<td><?php echo esc_html( $qty . '×' ); ?></td>
+								<td>
+									<strong><?php echo esc_html( $item->get_name() ); ?></strong>
+									<?php if ( ! empty( $parts ) ) : ?><div class="siqo-order-details-meta"><?php echo esc_html( implode( ' · ', $parts ) ); ?></div><?php endif; ?>
+								</td>
+								<td><?php echo wp_kses_post( wc_price( $unit ) ); ?></td>
+								<td><?php echo wp_kses_post( wc_price( $line ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+
+						<?php foreach ( $order->get_fees() as $fee ) : ?>
+							<?php
+							$qty   = function_exists( 'siqo_get_fee_qty' ) ? siqo_get_fee_qty( $fee ) : 1;
+							$line  = (float) $fee->get_total() + (float) $fee->get_total_tax();
+							$unit  = $line / max( 1, $qty );
+							$parts = function_exists( 'siqo_get_order_item_details' ) ? siqo_get_order_item_details( $order, null, $fee ) : array();
+							?>
+							<tr class="is-flash">
+								<td><?php echo esc_html( $qty . '×' ); ?></td>
+								<td>
+									<strong><?php echo esc_html( $fee->get_name() ); ?></strong>
+									<?php if ( ! empty( $parts ) ) : ?><div class="siqo-order-details-meta"><?php echo esc_html( implode( ' · ', $parts ) ); ?></div><?php endif; ?>
+								</td>
+								<td><?php echo wp_kses_post( wc_price( $unit ) ); ?></td>
+								<td><?php echo wp_kses_post( wc_price( $line ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="siqo-order-details-section">
+			<h3><?php esc_html_e( 'Totali', 'studio-immens-quick-order' ); ?></h3>
+			<div class="siqo-order-details-totals">
+				<div><span><?php esc_html_e( 'Subtotale', 'studio-immens-quick-order' ); ?></span><strong><?php echo wp_kses_post( wc_price( $subtotal ) ); ?></strong></div>
+				<?php if ( 0.0 !== $fees_total ) : ?><div><span><?php esc_html_e( 'Voci extra', 'studio-immens-quick-order' ); ?></span><strong><?php echo wp_kses_post( wc_price( $fees_total ) ); ?></strong></div><?php endif; ?>
+				<?php if ( $discount > 0 ) : ?><div><span><?php esc_html_e( 'Sconti', 'studio-immens-quick-order' ); ?></span><strong>-<?php echo wp_kses_post( wc_price( $discount ) ); ?></strong></div><?php endif; ?>
+				<?php if ( $shipping > 0 ) : ?><div><span><?php esc_html_e( 'Spedizione', 'studio-immens-quick-order' ); ?></span><strong><?php echo wp_kses_post( wc_price( $shipping ) ); ?></strong></div><?php endif; ?>
+				<?php if ( $tax > 0 ) : ?><div><span><?php esc_html_e( 'IVA', 'studio-immens-quick-order' ); ?></span><strong><?php echo wp_kses_post( wc_price( $tax ) ); ?></strong></div><?php endif; ?>
+				<div class="is-total"><span><?php esc_html_e( 'Totale', 'studio-immens-quick-order' ); ?></span><strong><?php echo wp_kses_post( wc_price( $total ) ); ?></strong></div>
+			</div>
+		</section>
+
+		<section class="siqo-order-details-section">
+			<h3><?php esc_html_e( 'Cliente e pagamento', 'studio-immens-quick-order' ); ?></h3>
+			<div class="siqo-order-details-grid">
+				<div><span><?php esc_html_e( 'Cliente', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $billing_name ? $billing_name : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Email', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $billing_email ? $billing_email : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Telefono', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $billing_phone ? $billing_phone : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Pagamento', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $order->get_payment_method_title() ? $order->get_payment_method_title() : '—' ); ?></strong></div>
+				<div><span><?php esc_html_e( 'Transazione', 'studio-immens-quick-order' ); ?></span><strong><?php echo esc_html( $order->get_transaction_id() ? $order->get_transaction_id() : '—' ); ?></strong></div>
+			</div>
+			<?php if ( '' !== $customer_note ) : ?>
+				<p class="siqo-order-details-note"><strong><?php esc_html_e( 'Nota cliente:', 'studio-immens-quick-order' ); ?></strong> <?php echo esc_html( $customer_note ); ?></p>
+			<?php endif; ?>
+		</section>
+
+		<section class="siqo-order-details-section">
+			<h3><?php esc_html_e( 'Stampa comande', 'studio-immens-quick-order' ); ?></h3>
+			<?php
+			global $wpdb;
+			$jobs           = array();
+			$jobs_table     = $wpdb->prefix . 'siqo_print_jobs';
+			$printers_table = $wpdb->prefix . 'siqo_printers';
+			if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $jobs_table ) ) === $jobs_table ) {
+				$jobs = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT j.*, p.name AS printer_name FROM {$jobs_table} j LEFT JOIN {$printers_table} p ON p.id = j.printer_id WHERE j.order_id = %d ORDER BY j.id DESC",
+						$order_id
+					)
+				);
+			}
+
+			$status_map = array(
+				'pending'    => __( 'In coda', 'studio-immens-quick-order' ),
+				'processing' => __( 'In stampa', 'studio-immens-quick-order' ),
+				'printed'    => __( 'Stampata', 'studio-immens-quick-order' ),
+				'failed'     => __( 'Errore', 'studio-immens-quick-order' ),
+			);
+			?>
+			<?php if ( empty( $jobs ) ) : ?>
+				<p class="siqo-muted"><?php esc_html_e( 'Nessuna stampa comanda registrata.', 'studio-immens-quick-order' ); ?></p>
+			<?php else : ?>
+				<ul class="siqo-order-details-prints">
+					<?php foreach ( $jobs as $job ) : ?>
+						<?php
+						$job_status = isset( $status_map[ $job->status ] ) ? $status_map[ $job->status ] : $job->status;
+						$job_when   = $job->printed_at ? $job->printed_at : $job->created_at;
+						?>
+						<li>
+							<strong><?php echo esc_html( $job->printer_name ? $job->printer_name : '#' . (int) $job->printer_id ); ?></strong>
+							<span><?php echo esc_html( $job_status ); ?></span>
+							<?php if ( $job_when ) : ?><small><?php echo esc_html( mysql2date( 'd/m/Y H:i', $job_when ) ); ?></small><?php endif; ?>
+							<?php if ( ! empty( $job->error ) ) : ?><small class="is-error"><?php echo esc_html( $job->error ); ?></small><?php endif; ?>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
+		</section>
+	</div>
+	<?php
+	return ob_get_clean();
+}
+
+add_action( 'wp_ajax_siqo_station_order_details', 'siqo_station_ajax_order_details' );
+function siqo_station_ajax_order_details() {
+	if ( ! check_ajax_referer( 'siqo_station_orders', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+	$order    = $order_id ? wc_get_order( $order_id ) : false;
+	if ( ! $order ) {
+		wp_send_json_error( array( 'message' => __( 'Ordine non trovato.', 'studio-immens-quick-order' ) ), 404 );
+	}
+
+	wp_send_json_success( array( 'html' => siqo_station_render_order_details( $order ) ) );
 }
 
 add_action( 'wp_ajax_SIQO_station_orders', 'siqo_station_ajax_orders' );
@@ -1291,7 +1520,10 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 		<?php endif; ?>
 
 		<footer class="siqo-station-order-foot">
-			<span class="siqo-station-total"><?php echo wp_kses_post( $order->get_formatted_order_total() ); ?></span>
+			<button type="button" class="siqo-order-details-button" data-order-details="<?php echo esc_attr( $order_id ); ?>" aria-haspopup="dialog">
+				<span class="dashicons dashicons-visibility" aria-hidden="true"></span>
+				<?php esc_html_e( 'Dettagli', 'studio-immens-quick-order' ); ?>
+			</button>
 			<?php
 			/*
 			 * Punto di aggancio per le azioni sul singolo ordine.
