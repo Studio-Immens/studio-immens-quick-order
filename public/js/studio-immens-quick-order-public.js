@@ -1387,8 +1387,14 @@ function siqo_filter_tab_story( input, slug_target ){
 	SIQO_calc_totals();
 }
 function SIQO_filter_tab_variant( input, slug_target ){
-	jQuery('.fo_tab_prod').removeClass('fo_tab_prod_selected');
-	jQuery('.fo_tab_prod').removeClass('fo_tab_prod_modify');
+	/*
+	 * Tocco solo le card che hanno davvero una selezione attiva.
+	 * Prima si faceva removeClass su TUTTI i .fo_tab_prod (92+ prodotti):
+	 * ogni click invalidava lo stile dell'intera griglia e sul telefono
+	 * costava centinaia di millisecondi.
+	 */
+	jQuery('.fo_tab_prod_selected, .fo_tab_prod_modify')
+		.removeClass('fo_tab_prod_selected fo_tab_prod_modify');
 
 	if (jQuery(input).attr('fo_type') == 'new') {
 		jQuery(input).addClass('fo_tab_prod_selected');
@@ -1414,8 +1420,19 @@ function SIQO_filter_tab_variant( input, slug_target ){
 		}
 	});
 	jQuery('.fo_tab_variantcont[foprodidtarget="'+slug_target+'"]').attr('fo_modificable',jQuery(input).attr('fo_modificable') );
-	jQuery('.fo_tab_variantcont').hide();
-	jQuery('.fo_tab_variantcont[foprodidtarget="'+slug_target+'"]').show();
+	/*
+	 * Nascondo solo il pannello varianti precedente, non tutti.
+	 * Uso `style.display` diretto: jQuery.show()/hide() leggono
+	 * getComputedStyle e forzano un ricalcolo completo dello stile a ogni
+	 * click (era la voce più pesante del profilo su mobile).
+	 */
+	if ( window.__siqoVariantPanel && window.__siqoVariantPanel !== String( slug_target ) ) {
+		var prevVariantPanel = document.querySelector('.fo_tab_variantcont[foprodidtarget="'+window.__siqoVariantPanel+'"]');
+		if ( prevVariantPanel ) { prevVariantPanel.style.display = 'none'; }
+	}
+	window.__siqoVariantPanel = String( slug_target );
+	var activeVariantPanel = document.querySelector('.fo_tab_variantcont[foprodidtarget="'+slug_target+'"]');
+	if ( activeVariantPanel ) { activeVariantPanel.style.display = ''; }
 
 //temperature --------------------------------------
 	var tempValue = jQuery(input).find('[fo_tab_target="Temperature"]').val();
@@ -1427,8 +1444,12 @@ function SIQO_filter_tab_variant( input, slug_target ){
 		$tempInput.prop('checked', true).closest('.fo_button_thin').addClass('is-selected').attr('data-siqo-temp-on', '1');
 	}
 	tempPanel.attr('fo_modificable',jQuery(input).attr('fo_modificable') );
-	jQuery('.FO_flash_tab_temperature').hide();
-	tempPanel.show();
+	if ( window.__siqoTempPanel && window.__siqoTempPanel !== String( slug_target ) ) {
+		var prevTempPanel = document.querySelector('.FO_flash_tab_temperature[foprodidtarget="'+window.__siqoTempPanel+'"]');
+		if ( prevTempPanel ) { prevTempPanel.style.display = 'none'; }
+	}
+	window.__siqoTempPanel = String( slug_target );
+	if ( tempPanel[0] ) { tempPanel[0].style.display = ''; }
 
 //name ---------------------------------------------
 	var name = jQuery(input).find('.FO_prod_name_manage').text();
@@ -1456,26 +1477,35 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	 * quantità, perché è un importo, non un articolo.
 	 */
 	if ( jQuery(input).attr('fo_special') == 'Sconto' ) {
-		jQuery('.FO_flash_tab_qty').hide();
+		var qtyPanelHide = document.querySelector('.FO_flash_tab_qty');
+		if ( qtyPanelHide ) { qtyPanelHide.style.display = 'none'; }
 	} else {
-		jQuery('.FO_flash_tab_qty').show();
+		var qtyPanelShow = document.querySelector('.FO_flash_tab_qty');
+		if ( qtyPanelShow ) { qtyPanelShow.style.display = ''; }
 	}
 	jQuery('.fo_target_qty_prod').val(jQuery(input).find('[fo_tab_target="qty"]').val());
 	jQuery('.fo_target_qty_prod').attr('fo_modificable',jQuery(input).attr('fo_modificable'));
 
 //note -------------------------------------------------
-	jQuery('.fo_target_note_prod').empty();
+	/* `.empty()` non serve: `.val()` sostituisce già il contenuto e in più
+	   scatenava i listener DOMSubtreeModified legacy a ogni click. */
 	jQuery('.fo_target_note_prod').val(jQuery(input).find('[fo_tab_target="note"]').val());
 	jQuery('.fo_target_note_prod').attr('fo_modificable',jQuery(input).attr('fo_modificable'));
-	jQuery('.FO_flash_tab_note').show();
+	var notePanelEl = document.querySelector('.FO_flash_tab_note');
+	if ( notePanelEl ) { notePanelEl.style.display = ''; }
 
 //modifiche ---------------------------------------------
 	jQuery('.fo_target_item_note_prod').val(jQuery(input).find('[fo_tab_target="item_note"]').val());
 	jQuery('.fo_target_item_note_prod').attr('fo_modificable',jQuery(input).attr('fo_modificable'));
-	jQuery('.FO_flash_tab_item_note').show();
+	var itemNotePanelEl = document.querySelector('.FO_flash_tab_item_note');
+	if ( itemNotePanelEl ) { itemNotePanelEl.style.display = ''; }
 
 //opzioni rapide -----------------------------------------
-	jQuery('.FO_flash_tab_quick_options').hide();
+	if ( window.__siqoOptionsPanel && window.__siqoOptionsPanel !== String( slug_target ) ) {
+		var prevOptionsPanel = document.querySelector('.FO_flash_tab_quick_options[foprodidtarget="'+window.__siqoOptionsPanel+'"]');
+		if ( prevOptionsPanel ) { prevOptionsPanel.style.display = 'none'; }
+	}
+	window.__siqoOptionsPanel = String( slug_target );
 	var optPanel = jQuery('.FO_flash_tab_quick_options[foprodidtarget="'+slug_target+'"]');
 	var optValue = ( jQuery(input).find('[fo_tab_target="options"]').val() || '' ).split(',');
 	optPanel.find('input[type="checkbox"]').each(function(){
@@ -1483,7 +1513,7 @@ function SIQO_filter_tab_variant( input, slug_target ){
 		jQuery(this).prop('checked', checked).closest('.fo_button_thin').toggleClass('is-selected', checked);
 	});
 	optPanel.attr('fo_modificable',jQuery(input).attr('fo_modificable'));
-	optPanel.show();
+	if ( optPanel[0] ) { optPanel[0].style.display = ''; }
 
 //nome articolo (solo articoli flash: Special/Bar/Bevande…)
 	/*
@@ -1494,7 +1524,8 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	 */
 	var $genericName = jQuery(input).find('[fo_tab_target="generic_name"]');
 	var isGeneric = $genericName.length > 0;
-	jQuery('.FO_flash_tab_generic_name').toggle(isGeneric);
+	var genericPanelEl = document.querySelector('.FO_flash_tab_generic_name');
+	if ( genericPanelEl ) { genericPanelEl.style.display = isGeneric ? '' : 'none'; }
 	jQuery('.fo_target_generic_name')
 		.val( isGeneric ? ( $genericName.val() || '' ) : '' )
 		.attr('fo_modificable', jQuery(input).attr('fo_modificable'));
@@ -1504,12 +1535,12 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	}
 	SIQO_calc_totals();
 	if ( jQuery(input).attr('fo_modificable') == 'false' ) {
-		jQuery('input[type="radio"]').attr('onclick','return false;');
+		jQuery('.FO_flash_tab_column input[type="radio"]').attr('onclick','return false;');
 		jQuery('.fo_target_note_prod, .fo_target_qty_prod, .fo_target_item_note_prod').attr('disabled',true);
 		jQuery('.fo_tab_col_2, .fo_tab_col_3').removeClass('FO_new_background');
 		jQuery('.fo_tab_col_2, .fo_tab_col_3').addClass('FO_story_background');
 	} else{
-		jQuery('input[type="radio"]').attr('onclick','');
+		jQuery('.FO_flash_tab_column input[type="radio"]').attr('onclick','');
 		jQuery('.fo_target_note_prod, .fo_target_qty_prod, .fo_target_item_note_prod').attr('disabled',false);
 		jQuery('.fo_tab_col_2, .fo_tab_col_3').removeClass('FO_story_background');
 		jQuery('.fo_tab_col_2, .fo_tab_col_3').addClass('FO_new_background');
@@ -1581,14 +1612,31 @@ function siqo_tab_add_product_to_order(){
 		copy.attr('fo_index_story', index_story);
 		copy.attr('fo_type','modify');
 		copy.removeClass('fo_tab_prod_selected');
-		copy.find('.fo_tab_prod_remove').show();
+		copy.find('.fo_tab_prod_remove').each(function () {
+			this.style.display = '';
+		});
 		copy.find('.fo_tab_prod_remove').attr('onclick','siqo_tab_prod_remove(this);');
 		jQuery('.fo_column_riepilogo').append(copy.first());
 
 		jQuery('.fo_tab_prod_index').text( parseInt(index) + 1 );
 		jQuery('.fo_tab_prod_index_story').text( parseInt(index_story) + 1 );
 
-		jQuery('.fo_column_riepilogo .fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"]').click();
+		/*
+		 * Prima qui si faceva `.click()` sulla riga appena aggiunta: scatenava
+		 * una SECONDA esecuzione completa di SIQO_filter_tab_variant (tutte le
+		 * card, tutti i pannelli, tutti i radio) per ogni prodotto aggiunto.
+		 * La riga è un clone della card già configurata, quindi basta spostare
+		 * lo stato sulla nuova riga senza ripetere tutto il lavoro.
+		 */
+		var $added = jQuery('.fo_column_riepilogo .fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"]').last();
+		if ( $added.length ) {
+			jQuery('.fo_tab_prod_selected, .fo_tab_prod_modify')
+				.removeClass('fo_tab_prod_selected fo_tab_prod_modify');
+			$added.addClass('fo_tab_prod_modify');
+			jQuery('.fo_actual_prod').text( $added.attr('foprodid') );
+			jQuery('.fo_actual_index').text( $added.attr('fo_index') );
+			jQuery('.fo_actual_index_story').text( $added.attr('fo_index_story') );
+		}
 		// fo_ajax_riepilogo_height();
 		// fo_tab_hystory_space('.fo_column_riepilogo','.fo_column_story','.fo_column_products');
 	}

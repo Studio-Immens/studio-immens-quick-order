@@ -6,6 +6,7 @@
     var cartRefreshTimer = null;
     var resizeTimer = null;
     var wasMobile = null;
+    var labelsDone = false;
     var currency = new Intl.NumberFormat('it-IT', {
         style: 'currency',
         currency: 'EUR'
@@ -338,9 +339,14 @@
             return;
         }
 
-        var visible = $story.find('.fo_story').filter(function () {
-            return $(this).css('display') !== 'none' && text($(this).text()) !== '';
-        }).length;
+        var visible = 0;
+        $story.find('.fo_story').each(function () {
+            /* offsetParent è più economico di jQuery.css('display') e non
+               forza un ricalcolo per ogni elemento. */
+            if (this.offsetParent !== null && text($(this).text()) !== '') {
+                visible++;
+            }
+        });
 
         $story.toggleClass('siqo-story-empty', visible === 0);
     }
@@ -603,27 +609,29 @@
     }
 
     function makeAccessible() {
-        $('#SIQO_Front_Content .fo_table_cell').each(function () {
+        /*
+         * Solo gli elementi non ancora etichettati: dopo il primo giro i
+         * selettori non trovano nulla e la funzione costa quasi zero. Così
+         * possiamo richiamarla a ogni refresh senza ripercorrere 90+ card,
+         * e i pulsanti aggiunti via AJAX ricevono comunque le loro etichette.
+         */
+        $('#SIQO_Front_Content .fo_table_cell:not([role])').each(function () {
             var $card = $(this);
-            if (!$card.attr('role')) {
-                $card.attr({ role: 'button', tabindex: '0' });
-            }
+            $card.attr({ role: 'button', tabindex: '0' });
         });
 
-        $('#SIQO_Front_Content .fo_tab_prod').each(function () {
+        $('#SIQO_Front_Content .fo_tab_prod:not([role])').each(function () {
             var $tile = $(this);
             $tile.find('img, svg').attr('draggable', 'false');
-            if (!$tile.attr('role')) {
-                var label = text($tile.find('.FO_prod_name_manage').first().text()) || 'Prodotto';
-                $tile.attr({
-                    role: 'button',
-                    tabindex: '0',
-                    'aria-label': label
-                });
-            }
+            var label = text($tile.find('.FO_prod_name_manage').first().text()) || 'Prodotto';
+            $tile.attr({
+                role: 'button',
+                tabindex: '0',
+                'aria-label': label
+            });
         });
 
-        $('#SIQO_Front_Content .fo_tab_prod_remove').each(function () {
+        $('#SIQO_Front_Content .fo_tab_prod_remove:not([aria-label])').each(function () {
             var $remove = $(this);
             var label = text($remove.closest('.fo_tab_prod').find('.FO_prod_name_manage').first().text()) || 'prodotto';
             $remove.attr({
@@ -633,19 +641,17 @@
             });
         });
 
-        $('#SIQO_Front_Content .fo_cat_butt').each(function () {
+        $('#SIQO_Front_Content .fo_cat_butt:not([role])').each(function () {
             var $button = $(this);
-            if (!$button.attr('role')) {
-                var label = text($button.text()) || 'Categoria';
-                $button.attr({
-                    role: 'button',
-                    tabindex: '0',
-                    'aria-label': label
-                });
-            }
+            var label = text($button.text()) || 'Categoria';
+            $button.attr({
+                role: 'button',
+                tabindex: '0',
+                'aria-label': label
+            });
         });
 
-        $('#SIQO_Front_Content .fo_order_table_story[fo_order_id]').each(function () {
+        $('#SIQO_Front_Content .fo_order_table_story[fo_order_id]:not([aria-label])').each(function () {
             var $button = $(this);
             var orderId = text($button.attr('fo_order_id'));
             if (!orderId) {
@@ -707,15 +713,27 @@
         updateChromeOffset();
         updateSummary();
         ensureFooterSummary();
-        normalizeQtyLabel();
-        normalizeMetaLabels();
+
+        /*
+         * Etichette e accessibilità riguardano elementi statici: si fanno una
+         * volta sola. Prima ogni refresh ripercorreva tutti i prodotti
+         * (90+) per riassegnare gli stessi attributi, e sul telefono si
+         * sentiva a ogni apertura/aggiornamento del pannello.
+         */
+        if (!labelsDone) {
+            normalizeQtyLabel();
+            normalizeMetaLabels();
+            labelsDone = true;
+        }
+
+        makeAccessible();
+
         normalizeCartTotal();
         observeCartTotal();
         updateCartRows();
         updatePayButtonState();
         updateVariantState();
         updateStoryState();
-        makeAccessible();
     }
 
     function scheduleRefresh() {
