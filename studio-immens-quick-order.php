@@ -393,6 +393,45 @@ if ( ! function_exists( 'siqo_str_contains' ) ) {
 	}
 }
 
+if ( ! function_exists( 'siqo_sort_tables_natural' ) ) {
+	/**
+	 * Ordina i tavoli in modo naturale: prima alfabetico, poi numerico.
+	 *
+	 * `strnatcasecmp` tratta le sequenze di cifre come numeri, quindi
+	 * "Tavolo 2" viene prima di "Tavolo 10" (con il semplice ordinamento
+	 * alfabetico finiva dopo "Tavolo 1" e prima di "Tavolo 11").
+	 * A parità di nome si usa l'ID, per un ordine stabile.
+	 *
+	 * @param array $tables Post dei tavoli (oggetti WP_Post) o titoli.
+	 * @return array
+	 */
+	function siqo_sort_tables_natural( $tables ) {
+		if ( ! is_array( $tables ) || count( $tables ) < 2 ) {
+			return $tables;
+		}
+
+		usort(
+			$tables,
+			function ( $a, $b ) {
+				$title_a = is_object( $a ) ? (string) $a->post_title : (string) $a;
+				$title_b = is_object( $b ) ? (string) $b->post_title : (string) $b;
+
+				$cmp = strnatcasecmp( $title_a, $title_b );
+				if ( 0 !== $cmp ) {
+					return $cmp;
+				}
+
+				$id_a = ( is_object( $a ) && isset( $a->ID ) ) ? (int) $a->ID : 0;
+				$id_b = ( is_object( $b ) && isset( $b->ID ) ) ? (int) $b->ID : 0;
+
+				return $id_a <=> $id_b;
+			}
+		);
+
+		return $tables;
+	}
+}
+
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-studio-immens-quick-order-activator.php

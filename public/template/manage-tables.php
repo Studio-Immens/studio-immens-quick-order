@@ -16,6 +16,11 @@ function SIQO_manage_table( $embedded = false ){
         'post_type'        => 'siqo_tables',
     ) );
 
+    /* Tavolo 1, Tavolo 2, … Tavolo 10 (non 1, 10, 11, 2). */
+    if ( function_exists( 'siqo_sort_tables_natural' ) ) {
+        $tavoli = siqo_sort_tables_natural( $tavoli );
+    }
+
     $settings_page_id = get_the_ID();
     if ( $embedded ) {
         $settings_page = get_page_by_path( 'manage-tables' );

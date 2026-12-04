@@ -156,6 +156,9 @@ function siqo_tables_active_ajax() {
 			'order'       => 'ASC',
 		)
 	);
+	if ( function_exists( 'siqo_sort_tables_natural' ) ) {
+		$tables = siqo_sort_tables_natural( $tables );
+	}
 
 	$active = SIQO_Table_Sessions::active_table_ids();
 	$out    = array();
@@ -187,6 +190,9 @@ function siqo_table_session_render_bar( $compact = false ) {
 			'post_status' => 'publish',
 		)
 	);
+	if ( function_exists( 'siqo_sort_tables_natural' ) ) {
+		$tables = siqo_sort_tables_natural( $tables );
+	}
 	$active_ids = class_exists( 'SIQO_Table_Sessions' ) ? SIQO_Table_Sessions::active_table_ids() : array();
 	$expiries   = array();
 	foreach ( $active_ids as $active_id ) {

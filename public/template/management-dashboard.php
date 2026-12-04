@@ -112,6 +112,9 @@ foreach ( $modules as $module ) {
 			<div class="siqo-room-grid">
 				<?php
 				$tables = get_posts( array( 'post_type' => 'siqo_tables', 'posts_per_page' => 12, 'post_status' => 'publish', 'orderby' => 'title', 'order' => 'ASC' ) );
+				if ( function_exists( 'siqo_sort_tables_natural' ) ) {
+					$tables = siqo_sort_tables_natural( $tables );
+				}
 				if ( empty( $tables ) ) :
 					?>
 					<p class="siqo-empty"><?php esc_html_e( 'Nessun tavolo configurato.', 'studio-immens-quick-order' ); ?></p>

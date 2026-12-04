@@ -32,6 +32,9 @@ $tavoli = get_posts( array(
     'order'            => 'ASC',
     'post_type'        => 'siqo_tables',
 ) );
+if ( function_exists( 'siqo_sort_tables_natural' ) ) {
+    $tavoli = siqo_sort_tables_natural( $tavoli );
+}
 
 $products = SIQO_get_products_for_loop();
 
