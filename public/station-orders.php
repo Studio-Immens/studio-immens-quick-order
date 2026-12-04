@@ -795,6 +795,61 @@ function siqo_station_get_orders_data() {
 			);
 		}
 
+		/*
+		 * Articoli "flash" (Special, Bar, Bevande… del tastierino).
+		 *
+		 * In WooCommerce sono `WC_Order_Item_Fee`, non `line_item`: finivano
+		 * quindi fuori da questa lista e non arrivavano MAI alla comanda del
+		 * reparto, nonostante comparissero nel totale. Qui vengono inclusi come
+		 * voci normali, con le loro note e modifiche.
+		 */
+		foreach ( $order->get_fees() as $fee ) {
+			$fee_name = trim( (string) $fee->get_name() );
+			$fee_total = (float) $fee->get_total();
+
+			/* Gli sconti sono fee negative: non sono articoli da preparare. */
+			if ( '' === $fee_name || $fee_total <= 0 ) {
+				continue;
+			}
+
+			$details = array(
+				'variant'      => array(),
+				'temperature'  => array(),
+				'ingredients'  => array(),
+				'options'      => array(),
+				'note'         => trim( (string) $fee->get_meta( '_siqo_item_note' ) ),
+				'modification' => trim( (string) $fee->get_meta( '_siqo_item_modification' ) ),
+			);
+
+			$station_slug = (string) $fee->get_meta( '_siqo_station_slug' );
+
+			/*
+			 * Default: bar. Gli articoli del tastierino (Special, Bar, Bevande)
+			 * sono voci rapide del bancone; le fee create prima di questo fix
+			 * non hanno la meta, e senza un default resterebbero "senza punto"
+			 * cioè invisibili a tutti i reparti.
+			 */
+			if ( '' === $station_slug ) {
+				$station_slug = (string) apply_filters( 'siqo_generic_fee_station', 'bar', $fee );
+			}
+
+			$stations = array();
+
+			if ( '' !== $station_slug ) {
+				$term = get_term_by( 'slug', $station_slug, SIQO_STATION_TAXONOMY );
+				if ( $term instanceof WP_Term ) {
+					$stations[] = array( 'slug' => $term->slug, 'name' => $term->name );
+				}
+			}
+
+			$items[] = array(
+				'name'     => $fee_name,
+				'quantity' => 1,
+				'stations' => $stations,
+				'details'  => $details,
+			);
+		}
+
 		if ( empty( $items ) ) {
 			continue;
 		}

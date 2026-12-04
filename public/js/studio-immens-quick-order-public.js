@@ -1481,6 +1481,15 @@ function SIQO_filter_tab_variant( input, slug_target ){
 	optPanel.attr('fo_modificable',jQuery(input).attr('fo_modificable'));
 	optPanel.show();
 
+//nome articolo (solo articoli flash: Special/Bar/Bevande…)
+	var isGeneric = jQuery(input).attr('fo_special') == 'Special';
+	jQuery('.FO_flash_tab_generic_name').toggle(isGeneric);
+	if (isGeneric) {
+		jQuery('.fo_target_generic_name')
+			.val( jQuery(input).find('[fo_tab_target="generic_name"]').val() || '' )
+			.attr('fo_modificable', jQuery(input).attr('fo_modificable'));
+	}
+
 	if ( jQuery(input).attr('fo_type') == 'new' ) {
 		siqo_tab_add_product_to_order();
 	}
@@ -1678,6 +1687,40 @@ function siqo_tab_parse_temp( input ){
 
 	$input.prop('checked', true);
 	prod.find('input[fo_tab_target="Temperature"]').val( slug );
+}
+
+/*
+ * Nome personalizzato di un articolo flash.
+ *
+ * Gli articoli del tastierino (Special, Bar, Bevande…) nascono con il nome del
+ * tasto. L'operatore può rinominarli (es. "Bar" → "Caffè corretto"): qui si
+ * aggiorna il nome visibile nella riga e il campo che il server usa per la fee.
+ */
+function siqo_tab_parse_generic_name( input ){
+	var prod = jQuery('.fo_tab_prod[foprodid="'+jQuery('.fo_actual_prod').text()+'"][fo_index="'+jQuery('.fo_actual_index').text()+'"][fo_index_story="'+jQuery('.fo_actual_index_story').text()+'"]');
+	if ( jQuery(prod).attr('fo_modificable') != 'true' ) { return; }
+
+	var nome = String( jQuery(input).val() || '' ).trim();
+
+	prod.find('[fo_tab_target="generic_name"]').val( nome );
+
+	/*
+	 * Il nome che il server usa per la fee è la CHIAVE del campo
+	 * `[indice][prod_generic][NOME]`. Rinominando bisogna aggiornare anche
+	 * quella, altrimenti in cucina continua ad arrivare il nome del tasto.
+	 */
+	var $generic = prod.find('[fo_tab_target="id"]');
+	var oldName  = String( $generic.attr('name') || '' );
+	var match    = oldName.match( /^(\[[^\]]*\]\[prod_generic\]\[)([^\]]*)(\])$/ );
+
+	if ( match && nome !== '' ) {
+		var nuovo = nome.replace( /[\[\]]/g, '' );
+		$generic.attr( 'name', match[1] + nuovo + match[3] );
+	}
+
+	if ( nome !== '' ) {
+		prod.find('.FO_prod_name_manage').text( nome );
+	}
 }
 
 /*

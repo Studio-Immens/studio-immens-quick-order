@@ -3783,13 +3783,24 @@ $order->update_meta_data( 'foserialmap', sanitize_text_field( wp_json_encode( si
 			}
 
 			if (isset($item['prod_generic'])) {
-				siqo_add_generic_fees( $order, $item['prod_generic'], $pos, $info_string );
+				/*
+				 * Note e modifiche arrivano come campi separati della stessa riga
+				 * (`[4][note][Bar4]`, `[4][item_note][Bar4]`). Il nome scelto
+				 * dall'operatore, se c'è, arriva in `[4][generic_name][Bar4]`.
+				 */
+				$ctx = array(
+					'note'         => isset( $item['note'] ) && is_array( $item['note'] ) ? (string) reset( $item['note'] ) : '',
+					'modification' => isset( $item['item_note'] ) && is_array( $item['item_note'] ) ? (string) reset( $item['item_note'] ) : '',
+					'name'         => isset( $item['generic_name'] ) && is_array( $item['generic_name'] ) ? (string) reset( $item['generic_name'] ) : '',
+				);
+
+				siqo_add_generic_fees( $order, $item['prod_generic'], $pos, $info_string, $ctx );
 			}
 			$order->update_meta_data( '{'.substr($pos,1).'}info-', wp_json_encode($info_string) );
 		}
 	}
 }
-	if ( 0 === count( $order->get_items() ) ) {
+	if ( 0 === count( $order->get_items() ) && 0 === count( $order->get_fees() ) ) {
 		wp_send_json_error( array( 'message' => __( 'Ordine senza articoli validi.', 'studio-immens-quick-order' ) ), 400 );
 	}
 
@@ -4065,15 +4076,24 @@ JS
  * cucina (o arrivavano con un nome sbagliato). Qui si normalizza tutto in
  * coppie nome/prezzo prima di creare le fee.
  *
- * @param WC_Order $order Ordine in costruzione.
- * @param array    $raw   Valore di $item['prod_generic'].
- * @param string   $pos   Posizione della riga (es. "[4]").
- * @param array    $info  Riferimento all'array info dell'ordine.
+ * Le fee ricevono anche note e modifiche, così compaiono su comanda e in
+ * Reparti esattamente come gli articoli normali. Il nome può essere rinominato
+ * a mano dall'operatore: la fee usa il nome scelto.
+ *
+ * @param WC_Order $order   Ordine in costruzione.
+ * @param array    $raw     Valore di $item['prod_generic'].
+ * @param string   $pos     Posizione della riga (es. "[4]").
+ * @param array    $info    Riferimento all'array info dell'ordine.
+ * @param array    $ctx     Contesto della riga: note, modifiche, nome scelto.
  */
-function siqo_add_generic_fees( $order, $raw, $pos, &$info ) {
+function siqo_add_generic_fees( $order, $raw, $pos, &$info, $ctx = array() ) {
 	if ( ! is_array( $raw ) ) {
 		return;
 	}
+
+	$note         = isset( $ctx['note'] ) ? sanitize_text_field( (string) $ctx['note'] ) : '';
+	$modification = isset( $ctx['modification'] ) ? sanitize_text_field( (string) $ctx['modification'] ) : '';
+	$custom_name  = isset( $ctx['name'] ) ? sanitize_text_field( (string) $ctx['name'] ) : '';
 
 	$pairs = array();
 
@@ -4115,6 +4135,11 @@ function siqo_add_generic_fees( $order, $raw, $pos, &$info ) {
 			$nome_fee = $nome;
 		}
 
+		/* Nome scelto a mano dall'operatore: ha la precedenza. */
+		if ( '' !== $custom_name ) {
+			$nome_fee = $custom_name;
+		}
+
 		$importo = is_numeric( $prezzo ) ? (float) $prezzo : 0.0;
 
 		$info['prod_generic'][ $nome ] = $prezzo;
@@ -4123,6 +4148,20 @@ function siqo_add_generic_fees( $order, $raw, $pos, &$info ) {
 		$fee = new WC_Order_Item_Fee();
 		$fee->set_name( $nome_fee );
 		$fee->set_total( $importo );
+
+		/* Note e modifiche sulla singola fee, come per i prodotti veri. */
+		if ( '' !== $note ) {
+			$fee->add_meta_data( '_siqo_item_note', $note );
+			$order->update_meta_data( '{' . substr( $pos, 1 ) . '}prod-' . $nome . '_note-', $note );
+		}
+		if ( '' !== $modification ) {
+			$fee->add_meta_data( '_siqo_item_modification', $modification );
+			$order->update_meta_data( '{' . substr( $pos, 1 ) . '}prod-' . $nome . '_modification-', $modification );
+		}
+
+		/* Reparto: gli articoli flash del tastierino vanno al bar per default. */
+		$fee->add_meta_data( '_siqo_station_slug', 'bar' );
+
 		$order->add_item( $fee );
 	}
 }
@@ -5362,6 +5401,11 @@ JS
 					<?php } ?>
 				<?php } ?>
 
+				<div class="FO_flash_tab_generic_name" style="display:none;">
+					<strong style="flex-basis:100%;"><?php esc_html_e('Nome articolo','studio-immens-quick-order');?></strong>
+					<input type="text" class="fo_target_generic_name" oninput="siqo_tab_parse_generic_name(this);" placeholder="<?php esc_attr_e('Es. Caffè corretto…','studio-immens-quick-order');?>">
+				</div>
+
 				<div class="FO_flash_tab_note" style="display:none;">
 					<strong style="flex-basis:100%;"><?php esc_html_e('Note','studio-immens-quick-order');?></strong>
 					<textarea class="fo_target_note_prod" name="note" oninput="siqo_tab_parse_note(this);" onchange="siqo_tab_parse_note(this);" placeholder="<?php esc_html_e('Note del prodotto...','studio-immens-quick-order');?>"></textarea>
@@ -5399,11 +5443,13 @@ JS
 							<img width="300" height="300" src="<?php echo esc_url(wc_placeholder_img_src( 300 )); ?>"><?php  ?>
 						</div>
 						<input fo_tab_target="id" type="hidden" name="[prod_generic]" value="">
+						<input fo_tab_target="generic_name" type="hidden" name="[generic_name]" value="">
 						<input fo_tab_target="qty" type="hidden" name="[qty]" value="1">
 						<input fo_tab_target="siqo_ingredients" type="hidden" name="[Ingredienti]" value="">
 						<input fo_tab_target="siqo_temperatures" type="hidden" name="[Temperature]" value="">
 						<input fo_tab_target="price" type="hidden" name="[price]" value="0" regularPrice="0" price_added="">
 						<input fo_tab_target="note" type="hidden" name="[note]" value="">
+						<input fo_tab_target="item_note" type="hidden" name="[item_note]" value="">
 					</div>
 
 					<div class="fo_tab_prod fo_tab_prod_discount relative" foprodid="Sconto" foprodtot="0" fomacrocat="Special" onclick="SIQO_filter_tab_variant(this,'Sconto')" fo_index="0" fo_index_story="0" fo_modificable="true" fo_type="modify" fo_special="Sconto">
