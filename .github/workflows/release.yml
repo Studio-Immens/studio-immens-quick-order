@@ -33,6 +33,11 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.get_version.outputs.VERSION }}
+      # "true" solo quando la release non esisteva prima di questa esecuzione:
+      # distingue una versione nuova da un semplice tocco all'header.
+      new_version: ${{ steps.check_tag.outputs.exists == 'false' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -178,3 +183,25 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: false
+
+  # Il deploy su WordPress.org vive QUI, nello stesso workflow, e non in un
+  # workflow che ascolta i tag: un tag creato da Actions con il token
+  # automatico NON fa partire un altro workflow (regola di GitHub). Per
+  # questo, fino al 5 dicembre 2026, ogni versione usciva su GitHub e mai su
+  # WordPress.org. Ora una versione nuova si pubblica da sola.
+  deploy-wporg:
+    needs: release
+    if: >
+      always() && needs.release.result == 'success' &&
+      (needs.release.outputs.new_version == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to WordPress.org
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: studio-immens-quick-order
