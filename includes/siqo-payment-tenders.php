@@ -39,6 +39,60 @@ if ( ! function_exists( 'siqo_tender_types' ) ) {
 	}
 }
 
+if ( ! function_exists( 'siqo_payment_mode' ) ) {
+	/**
+	 * Modalità di incasso del locale.
+	 *
+	 * `external`: lo scontrino lo emette l'RT del ristorante; Quick Order
+	 * registra solo l'incasso per la gestione.
+	 * `internal`: Quick Order usa il proprio modulo fiscale (XML o driver).
+	 *
+	 * Il default e' esterno: il prodotto non si presenta come sostituto
+	 * fiscale dell'RT.
+	 *
+	 * @return string external|internal
+	 */
+	function siqo_payment_mode() {
+		$mode = sanitize_key( (string) get_option( 'siqo_payment_mode', 'external' ) );
+
+		return in_array( $mode, array( 'external', 'internal' ), true ) ? $mode : 'external';
+	}
+}
+
+if ( ! function_exists( 'siqo_payment_is_external' ) ) {
+	/**
+	 * @return bool
+	 */
+	function siqo_payment_is_external() {
+		return 'external' === siqo_payment_mode();
+	}
+}
+
+if ( ! function_exists( 'siqo_payment_mark_external' ) ) {
+	/**
+	 * Segna il pagamento come incassato fuori da Quick Order.
+	 *
+	 * Non emette nulla: spegne esplicitamente l'interruttore fiscale, così
+	 * anche un router già agganciato allo stato dell'ordine non accoda un
+	 * documento, e registra il riferimento per la gestione.
+	 *
+	 * @param WC_Order $order Ordine.
+	 * @return void
+	 */
+	function siqo_payment_mark_external( $order ) {
+		if ( ! $order instanceof WC_Order || (int) $order->get_id() <= 0 ) {
+			return;
+		}
+
+		if ( class_exists( 'SIQO_Fiscal_Router' ) && method_exists( 'SIQO_Fiscal_Router', 'set_emit_flag' ) ) {
+			SIQO_Fiscal_Router::set_emit_flag( (int) $order->get_id(), false );
+		}
+
+		$order->update_meta_data( '_siqo_paid_external', 1 );
+		$order->save_meta_data();
+	}
+}
+
 if ( ! function_exists( 'siqo_parse_decimal' ) ) {
 	/**
 	 * Legge un numero con la semantica decimale di WooCommerce.

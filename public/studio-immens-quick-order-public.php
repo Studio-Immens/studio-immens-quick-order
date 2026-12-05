@@ -4853,6 +4853,15 @@ $table_total = (float)$table_total + (float)$order->get_total();
 		}
 
 		/*
+		 * Modalità esterna: lo scontrino lo emette l'RT del ristorante.
+		 * Registriamo l'incasso per la gestione e spegniamo l'interruttore
+		 * fiscale prima del cambio di stato, così il router non accoda nulla.
+		 */
+		if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) {
+			siqo_payment_mark_external( $order );
+		}
+
+		/*
 		 * Tavolo incassato: l'ordine deve risultare PAGATO.
 		 *
 		 * Prima restava `pending`. Conseguenze reali:
@@ -6186,8 +6195,10 @@ function SIQO_pay_this_order_tab(){
 					'emit_fiscal' => true,
 				);
 			$siqo_fiscal_switch  = false;
-			if ( class_exists( 'SIQO_Fiscal' ) && method_exists( 'SIQO_Fiscal', 'driver' ) ) {
-				$siqo_fiscal_switch = null !== SIQO_Fiscal::driver();
+			if ( ! function_exists( 'siqo_payment_is_external' ) || ! siqo_payment_is_external() ) {
+				if ( class_exists( 'SIQO_Fiscal' ) && method_exists( 'SIQO_Fiscal', 'driver' ) ) {
+					$siqo_fiscal_switch = null !== SIQO_Fiscal::driver();
+				}
 			}
 			?>
 			<div class="siqo-pay-tenders" data-siqo-pay-tenders data-siqo-default-state="<?php echo esc_attr( wp_json_encode( $siqo_tender_default ) ); ?>">
@@ -6220,6 +6231,12 @@ function SIQO_pay_this_order_tab(){
 					<span><?php esc_html_e( 'Aggiungi strumento', 'studio-immens-quick-order' ); ?></span>
 				</button>
 
+				<?php if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) : ?>
+					<div class="siqo-pay-external-note">
+						<strong><?php esc_html_e( 'Incasso esterno', 'studio-immens-quick-order' ); ?></strong>
+						<p class="fo_pay_hint"><?php esc_html_e( 'Lo scontrino fiscale viene emesso dall’RT del ristorante. Quick Order registra solo l’incasso per la gestione.', 'studio-immens-quick-order' ); ?></p>
+					</div>
+				<?php endif; ?>
 				<?php if ( $siqo_fiscal_switch ) : ?>
 					<div class="siqo-pay-fiscal" data-siqo-pay-fiscal>
 						<label class="siqo-pay-fiscal-toggle">
@@ -6285,7 +6302,7 @@ function SIQO_pay_this_order_tab(){
 				</button>
 
 				<button type="button" class="fo_button_fix fo_pay_table_button fo_pay_primary" onclick="SIQO_order_tab_pay_ajax()">
-					<span><?php esc_html_e('Paga tavolo','studio-immens-quick-order');?></span>
+					<span><?php echo ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) ? esc_html__( 'Registra incasso', 'studio-immens-quick-order' ) : esc_html__( 'Paga tavolo', 'studio-immens-quick-order' ); ?></span>
 					<span class="dashicons dashicons-arrow-right-alt" aria-hidden="true"></span>
 				</button>
 			</div>

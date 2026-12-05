@@ -1036,6 +1036,10 @@ JS;
 		if ( isset( $_POST['siqo_restaurant_logo_url'] ) ) {
 			update_option( 'siqo_restaurant_logo_url', esc_url_raw( wp_unslash( $_POST['siqo_restaurant_logo_url'] ) ) );
 		}
+		if ( isset( $_POST['siqo_management_section'] ) && 'payments' === sanitize_key( wp_unslash( $_POST['siqo_management_section'] ) ) ) {
+			$mode = isset( $_POST['siqo_payment_mode'] ) ? sanitize_key( wp_unslash( $_POST['siqo_payment_mode'] ) ) : 'external';
+			update_option( 'siqo_payment_mode', in_array( $mode, array( 'external', 'internal' ), true ) ? $mode : 'external' );
+		}
 		if ( isset( $_POST['siqo_management_section'] ) && 'advanced' === sanitize_key( wp_unslash( $_POST['siqo_management_section'] ) ) ) {
 			update_option( 'siqo_delete_data_on_uninstall', isset( $_POST['siqo_delete_data_on_uninstall'] ) ? 'yes' : 'no' );
 		}

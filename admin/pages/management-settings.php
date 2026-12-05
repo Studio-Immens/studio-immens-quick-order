@@ -12,6 +12,7 @@ $sections = array(
 	'brand'        => array( 'Ristorante e brand', 'Identità, colori e crediti.' ),
 	'pages'        => array( 'Pagine e accessi', 'Pagine applicative e ruoli.' ),
 	'catalog'      => array( 'Catalogo', 'Prodotti, categorie e reparti.' ),
+	'payments'     => array( 'Cassa', 'Modalità di incasso e chiusura conto.' ),
 	'inventory'    => array( 'Magazzino', 'Ingredienti, ricette, lotti e scorte.' ),
 	'printers'     => array( 'Stampanti', 'Stampanti, routing e coda.' ),
 	'receipts'     => array( 'Scontrini', 'Comande e ricevute non fiscali.' ),
@@ -190,6 +191,26 @@ $page_url = admin_url( 'admin.php?page=si-quick-order_settings' );
 							<?php esc_html_e( 'minuti', 'studio-immens-quick-order' ); ?>
 						</label>
 						<?php submit_button( __( 'Salva timer', 'studio-immens-quick-order' ) ); ?>
+					</form>
+				</div>
+
+			<?php elseif ( 'payments' === $section ) : ?>
+				<div class="siqo-admin-section">
+					<h2><?php esc_html_e( 'Modalità di incasso', 'studio-immens-quick-order' ); ?></h2>
+					<p><?php esc_html_e( 'Scegli chi emette lo scontrino fiscale. Quick Order può registrare l’incasso per la gestione senza emettere nulla.', 'studio-immens-quick-order' ); ?></p>
+					<form method="post">
+						<?php wp_nonce_field( 'siqo_management_settings', '_siqo_management_nonce' ); ?>
+						<input type="hidden" name="siqo_management_action" value="save">
+						<input type="hidden" name="siqo_management_section" value="payments">
+						<label>
+							<?php esc_html_e( 'Modalità', 'studio-immens-quick-order' ); ?>
+							<select name="siqo_payment_mode">
+								<option value="external" <?php selected( siqo_payment_mode(), 'external' ); ?>><?php esc_html_e( 'Esterna — lo scontrino lo emette l’RT del ristorante', 'studio-immens-quick-order' ); ?></option>
+								<option value="internal" <?php selected( siqo_payment_mode(), 'internal' ); ?>><?php esc_html_e( 'Interna — Quick Order usa il proprio modulo fiscale', 'studio-immens-quick-order' ); ?></option>
+							</select>
+						</label>
+						<p class="description"><?php esc_html_e( 'In modalità esterna Quick Order registra l’incasso per la gestione, ma non emette documenti fiscali: lo scontrino resta all’RT del ristorante.', 'studio-immens-quick-order' ); ?></p>
+						<?php submit_button( __( 'Salva cassa', 'studio-immens-quick-order' ) ); ?>
 					</form>
 				</div>
 
