@@ -1993,3 +1993,65 @@ body.siqo-customer-mode .wp-site-blocks {
 	padding-top: 0 !important;
 	margin-top: 0 !important;
 }
+
+/* ---------- cassa / chiusura giornaliera ---------- */
+.siqo-cashier-tools {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+.siqo-cashier-date {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.siqo-cashier-date label {
+    display: grid;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.siqo-notice {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--siqo-line);
+    background: var(--siqo-cream);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.siqo-notice.is-ok {
+    border-color: #b9d9b3;
+    background: #eef7ec;
+    color: #1e6b12;
+}
+
+.siqo-notice.is-error {
+    border-color: #e5b3aa;
+    background: #fdeeeb;
+    color: #a6462f;
+}
+
+.siqo-cashier .siqo-form {
+    display: grid;
+    gap: 10px;
+}
+
+.siqo-cashier .siqo-form label {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--siqo-espresso);
+}

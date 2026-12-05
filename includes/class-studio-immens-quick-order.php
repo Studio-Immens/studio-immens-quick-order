@@ -115,6 +115,7 @@ class SIQO_Plugin {
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-meta-db.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-settings.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-management.php';
+		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-cashier.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-documents.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-table-sessions.php';
 		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-plan-layout.php';

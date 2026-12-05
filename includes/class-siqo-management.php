@@ -348,6 +348,13 @@ class SIQO_Management {
 			'icon'   => 'food',
 			'legacy' => 'ordini-reparti',
 		);
+		$modules[] = array(
+			'id'    => 'cashier',
+			'label' => __( 'Cassa', 'studio-immens-quick-order' ),
+			'url'   => self::page_url( array( 'view' => 'cashier' ) ),
+			'cap'   => 'view_reports',
+			'icon'  => 'money-alt',
+		);
 		return $modules;
 	}
 
@@ -389,7 +396,7 @@ class SIQO_Management {
 			'sistema'  => array(
 				'label'   => esc_html__( 'Sistema', 'studio-immens-quick-order' ),
 				'icon'    => 'admin-generic',
-				'modules' => array( 'reports', 'receipts', 'printers', 'fiscal', 'back-office' ),
+				'modules' => array( 'cashier', 'reports', 'receipts', 'printers', 'fiscal', 'back-office' ),
 			),
 		);
 
@@ -762,7 +769,7 @@ JS;
 		}
 
 		$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'dashboard';
-		$views = array( 'dashboard', 'tables', 'stations', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal' );
+		$views = array( 'dashboard', 'tables', 'stations', 'cashier', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal' );
 		if ( ! in_array( $view, $views, true ) ) {
 			$view = 'dashboard';
 		}
@@ -789,6 +796,7 @@ JS;
 		$free_views = array(
 			'tables'   => 'manage_tables',
 			'stations' => 'view_stations',
+			'cashier'  => 'view_reports',
 			'account'  => 'view_dashboard',
 		);
 
@@ -834,6 +842,10 @@ JS;
 				echo wp_kses( siqo_station_orders_render( true ), siqo_allowed_html() );
 			}
 			echo '</section>';
+		} elseif ( 'cashier' === $view ) {
+			if ( class_exists( 'SIQO_Cashier' ) ) {
+				echo wp_kses( SIQO_Cashier::render_panel(), siqo_allowed_html() );
+			}
 		} elseif ( 'account' === $view ) {
 			echo wp_kses( self::render_account_panel(), siqo_allowed_html() );
 		} else {
