@@ -6116,7 +6116,7 @@ body.siqo-story-open {
 }
 
 /* Il vecchio storico orizzontale vive solo nel drawer. */
-.FO_flash_tab_order_container .fo_column_story {
+#SIQO_Front_Content .FO_flash_tab_order_container .fo_column_story {
     display: none !important;
 }
 

@@ -5462,7 +5462,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 <!-- COL 1: -->
 			<div class="FO_flash_tab_max_column fo_tab_col_1" style="">
 	<!-- RIEPILOGO: -->
-				<div class="FO_flash_tab_column fo_column_story FO_story_background" style="width:calc(100% - 20px);height:calc(50% - 55px);padding-right:80px;" onclick="siqo_tab_hystory_space(this,'.fo_column_riepilogo', '.fo_column_products')">
+				<div class="FO_flash_tab_column fo_column_story FO_story_background" style="display:none;width:calc(100% - 20px);height:calc(50% - 55px);padding-right:80px;" onclick="siqo_tab_hystory_space(this,'.fo_column_riepilogo', '.fo_column_products')">
 
 					<div class="fo_ghost_draft" style="display:none;"></div>
 					<!-- <strong class="fo_title_" style=""><?php esc_html_e('STORICO:','studio-immens-quick-order'); ?></strong> -->

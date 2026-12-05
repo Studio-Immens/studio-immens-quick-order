@@ -2230,6 +2230,7 @@ function SIQO_table_ops_open( button ) {
 	/* Storico: righe già presenti nel pannello, senza nuove chiamate. */
 	var $history = $drawer.find( '[data-siqo-ops-history]' ).empty();
 	var rows = 0;
+	var historyTotal = 0;
 	jQuery( '.fo_order_table_story[fotableid="' + tableId + '"]' ).each(function () {
 		var orderId = jQuery(this).attr( 'fo_order_id' );
 		if ( ! orderId ) {
@@ -2237,6 +2238,7 @@ function SIQO_table_ops_open( button ) {
 		}
 		rows++;
 		var total = parseFloat( jQuery(this).attr( 'fo_order_total' ) ) || 0;
+		historyTotal += total;
 		var text  = jQuery.trim( jQuery(this).text() ) || ( 'Ordine #' + orderId );
 		var $button = jQuery( '<button type="button" class="siqo-ops-history-row"></button>' );
 		$button.attr( 'data-siqo-ops-order', orderId );
@@ -2247,6 +2249,14 @@ function SIQO_table_ops_open( button ) {
 	});
 	if ( ! rows ) {
 		$history.append( '<p class="siqo-ops-empty">Nessun ordine registrato per questo tavolo.</p>' );
+	} else {
+		var metaParts = [];
+		if ( statusLabel ) {
+			metaParts.push( statusLabel );
+		}
+		metaParts.push( rows + ( 1 === rows ? ' ordine' : ' ordini' ) );
+		metaParts.push( siqo_pay_money( historyTotal ) );
+		$drawer.find( '[data-siqo-ops-meta]' ).text( metaParts.join( ' · ' ) );
 	}
 
 	$drawer.removeAttr( 'hidden' ).addClass( 'is-open' );
