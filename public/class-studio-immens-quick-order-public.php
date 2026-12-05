@@ -71,7 +71,10 @@ class SIQO_Public {
 	 */
 	public function enqueue_styles() {
 
-		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/studio-immens-quick-order-public.css', array(), $this->version, 'all' );
+		$main_css_path = plugin_dir_path( __FILE__ ) . 'css/studio-immens-quick-order-public.css';
+		$main_css_ver  = file_exists( $main_css_path ) ? (string) filemtime( $main_css_path ) : $this->version;
+
+		wp_enqueue_style( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'css/studio-immens-quick-order-public.css', array(), $main_css_ver, 'all' );
 
 		if ( $this->is_operator_page() ) {
 			$path = plugin_dir_path( __FILE__ ) . 'css/siqo-operator.css';
@@ -88,7 +91,10 @@ class SIQO_Public {
 	 */
 	public function enqueue_scripts() {
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/studio-immens-quick-order-public.js', array( 'jquery' ), $this->version, true );
+		$main_js_path = plugin_dir_path( __FILE__ ) . 'js/studio-immens-quick-order-public.js';
+		$main_js_ver  = file_exists( $main_js_path ) ? (string) filemtime( $main_js_path ) : $this->version;
+
+		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/studio-immens-quick-order-public.js', array( 'jquery' ), $main_js_ver, true );
 
 		if ( $this->is_operator_page() ) {
 			$path = plugin_dir_path( __FILE__ ) . 'js/siqo-operator.js';
