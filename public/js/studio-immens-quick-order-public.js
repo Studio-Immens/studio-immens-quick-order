@@ -4155,6 +4155,7 @@ document.addEventListener('click', function (event) {
 
     var vars = window.siqo_ajax_view_orders_vars || {};
     var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
     if (!ajaxUrl) {
         if (status) {
             status.textContent = 'Ricarica la pagina e riprova.';
@@ -4199,3 +4200,19 @@ document.addEventListener('click', function (event) {
         }
     });
 });
+
+/* ---------- sposta tavolo: stesso origin ---------- */
+function siqo_move_ajax_url(url) {
+    if (!url) {
+        return url;
+    }
+    try {
+        var parsed = new URL(url, window.location.href);
+        if (parsed.origin === window.location.origin) {
+            return url;
+        }
+        return window.location.origin + parsed.pathname + parsed.search;
+    } catch (error) {
+        return url;
+    }
+}
