@@ -433,6 +433,7 @@ function siqo_station_orders_render( $embedded = false ) {
 		data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_station_orders' ) ); ?>"
 		data-active-station="<?php echo esc_attr( $station ); ?>"
 		data-total-orders="<?php echo esc_attr( isset( $counts['__all'] ) ? $counts['__all'] : 0 ); ?>"
+		data-server-now="<?php echo esc_attr( time() ); ?>"
 		data-poll-interval="30000">
 		<header class="siqo-station-head">
 			<div>
@@ -1362,6 +1363,8 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 	$time      = $created ? $created->date_i18n( 'H:i' ) : '';
 	$is_filter = ! in_array( $station, array( '__all', '__none' ), true );
 
+	$siqo_timer_settings = SIQO_Station_Timer::settings();
+
 	$order_stations = siqo_station_get_order_stations( $order );
 	/*
 	 * Su un reparto specifico mostro solo la riga di QUEL reparto: lo stato
@@ -1506,6 +1509,19 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 					<div class="siqo-order-station" data-station-row="<?php echo esc_attr( $station_slug ); ?>" data-station-state="<?php echo esc_attr( $station_state ); ?>">
 						<span class="siqo-order-station-name"><?php echo esc_html( $order_station['name'] ); ?></span>
 						<span class="siqo-order-station-pill siqo-order-station-pill--<?php echo esc_attr( $station_state ); ?>"><?php echo esc_html( $station_def['label'] ); ?></span>
+						<?php
+						if ( $siqo_timer_settings['enabled'] ) {
+							$siqo_timer_window = SIQO_Station_Timer::window( $order, $station_slug, $station_state );
+							if ( $siqo_timer_window ) {
+								echo SIQO_Station_Timer::markup(
+									(int) $siqo_timer_window['start'],
+									(int) $siqo_timer_window['end'],
+									(int) $siqo_timer_settings['warn'],
+									(int) $siqo_timer_settings['late']
+								);
+							}
+						}
+						?>
 						<span class="siqo-order-station-actions">
 							<?php if ( ! empty( $station_def['next'] ) ) : ?>
 								<button type="button" class="siqo-order-station-next" data-station-action="<?php echo esc_attr( $station_def['next'] ); ?>" data-station="<?php echo esc_attr( $station_slug ); ?>" data-order-id="<?php echo esc_attr( $order_id ); ?>"><?php echo esc_html( $station_def['action'] ); ?></button>
