@@ -4,7 +4,7 @@ Tags: restaurant, food ordering, woocommerce, table management, qr code
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.42
+Stable tag: 1.2.43
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires Plugins: woocommerce
@@ -99,6 +99,10 @@ This plugin does not connect to external services. QR codes are generated locall
 2. Product catalog with WooCommerce images, prices and quick add-to-order controls.
 
 == Changelog ==
+= 1.2.43 =
+* NEW: timer per reparto in Ordini Reparti. Ogni reparto mostra da quanto tempo l'ordine aspetta, con aggiornamento live e soglie di avviso/ritardo configurabili nelle impostazioni.
+* FIX: "Tutto consegnato" non riscrive piu' il tempo di un reparto gia' servito.
+
 = 1.2.42 =
 * FIX: la pubblicazione su WordPress.org ora parte insieme alla release. Prima il tag veniva creato da GitHub e non svegliava il workflow di deploy: le versioni dalla 1.2.38 alla 1.2.41 erano su GitHub ma non qui.
 
