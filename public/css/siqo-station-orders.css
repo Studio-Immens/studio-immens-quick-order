@@ -1167,6 +1167,32 @@
     color: #1e6b12;
 }
 
+#siqo-station-orders .siqo-order-station-timer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 24px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f1ece5;
+    color: #6f6258;
+    font-size: 10px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+}
+
+#siqo-station-orders .siqo-order-station-timer.is-warn {
+    background: #fdf3d9;
+    color: #8a5a00;
+}
+
+#siqo-station-orders .siqo-order-station-timer.is-late {
+    background: #fde8e4;
+    color: #a6462f;
+}
+
 #siqo-station-orders .siqo-order-station-actions {
     display: flex;
     align-items: center;
@@ -1552,6 +1578,7 @@
     #siqo-station-orders .siqo-order-details-button,
     #siqo-station-orders .siqo-station-actions,
     #siqo-station-orders .siqo-order-approval,
+    #siqo-station-orders .siqo-order-station-timer,
     #siqo-station-orders .siqo-order-station-actions,
     #siqo-station-orders .siqo-order-serve-all,
     #siqo-station-orders .siqo-sheet-backdrop,
