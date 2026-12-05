@@ -333,6 +333,24 @@ JS
 			<?php } ?>
 		</section>
 
+		<section class="siqo-order-tracker" id="siqo-order-tracker" hidden aria-live="polite">
+			<div class="siqo-order-tracker-head">
+				<span class="siqo-order-tracker-kicker"><?php esc_html_e( 'Il tuo ordine', 'studio-immens-quick-order' ); ?></span>
+				<strong data-siqo-tracker-id></strong>
+			</div>
+			<div class="siqo-order-tracker-main">
+				<span class="siqo-tracker-stage" data-siqo-tracker-stage><?php esc_html_e( 'In attesa', 'studio-immens-quick-order' ); ?></span>
+				<span class="siqo-tracker-meta" data-siqo-tracker-meta></span>
+			</div>
+			<div class="siqo-tracker-steps" aria-hidden="true">
+				<span data-siqo-tracker-step="new"></span>
+				<span data-siqo-tracker-step="in_progress"></span>
+				<span data-siqo-tracker-step="ready"></span>
+				<span data-siqo-tracker-step="served"></span>
+			</div>
+			<p class="siqo-tracker-hint"><?php esc_html_e( 'Lo stato si aggiorna automaticamente.', 'studio-immens-quick-order' ); ?></p>
+		</section>
+
 		<div class="siqo-customer-toolbar">
 			<label class="siqo-search-field">
 				<span class="dashicons dashicons-search" aria-hidden="true"></span>

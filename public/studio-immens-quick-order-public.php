@@ -3741,6 +3741,50 @@ do_action( 'siqo_submit_order_ajax', $order_id );
 add_action('wp_ajax_siqo_submit_order_ajax', 'SIQO_submit_order_ajax');
 add_action('wp_ajax_nopriv_siqo_submit_order_ajax', 'SIQO_submit_order_ajax');
 
+/**
+ * Stato dell'ordine per il menu cliente.
+ *
+ * Il tavolo è identificato dalla chiave pubblica `t`, quindi il cliente può
+ * leggere solo gli ordini del tavolo da cui ha ordinato.
+ */
+add_action( 'wp_ajax_siqo_menu_order_status', 'siqo_menu_order_status_ajax' );
+add_action( 'wp_ajax_nopriv_siqo_menu_order_status', 'siqo_menu_order_status_ajax' );
+function siqo_menu_order_status_ajax() {
+	if ( ! check_ajax_referer( 'SIQO_front_order_ajax', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$order_id = isset( $_POST['order_id'] ) ? absint( wp_unslash( $_POST['order_id'] ) ) : 0;
+	$table_key = isset( $_POST['t'] ) ? sanitize_text_field( wp_unslash( $_POST['t'] ) ) : '';
+
+	if ( ! $order_id || ! $table_key || ! class_exists( 'SIQO_Table_Sessions' ) ) {
+		wp_send_json_error( array( 'message' => __( 'Ordine non valido.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	$table_id = (int) SIQO_Table_Sessions::find_table_by_key( $table_key );
+	$order    = wc_get_order( $order_id );
+	if ( ! $table_id || ! $order || (string) $order->get_meta( 'Table_cpt' ) !== (string) get_the_title( $table_id ) ) {
+		wp_send_json_error( array( 'message' => __( 'Questo ordine non appartiene al tavolo.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$stage  = function_exists( 'siqo_order_stage' ) ? siqo_order_stage( $order ) : 'new';
+	$stages = function_exists( 'siqo_order_stages' ) ? siqo_order_stages() : array();
+	$label  = isset( $stages[ $stage ]['label'] ) ? $stages[ $stage ]['label'] : $stage;
+
+	wp_send_json_success(
+		array(
+			'order_id'    => (int) $order_id,
+			'stage'       => $stage,
+			'stage_label' => $label,
+			'status'      => (string) $order->get_status(),
+			'total'       => (float) $order->get_total(),
+			'items'       => count( $order->get_items() ),
+			'updated'     => current_time( 'mysql', true ),
+		)
+	);
+}
+
+
 
 
 
