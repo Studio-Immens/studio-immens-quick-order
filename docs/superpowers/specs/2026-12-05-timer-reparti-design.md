@@ -16,7 +16,8 @@ locali: deve poter essere spento e le soglie devono essere configurabili.
 - Due soglie configurabili: "attenzione" e "in ritardo".
 - Timer **per reparto**, non per ordine: ogni riga reparto ha il suo tempo.
 - Il tempo parte dall'ora di creazione dell'ordine.
-- Si ferma quando il reparto passa a **Pronto** o **Servito**.
+- Si ferma quando il reparto passa a **Pronto** o **Servito**; da fermo
+  mantiene la fascia raggiunta (ambra o rossa).
 - Se il reparto viene riaperto, il timer riparte dal tempo dell'ordine (non azzera).
 - Non compare nella stampa.
 - Nessun nuovo pulsante e **nessuna modifica al controllo di stato nelle card**.

@@ -4,7 +4,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-station-timer.php';
+$siqo_station_timer_file = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-station-timer.php';
+if ( file_exists( $siqo_station_timer_file ) ) {
+	require_once $siqo_station_timer_file;
+}
+unset( $siqo_station_timer_file );
 
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Station orders read custom order meta tables.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only station filter.
@@ -434,6 +438,8 @@ function siqo_station_orders_render( $embedded = false ) {
 		data-active-station="<?php echo esc_attr( $station ); ?>"
 		data-total-orders="<?php echo esc_attr( isset( $counts['__all'] ) ? $counts['__all'] : 0 ); ?>"
 		data-server-now="<?php echo esc_attr( time() ); ?>"
+		data-timer-minute="<?php echo esc_attr__( 'minuto trascorso', 'studio-immens-quick-order' ); ?>"
+		data-timer-minutes="<?php echo esc_attr__( 'minuti trascorsi', 'studio-immens-quick-order' ); ?>"
 		data-poll-interval="30000">
 		<header class="siqo-station-head">
 			<div>
@@ -768,6 +774,44 @@ function siqo_station_sync_order_stage( $order ) {
 	return $derived;
 }
 
+/**
+ * Segna tutti i reparti dell'ordine come serviti.
+ *
+ * Chi è già servito non viene toccato: "Tutto consegnato" non deve spostare
+ * in avanti il timer congelato di un reparto che aveva già finito.
+ *
+ * @param WC_Order $order Ordine.
+ * @return array Stato aggiornato dei reparti.
+ */
+function siqo_station_serve_all( $order ) {
+	if ( ! $order instanceof WC_Order ) {
+		return array();
+	}
+
+	$status_map = $order->get_meta( SIQO_STATION_META_KEY );
+	if ( ! is_array( $status_map ) ) {
+		$status_map = array();
+	}
+
+	foreach ( siqo_station_get_order_stations( $order ) as $order_station ) {
+		$slug = isset( $order_station['slug'] ) ? (string) $order_station['slug'] : '';
+		if ( '' === $slug ) {
+			continue;
+		}
+
+		if ( isset( $status_map[ $slug ] ) && 'served' === $status_map[ $slug ] ) {
+			continue;
+		}
+
+		$status_map[ $slug ] = 'served';
+		if ( class_exists( 'SIQO_Station_Timer' ) ) {
+			SIQO_Station_Timer::record_time( $order, $slug, 'served' );
+		}
+	}
+
+	return $status_map;
+}
+
 add_action( 'wp_ajax_SIQO_station_update_status', 'siqo_station_ajax_update_status' );
 function siqo_station_ajax_update_status() {
 	if ( ! check_ajax_referer( 'siqo_station_orders', 'nonce', false ) ) {
@@ -806,14 +850,7 @@ function siqo_station_ajax_update_status() {
 			wp_send_json_error( array( 'message' => __( 'Nessun reparto coinvolto.', 'studio-immens-quick-order' ) ), 400 );
 		}
 
-		$status_map = $order->get_meta( SIQO_STATION_META_KEY );
-		if ( ! is_array( $status_map ) ) {
-			$status_map = array();
-		}
-		foreach ( $stations as $order_station ) {
-			$status_map[ $order_station['slug'] ] = 'served';
-			SIQO_Station_Timer::record_time( $order, $order_station['slug'], 'served' );
-		}
+		$status_map = siqo_station_serve_all( $order );
 
 		$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
 		$order->save_meta_data();
@@ -838,7 +875,9 @@ function siqo_station_ajax_update_status() {
 		$status_map = array();
 	}
 	$status_map[ $station ] = $status;
-	SIQO_Station_Timer::record_time( $order, $station, $status );
+	if ( class_exists( 'SIQO_Station_Timer' ) ) {
+		SIQO_Station_Timer::record_time( $order, $station, $status );
+	}
 
 	$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
 	$order->save_meta_data();
@@ -1363,7 +1402,13 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 	$time      = $created ? $created->date_i18n( 'H:i' ) : '';
 	$is_filter = ! in_array( $station, array( '__all', '__none' ), true );
 
-	$siqo_timer_settings = SIQO_Station_Timer::settings();
+	$siqo_timer_settings = class_exists( 'SIQO_Station_Timer' )
+		? SIQO_Station_Timer::settings()
+		: array(
+			'enabled' => false,
+			'warn'    => 10,
+			'late'    => 20,
+		);
 
 	$order_stations = siqo_station_get_order_stations( $order );
 	/*
@@ -1513,6 +1558,7 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 						if ( $siqo_timer_settings['enabled'] ) {
 							$siqo_timer_window = SIQO_Station_Timer::window( $order, $station_slug, $station_state );
 							if ( $siqo_timer_window ) {
+								// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Markup is escaped in SIQO_Station_Timer::markup().
 								echo SIQO_Station_Timer::markup(
 									(int) $siqo_timer_window['start'],
 									(int) $siqo_timer_window['end'],

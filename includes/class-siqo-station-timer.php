@@ -44,8 +44,10 @@ class SIQO_Station_Timer {
 	 */
 	public static function normalize( $enabled, $warn, $late ) {
 		$enabled = in_array( $enabled, array( 'yes', '1', 1, true ), true );
-		$warn    = max( 1, min( 240, absint( $warn ) ) );
-		$late    = max( $warn, min( 480, absint( $late ) ) );
+		$warn    = ( is_scalar( $warn ) && '' !== (string) $warn ) ? absint( $warn ) : 10;
+		$late    = ( is_scalar( $late ) && '' !== (string) $late ) ? absint( $late ) : 20;
+		$warn    = max( 1, min( 240, $warn ) );
+		$late    = max( $warn, min( 480, $late ) );
 
 		return array(
 			'enabled' => $enabled,
@@ -66,6 +68,11 @@ class SIQO_Station_Timer {
 
 		$nonce = sanitize_text_field( wp_unslash( $_POST['_siqo_management_nonce'] ) );
 		if ( ! wp_verify_nonce( $nonce, 'siqo_management_settings' ) ) {
+			return;
+		}
+
+		$action = isset( $_POST['siqo_management_action'] ) ? sanitize_key( wp_unslash( $_POST['siqo_management_action'] ) ) : '';
+		if ( 'save' !== $action ) {
 			return;
 		}
 

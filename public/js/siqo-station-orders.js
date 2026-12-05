@@ -29,6 +29,9 @@
     var soundUnlocked = false;
     var serverNow = parseInt(root.getAttribute('data-server-now'), 10) || Math.floor(Date.now() / 1000);
     var clockOffset = serverNow - Math.floor(Date.now() / 1000);
+    var timerMinuteLabel = root.getAttribute('data-timer-minute') || 'minuto trascorso';
+    var timerMinutesLabel = root.getAttribute('data-timer-minutes') || 'minuti trascorsi';
+    var timerInterval = null;
 
     function formatTimer(minutes) {
         if (minutes < 60) {
@@ -54,7 +57,7 @@
             var late = parseInt(node.getAttribute('data-timer-late'), 10) || 20;
             var elapsed = Math.max(0, (end > 0 ? end : now) - start);
             var minutes = Math.floor(elapsed / 60);
-            var label = minutes === 1 ? '1 minuto trascorso' : minutes + ' minuti trascorsi';
+            var label = minutes === 1 ? '1 ' + timerMinuteLabel : minutes + ' ' + timerMinutesLabel;
 
             node.textContent = formatTimer(minutes);
             node.classList.toggle('is-warn', minutes >= warn && minutes < late);
@@ -62,6 +65,18 @@
             node.setAttribute('aria-label', label);
             node.setAttribute('title', label);
         });
+    }
+
+    function ensureTimerInterval() {
+        if (timerInterval || !root.querySelector('[data-station-timer]')) {
+            return;
+        }
+
+        timerInterval = setInterval(function () {
+            if (document.visibilityState === 'visible') {
+                updateStationTimers();
+            }
+        }, 30000);
     }
 
     function readStored(key, fallback) {
@@ -472,6 +487,7 @@
 
             list.innerHTML = json.data.html;
             updateStationTimers();
+            ensureTimerInterval();
             updateCounts(json.data.counts);
 
             var nextTotalOrders = json.data.counts && typeof json.data.counts.__all !== 'undefined'
@@ -895,11 +911,7 @@
     });
 
     updateStationTimers();
-    setInterval(function () {
-        if (document.visibilityState === 'visible') {
-            updateStationTimers();
-        }
-    }, 30000);
+    ensureTimerInterval();
 
     startPolling();
 })();
