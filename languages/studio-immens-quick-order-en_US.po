@@ -2180,3 +2180,1960 @@ msgstr "The change would leave the bill below the amount already collected (%s).
 
 msgid "Il conto \"%1$s\" resterebbe sotto l'importo già incassato (%2$s)."
 msgstr "The bill “%1$s” would remain below the amount already collected (%2$s)."
+
+msgid "%1$d/%2$d consegnati"
+msgstr "%1$d/%2$d delivered"
+
+msgid "%d eventi pubblicati."
+msgstr "%d events published."
+
+msgid "%d minuto trascorso"
+msgid_plural "%d minuti trascorsi"
+msgstr[0] "%d minute elapsed"
+msgstr[1] "%d minutes elapsed"
+
+msgid "%d tavoli pubblicati."
+msgstr "%d tables published."
+
+msgid "%d tavolo chiuso."
+msgid_plural "%d tavoli chiusi."
+msgstr[0] "%d table closed."
+msgstr[1] "%d tables closed."
+
+msgid "0,00"
+msgstr "0.00"
+
+msgid "58 mm"
+msgstr "58mm"
+
+msgid "80 mm"
+msgstr "80 mm"
+
+msgid "APRI"
+msgstr "OPEN"
+
+msgid "Abilita il timer nei reparti"
+msgstr "Enable the timer in the departments"
+
+msgid "Abilita o disabilita il suono delle notifiche"
+msgstr "Enable or disable the notification sound"
+
+msgid "Accedi"
+msgstr "Log in"
+
+msgid "Account"
+msgstr "Accounts"
+
+msgid "Account di %s"
+msgstr "%s account"
+
+msgid "Adatta"
+msgstr "Fit"
+
+msgid "Agenda, fornitori, acquisti e scadenze burocratiche."
+msgstr "Agenda, suppliers, purchases and bureaucratic deadlines."
+
+msgid "Aggiorna"
+msgstr "Update"
+
+msgid "Aggiorna Opzione rapida"
+msgstr "Update Quick Option"
+
+msgid "Aggiorna evento catering"
+msgstr "Update catering event"
+
+msgid "Aggiorna i tuoi dati di accesso e il nome mostrato in sala."
+msgstr "Update your login details and the name displayed in the room."
+
+msgid "Aggiorna punto"
+msgstr "Update point"
+
+msgid "Aggiorna stato tavolo"
+msgstr "Update table status"
+
+msgid "Aggiorna tavolo"
+msgstr "Update table"
+
+msgid "Aggiorna zona"
+msgstr "Update area"
+
+msgid "Aggiornamento live"
+msgstr "Live update"
+
+msgid "Aggiungi"
+msgstr "Add"
+
+msgid "Aggiungi Nuova Opzione rapida"
+msgstr "Add New Quick Option"
+
+msgid "Aggiungi almeno uno strumento di pagamento: il conto non è ancora coperto."
+msgstr "Add at least one payment instrument: the account is not yet covered."
+
+msgid "Aggiungi cliente"
+msgstr "Add customer"
+
+msgid "Aggiungi evento catering"
+msgstr "Add catering event"
+
+msgid "Aggiungi o Rimuovi Opzioni rapide"
+msgstr "Add or Remove Quick Options"
+
+msgid "Aggiungi o rimuovi punti"
+msgstr "Add or remove points"
+
+msgid "Aggiungi o rimuovi stati"
+msgstr "Add or remove states"
+
+msgid "Aggiungi o rimuovi zone"
+msgstr "Add or remove zones"
+
+msgid "Aggiungi punto"
+msgstr "Add point"
+
+msgid "Aggiungi stato tavolo"
+msgstr "Add table state"
+
+msgid "Aggiungi strumento"
+msgstr "Add tool"
+
+msgid "Aggiungi uno o più coupon. Se selezioni un cliente, vedrai anche gli sconti associati al suo indirizzo email."
+msgstr "Add one or more coupons. If you select a customer, you will also see the discounts associated with their email address."
+
+msgid "Aggiungi zona"
+msgstr "Add area"
+
+msgid "Allarme cucina"
+msgstr "Kitchen alarm"
+
+msgid "Allegato non valido."
+msgstr "Invalid attachment."
+
+msgid "Altro"
+msgstr "Other"
+
+msgid "Altro (sconti/spese)"
+msgstr "Other (discounts/charges)"
+
+msgid "Annotazioni sulla chiusura"
+msgstr "Closing notes"
+
+msgid "Annullato: superato il limite importo della sessione tavolo."
+msgstr "Cancelled: table session amount limit exceeded."
+
+msgid "Anteprima brand"
+msgstr "Brand preview"
+
+msgid "Aperto"
+msgstr "Open"
+
+msgid "Applica il coupon %s"
+msgstr "Apply the %s coupon"
+
+msgid "Applicati"
+msgstr "Apply yourself"
+
+msgid "Approvato"
+msgstr "Approved"
+
+msgid "Approvato automaticamente al pagamento."
+msgstr "Automatically approved at checkout."
+
+msgid "Approvazione"
+msgstr "Approval"
+
+msgid "Apri"
+msgstr "Open"
+
+msgid "Apri back office"
+msgstr "Open back office"
+
+msgid "Apri categorie"
+msgstr "Open categories"
+
+msgid "Apri gestione"
+msgstr "Open management"
+
+msgid "Apri impostazioni"
+msgstr "Open settings"
+
+msgid "Apri magazzino"
+msgstr "Open warehouse"
+
+msgid "Apri modulo"
+msgstr "Open form"
+
+msgid "Apri personale"
+msgstr "Open personal"
+
+msgid "Apri prenotazioni"
+msgstr "Open reservations"
+
+msgid "Apri prodotti"
+msgstr "Open products"
+
+msgid "Apri questo tavolo"
+msgstr "Open this table"
+
+msgid "Apri regole"
+msgstr "Open rules"
+
+msgid "Apri reparti"
+msgstr "Open departments"
+
+msgid "Apri stampanti"
+msgstr "Open printers"
+
+msgid "Apri tastierino quantità"
+msgstr "Open quantity keypad"
+
+msgid "Apri tavoli"
+msgstr "Open tables"
+
+msgid "Apri tavolo"
+msgstr "Open table"
+
+msgid "Apri un tavolo o mostra il QR per far ordinare gli ospiti."
+msgstr "Open a table or show the QR for guests to order."
+
+msgid "Apri un tavolo per creare l’ordine o gestire il conto."
+msgstr "Open a table to create the order or manage the account."
+
+msgid "Apri varianti"
+msgstr "Open variants"
+
+msgid "Archivio catering"
+msgstr "Catering archive"
+
+msgid "Archivio tavoli"
+msgstr "Table archive"
+
+msgid "Articoli"
+msgstr "Articles"
+
+msgid "Articolo"
+msgstr "Item"
+
+msgid "Attendi qualche secondo prima di inviare un altro ordine."
+msgstr "Please wait a few seconds before placing another order."
+
+msgid "Attenzione dopo"
+msgstr "Be careful later"
+
+msgid "Atteso"
+msgstr "Expected"
+
+msgid "Attiva"
+msgstr "Activate"
+
+msgid "Attiva la licenza per usare questo modulo. I dati esistenti restano intatti."
+msgstr "Activate the license to use this module. Existing data remains intact."
+
+msgid "Attivo"
+msgstr "Active"
+
+msgid "Attivo fino alle %s"
+msgstr "Active until %s"
+
+msgid "Attributi evento"
+msgstr "Event attributes"
+
+msgid "Attributi tavolo"
+msgstr "Table attributes"
+
+msgid "Audio"
+msgstr "Audio"
+
+msgid "Aumenta zoom"
+msgstr "Zoom in"
+
+msgid "Automatico per contesto"
+msgstr "Automatic by context"
+
+msgid "Avviso basso"
+msgstr "Low alert"
+
+msgid "Back Office"
+msgstr "Back Office"
+
+msgid "Brand, pagine, catalogo, stampanti, personale e licenza in un unico pannello."
+msgstr "Brand, pages, catalog, printers, staff and license in one pane."
+
+msgid "Campana profonda"
+msgstr "Deep bell"
+
+msgid "Campanella bright"
+msgstr "Campanella bright"
+
+msgid "Campanella soft"
+msgstr "Soft bell"
+
+msgid "Caricamento non riuscito."
+msgstr "Loading failed."
+
+msgid "Caricamento…"
+msgstr "Loading…"
+
+msgid "Caricato per questo evento"
+msgstr "Uploaded for this event"
+
+msgid "Caricato per questo tavolo"
+msgstr "Loaded for this table"
+
+msgid "Carta"
+msgstr "Paper"
+
+msgid "Cassa"
+msgstr "Earnings"
+
+msgid "Catalogo"
+msgstr "Catalog"
+
+msgid "Catalogo WooCommerce"
+msgstr "WooCommerce Catalog"
+
+msgid "Categoria"
+msgstr "Category"
+
+msgid "Categorie del menù"
+msgstr "Menu categories"
+
+msgid "Catering"
+msgstr "Catering"
+
+msgid "Centro di controllo"
+msgstr "Control center"
+
+msgid "Cerca Opzioni rapide"
+msgstr "Search for Quick Options"
+
+msgid "Cerca eventi catering"
+msgstr "Search for catered events"
+
+msgid "Cerca punti"
+msgstr "Search for points"
+
+msgid "Cerca stato tavolo"
+msgstr "Search table status"
+
+msgid "Cerca un cliente"
+msgstr "Look for a client"
+
+msgid "Cerca un coupon"
+msgstr "Look for a coupon"
+
+msgid "Cerca un coupon…"
+msgstr "Look for a coupon…"
+
+msgid "Cerca zona"
+msgstr "Search area"
+
+msgid "Chiaro"
+msgstr "Clear"
+
+msgid "Chiudere tutti i tavoli attivi?"
+msgstr "Close all active tables?"
+
+msgid "Chiudi"
+msgstr "Close"
+
+msgid "Chiudi dettagli"
+msgstr "Close details"
+
+msgid "Chiudi il tavolo"
+msgstr "Close the table"
+
+msgid "Chiudi la giornata"
+msgstr "Close out the day"
+
+msgid "Chiudi operazioni"
+msgstr "Close trades"
+
+msgid "Chiudi tutti"
+msgstr "Close everyone"
+
+msgid "Chiuso"
+msgstr "Closed"
+
+msgid "Chiuso dal conto #%d."
+msgstr "Closed from account #%d."
+
+msgid "Chiuso dal conto del tavolo."
+msgstr "Closed from the table bill."
+
+msgid "Chiusura giornaliera"
+msgstr "Daily closing"
+
+msgid "Chiusura non salvata."
+msgstr "Closing not saved."
+
+msgid "Chiusura salvata."
+msgstr "Closing saved."
+
+msgid "Chiusure registrate"
+msgstr "Closings recorded"
+
+msgid "Cliente (QR)"
+msgstr "Customer (QR)"
+
+msgid "Cliente e pagamento"
+msgstr "Customer and payment"
+
+msgid "Cliente esistente"
+msgstr "Existing customer"
+
+msgid "Cliente — %s"
+msgstr "Client — %s"
+
+msgid "Cognome"
+msgstr "Surname"
+
+msgid "Colore accento"
+msgstr "Accent color"
+
+msgid "Colore principale"
+msgstr "Main color"
+
+msgid "Colori"
+msgstr "Colors"
+
+msgid "Comande e ricevute"
+msgstr "Orders and receipts"
+
+msgid "Come è stato pagato il conto? La somma degli strumenti deve quadrare con il totale."
+msgstr "How was the bill paid? The sum of the instruments must square with the total."
+
+msgid "Compatibilità"
+msgstr "Compatibility"
+
+msgid "Conferma"
+msgstr "He confirms"
+
+msgid "Conferma password"
+msgstr "Confirm password"
+
+msgid "Configura stampanti di rete ESC/POS, stampa browser o PrintNode. Ogni stampante può essere associata a un reparto."
+msgstr "Configure ESC/POS network printers, browser printing or PrintNode. Each printer can be associated with a department."
+
+msgid "Configurazione"
+msgstr "Configuration"
+
+msgid "Contante"
+msgstr "Cash"
+
+msgid "Contante atteso"
+msgstr "Cash expected"
+
+msgid "Contante contato"
+msgstr "Cash counted"
+
+msgid "Contenuto non consentito."
+msgstr "Content not allowed."
+
+msgid "Conto"
+msgstr "I count"
+
+msgid "Conto %d"
+msgstr "Account %d"
+
+msgid "Conto 1"
+msgstr "Account 1"
+
+msgid "Conto chiuso con pagamenti parziali."
+msgstr "Account closed with partial payments."
+
+msgid "Conto creato."
+msgstr "Account created."
+
+msgid "Conto da incassare"
+msgstr "Account to be collected"
+
+msgid "Conto di destinazione"
+msgstr "Destination account"
+
+msgid "Controlla gli articoli, associa un cliente se serve e completa il pagamento."
+msgstr "Check the items, associate a customer if necessary and complete the payment."
+
+msgid "Coupon"
+msgstr "Coupon"
+
+msgid "Coupon disponibili"
+msgstr "Coupons available"
+
+msgid "Coupon e sconti"
+msgstr "Coupons and discounts"
+
+msgid "Crea conto"
+msgstr "Create account"
+
+msgid "Crea o ripara pagine"
+msgstr "Create or repair pages"
+
+msgid "Da confermare"
+msgstr "To be confirmed"
+
+msgid "Da incassare"
+msgstr "To be collected"
+
+msgid "Dashboard"
+msgstr "Dashboards"
+
+msgid "Dashboard operativa, comande e stato del servizio."
+msgstr "Operational dashboard, commands and service status."
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Data e ora"
+msgstr "Date and time"
+
+msgid "Dati disposizione non validi."
+msgstr "Invalid disposition data."
+
+msgid "Dati ordine non validi."
+msgstr "Invalid order data."
+
+msgid "Dettagli"
+msgstr "Details"
+
+msgid "Dettagli ordine"
+msgstr "Order details"
+
+msgid "Differenza"
+msgstr "Difference"
+
+msgid "Ding-dong (campanello)"
+msgstr "Ding-dong (doorbell)"
+
+msgid "Disattivato per impostazione predefinita. Le opzioni restano intatte durante gli aggiornamenti."
+msgstr "Off by default. The options remain intact during updates."
+
+msgid "Disinstallazione"
+msgstr "Uninstallation"
+
+msgid "Disposizione"
+msgstr "Disposition"
+
+msgid "Disposizione tavoli"
+msgstr "Table layout"
+
+msgid "Documentazione"
+msgstr "Documentation"
+
+msgid "Documento"
+msgstr "Document"
+
+msgid "Documento non fiscale."
+msgstr "Non-fiscal document."
+
+msgid "Documento non fiscale. Il conto puo variare."
+msgstr "Non-fiscal document. The bill may vary."
+
+msgid "Documento non fiscale. Il conto può variare."
+msgstr "Non-fiscal document. The bill may vary."
+
+msgid "Documento non fiscale. Non sostituisce scontrino o fattura."
+msgstr "Non-fiscal document. It does not replace a receipt or invoice."
+
+msgid "Doppia campanella"
+msgstr "Double bell"
+
+msgid "Edita Opzione rapida"
+msgstr "Edit Quick Option"
+
+msgid "Elenco eventi catering"
+msgstr "List of catering events"
+
+msgid "Elenco stati tavolo"
+msgstr "List of table states"
+
+msgid "Elenco tavoli"
+msgstr "List of tables"
+
+msgid "Elenco zone"
+msgstr "List of areas"
+
+msgid "Elettronico"
+msgstr "Electronic"
+
+msgid "Elimina dati, pagine e tabelle alla disinstallazione"
+msgstr "Delete data, pages and tables on uninstallation"
+
+msgid "Eliminazione non riuscita."
+msgstr "Deletion failed."
+
+msgid "Email"
+msgstr "E-mail"
+
+msgid "Email cliente"
+msgstr "Customer email"
+
+msgid "Emetti documento fiscale"
+msgstr "Issue tax document"
+
+msgid "Errore"
+msgstr "Mistake"
+
+msgid "Es. Caffè corretto…"
+msgstr "Ex. Correct coffee…"
+
+msgid "Esci"
+msgstr "You go out"
+
+msgid "Esiste già un piano con questo nome."
+msgstr "A plan with this name already exists."
+
+msgid "Esiste già una zona con questo nome."
+msgstr "An area with this name already exists."
+
+msgid "Esporta CSV"
+msgstr "Export CSV"
+
+msgid "Esterna — lo scontrino lo emette l’RT del ristorante"
+msgstr "External - the receipt is issued by the RT of the restaurant"
+
+msgid "Eventi catering, banchetti e ordinazioni speciali."
+msgstr "Catered events, banquets and special orders."
+
+msgid "Eventi e Catering"
+msgstr "Events and Catering"
+
+msgid "Evento catering"
+msgstr "Catered event"
+
+msgid "Evento principale:"
+msgstr "Main event:"
+
+msgid "File non valido."
+msgstr "Invalid file."
+
+msgid "File troppo grande."
+msgstr "File too large."
+
+msgid "Filtra eventi catering"
+msgstr "Filter catering events"
+
+msgid "Filtra per punto di preparazione"
+msgstr "Filter by preparation point"
+
+msgid "Filtra tavoli"
+msgstr "Filter tables"
+
+msgid "Fonte"
+msgstr "Source"
+
+msgid "Formato documento"
+msgstr "Document format"
+
+msgid "Formato immagine non supportato."
+msgstr "Image format not supported."
+
+msgid "Generatore QR non disponibile."
+msgstr "QR generator not available."
+
+msgid "Gestione sala"
+msgstr "Room management"
+
+msgid "Gestione tavoli"
+msgstr "Table management"
+
+msgid "Gestione tavoli non disponibile."
+msgstr "Table management not available."
+
+msgid "Gestisci"
+msgstr "Manage"
+
+msgid "Gestisci catering"
+msgstr "Manage catering"
+
+msgid "Gestisci licenza"
+msgstr "Manage license"
+
+msgid "Gestisci prenotazioni, assegnazione tavoli e stati. Il booking pubblico resta fuori da Quick Order."
+msgstr "Manage reservations, table assignments and statuses. Public booking remains outside of Quick Order."
+
+msgid "Gestisci reparti"
+msgstr "Manage departments"
+
+msgid "Giorno"
+msgstr "Day"
+
+msgid "Gli strumenti di pagamento non sono leggibili: ricontrolla gli importi."
+msgstr "Payment instruments are not readable: double check the amounts."
+
+msgid "Gli strumenti di pagamento sommano %1$s ma il conto è %2$s."
+msgstr "The payment instruments add up to %1$s but the account is %2$s."
+
+msgid "Gli strumenti di pagamento sommano %1$s ma l'ordine vale %2$s: la ripartizione non è stata salvata e il documento fiscale dichiarerà un unico strumento elettronico."
+msgstr "The payment instruments add up to %1$s but the order is worth %2$s: the breakdown has not been saved and the tax document will declare a single electronic instrument."
+
+msgid "Grazie e a presto."
+msgstr "Thanks and see you soon."
+
+msgid "Griglia"
+msgstr "Grill"
+
+msgid "I reparti sono le stazioni che ricevono le comande: cucina, bar, pizzeria e altre postazioni."
+msgstr "The departments are the stations that receive orders: kitchen, bar, pizzeria and other stations."
+
+msgid "IVA"
+msgstr "VAT"
+
+msgid "Identità del ristorante"
+msgstr "Restaurant identity"
+
+msgid "Il centro di controllo per sala, cucina, tavoli e catering."
+msgstr "The control center for the hall, kitchen, tables and catering."
+
+msgid "Il contante contato non può essere negativo."
+msgstr "The counted cash cannot be negative."
+
+msgid "Il conto selezionato non esiste più: ricarica il pannello."
+msgstr "The selected account no longer exists: reload the panel."
+
+msgid "Il piano contiene tavoli."
+msgstr "The floor contains tables."
+
+msgid "Il plugin non duplica lo stock prodotto: legge la giacenza WooCommerce e registra solo i movimenti ingrediente."
+msgstr "The plugin does not duplicate the product stock: it reads the WooCommerce stock and records only the ingredient movements."
+
+msgid "Il tavolo da unire non è occupato."
+msgstr "The table to be merged is not occupied."
+
+msgid "Il tavolo di destinazione è occupato. Usa “Unisci” per unire i conti."
+msgstr "The target table is busy. Use “Merge” to merge the accounts."
+
+msgid "Il tavolo di partenza non è occupato."
+msgstr "The starting table is not occupied."
+
+msgid "Il tavolo non ha un conto da incassare."
+msgstr "The table does not have a bill to collect."
+
+msgid "Il tavolo principale non è occupato."
+msgstr "The main table is unoccupied."
+
+msgid "Il tavolo principale è già unito a un altro tavolo."
+msgstr "The main table is already joined to another table."
+
+msgid "Il tavolo risulta già chiuso."
+msgstr "The table is already closed."
+
+msgid "Il tuo account"
+msgstr "Your account"
+
+msgid "Immagine in evidenza"
+msgstr "Featured image"
+
+msgid "Immagine troppo grande (max 2 MB)."
+msgstr "Image too large (max 2 MB)."
+
+msgid "Importo"
+msgstr "Amount"
+
+msgid "Importo aggiunto al prezzo del prodotto quando il cliente sceglie questa opzione. Es. 0,10 per il latte di soia."
+msgstr "Amount added to the product price when the customer chooses this option. E.g. 0.10 for soy milk."
+
+msgid "Importo da incassare"
+msgstr "Amount to be collected"
+
+msgid "Importo dello strumento"
+msgstr "Amount of the instrument"
+
+msgid "Impossibile aprire il tavolo."
+msgstr "Unable to open table."
+
+msgid "Impossibile chiudere il tavolo: ordine senza articoli o con totale zero."
+msgstr "Unable to close the table: order without items or with a zero total."
+
+msgid "Impossibile creare l'allegato."
+msgstr "Unable to create attachment."
+
+msgid "Impossibile creare l'ordine. Riprova."
+msgstr "Unable to create order. Try again."
+
+msgid "Impossibile generare il QR."
+msgstr "Unable to generate QR."
+
+msgid "Imposta immagine in evidenza"
+msgstr "Set featured image"
+
+msgid "Impostazioni"
+msgstr "Settings"
+
+msgid "Impostazioni audio"
+msgstr "Audio settings"
+
+msgid "Impostazioni legacy"
+msgstr "Legacy settings"
+
+msgid "Impostazioni salvate."
+msgstr "Saved settings."
+
+msgid "In coda"
+msgstr "Queued"
+
+msgid "In modalità esterna Quick Order registra l’incasso per la gestione, ma non emette documenti fiscali: lo scontrino resta all’RT del ristorante."
+msgstr "In external mode, Quick Order records the receipt for management, but does not issue tax documents: the receipt remains with the RT of the restaurant."
+
+msgid "In preparazione"
+msgstr "In preparation"
+
+msgid "In ritardo dopo"
+msgstr "Late after that"
+
+msgid "In stampa"
+msgstr "In press"
+
+msgid "Incassa"
+msgstr "Cash in"
+
+msgid "Incassi gestionali per strumento, contante atteso e differenza. La chiusura fiscale resta sull’RT del ristorante."
+msgstr "Management proceeds by instrument, expected cash and difference. The fiscal closure remains on the RT of the restaurant."
+
+msgid "Inizia"
+msgstr "Start"
+
+msgid "Inquadra con la fotocamera"
+msgstr "Frame with the camera"
+
+msgid "Inserisci nell'evento"
+msgstr "Insert into event"
+
+msgid "Inserisci un importo maggiore di zero."
+msgstr "Enter an amount greater than zero."
+
+msgid "Installa Quick Order Pro per attivare la licenza e i moduli avanzati."
+msgstr "Install Quick Order Pro to activate the license and advanced modules."
+
+msgid "Installato"
+msgstr "Installed"
+
+msgid "Interna — Quick Order usa il proprio modulo fiscale"
+msgstr "Internal — Quick Order uses its own tax form"
+
+msgid "Intestazione"
+msgstr "Header"
+
+msgid "Intestazione e piè di pagina si modificano nella sezione Ristorante e brand."
+msgstr "Header and footer are changed in the Restaurant and brand section."
+
+msgid "L'ordine è annullato: lo stato non può essere cambiato."
+msgstr "The order is cancelled: the status cannot be changed."
+
+msgid "LIBERA"
+msgstr "FREE"
+
+msgid "La gerarchia è worker, supervisor e manager. L’amministratore WordPress ha sempre accesso completo."
+msgstr "The hierarchy is worker, supervisor and manager. The WordPress administrator always has full access."
+
+msgid "La stampa automatica richiede Quick Order Pro con licenza attiva. La stampa browser resta sempre disponibile."
+msgstr "Automatic printing requires Quick Order Pro with an active license. Browser printing is always available."
+
+msgid "Larghezza carta"
+msgstr "Paper width"
+
+msgid "Lascia vuoto per non modificare"
+msgstr "Leave blank to not change"
+
+msgid "Le funzioni Pro richiedono una licenza attiva. I moduli installati ma non licenziati restano visibili solo ai manager."
+msgstr "Pro features require an active license. Modules installed but not licensed remain visible only to managers."
+
+msgid "Le regole Pro per zona, categoria e tipo ordine sono gestite nella pagina dedicata."
+msgstr "Pro rules by area, category and order type are managed on the dedicated page."
+
+msgid "Le righe selezionate non appartengono a questo tavolo."
+msgstr "The selected rows do not belong to this table."
+
+msgid "Licenza"
+msgstr "License"
+
+msgid "Licenza Pro"
+msgstr "Pro License"
+
+msgid "Licenza Quick Order Pro"
+msgstr "Quick Order Pro license"
+
+msgid "Licenza Quick Order Pro non attiva"
+msgstr "Quick Order Pro license not active"
+
+msgid "Licenza Quick Order Pro non attiva."
+msgstr "Quick Order Pro license not active."
+
+msgid "Licenza attiva"
+msgstr "Active license"
+
+msgid "Licenza non attiva"
+msgstr "License not active"
+
+msgid "Licenza:"
+msgstr "License:"
+
+msgid "Limite importo raggiunto per questo tavolo. Chiama un operatore."
+msgstr "Amount limit reached for this table. Call an operator."
+
+msgid "Lo stock prodotto resta in WooCommerce. Quick Order Pro aggiunge ingredienti, ricette, lotti, fornitori e inventario."
+msgstr "The product stock remains in WooCommerce. Quick Order Pro adds ingredients, recipes, batches, suppliers and inventory."
+
+msgid "Logo in testata"
+msgstr "Logo on the header"
+
+msgid "L’importo supera il residuo di %1$s (%2$s)."
+msgstr "The amount exceeds the residual by %1$s (%2$s)."
+
+msgid "L’importo supera il saldo residuo di %s."
+msgstr "The amount exceeds the remaining balance by %s."
+
+msgid "Magazzino"
+msgstr "Warehouse"
+
+msgid "Magazzino e ricette"
+msgstr "Warehouse and recipes"
+
+msgid "Magazzino ingredienti con ricette e lotti"
+msgstr "Ingredients warehouse with recipes and batches"
+
+msgid "Manager"
+msgstr "Manager"
+
+msgid "Mancante"
+msgstr "Missing"
+
+msgid "Modalità"
+msgstr "Mode"
+
+msgid "Modalità di incasso"
+msgstr "Collection method"
+
+msgid "Modalità operatore"
+msgstr "Operator mode"
+
+msgid "Modifica"
+msgstr "Edit"
+
+msgid "Modifica da computer o tablet"
+msgstr "Edit from your computer or tablet"
+
+msgid "Modifica disposizione"
+msgstr "Change arrangement"
+
+msgid "Modifica evento catering"
+msgstr "Edit catering event"
+
+msgid "Modifica punto"
+msgstr "Edit point"
+
+msgid "Modifica stato tavolo"
+msgstr "Change table state"
+
+msgid "Modifica testo"
+msgstr "Edit text"
+
+msgid "Modifica zona"
+msgstr "Edit zone"
+
+msgid "Modifiche"
+msgstr "Changes"
+
+msgid "Modifiche del prodotto..."
+msgstr "Product changes..."
+
+msgid "Modifiche: %s"
+msgstr "Changes: %s"
+
+msgid "Modulo non disponibile."
+msgstr "Form not available."
+
+msgid "Mostra credito Quick Order"
+msgstr "Show Quick Order credit"
+
+msgid "Mostra da quanto tempo un ordine attende o è in preparazione. Puoi spegnerlo: non tutti i locali lo usano."
+msgstr "Shows how long an order has been waiting or in preparation. You can turn it off - not all venues use it."
+
+msgid "Mostra il QR da far scansionare al cliente"
+msgstr "Show the QR for the customer to scan"
+
+msgid "Mostra il QR del tavolo"
+msgstr "Show the table's QR"
+
+msgid "Movimenti del giorno"
+msgstr "Movements of the day"
+
+msgid "Navigazione elenco eventi"
+msgstr "Event list navigation"
+
+msgid "Navigazione elenco stati"
+msgstr "State list navigation"
+
+msgid "Navigazione elenco tavoli"
+msgstr "Table list navigation"
+
+msgid "Navigazione elenco zone"
+msgstr "Zone list navigation"
+
+msgid "Navigazione gestionale"
+msgstr "Management navigation"
+
+msgid "Nessun articolo da calcolare."
+msgstr "No items to calculate."
+
+msgid "Nessun articolo valido da calcolare."
+msgstr "No valid items to calculate."
+
+msgid "Nessun coupon disponibile."
+msgstr "No coupons available."
+
+msgid "Nessun evento nel cestino"
+msgstr "No events in the basket"
+
+msgid "Nessun evento trovato"
+msgstr "No events found"
+
+msgid "Nessun file ricevuto."
+msgstr "No files received."
+
+msgid "Nessun movimento."
+msgstr "No movement."
+
+msgid "Nessun ordine"
+msgstr "No order"
+
+msgid "Nessun ordine disponibile per questo documento."
+msgstr "No orders available for this document."
+
+msgid "Nessun ordine recente."
+msgstr "No recent orders."
+
+msgid "Nessun ordine valido trovato."
+msgstr "No valid orders found."
+
+msgid "Nessun pagamento in questa giornata."
+msgstr "No payments on this day."
+
+msgid "Nessun punto nel cestino"
+msgstr "No points in the basket"
+
+msgid "Nessun punto trovato"
+msgstr "No points found"
+
+msgid "Nessun reparto coinvolto."
+msgstr "No departments involved."
+
+msgid "Nessun ruolo Quick Order"
+msgstr "No Quick Order role"
+
+msgid "Nessun tavolo attivo da chiudere."
+msgstr "No active tables to close."
+
+msgid "Nessun tavolo configurato."
+msgstr "No tables configured."
+
+msgid "Nessun tavolo nel cestino"
+msgstr "No tables in the bin"
+
+msgid "Nessuna"
+msgstr "None"
+
+msgid "Nessuna Opzione rapida"
+msgstr "No Quick Options"
+
+msgid "Nessuna chiusura registrata."
+msgstr "No closures recorded."
+
+msgid "Nessuna stampa comanda registrata."
+msgstr "No press commands recorded."
+
+msgid "Nessuna zona"
+msgstr "No zone"
+
+msgid "Nessuna zona trovata"
+msgstr "No areas found"
+
+msgid "Nessuno sconto associato a questo cliente."
+msgstr "No discounts associated with this customer."
+
+msgid "Nessuno stato"
+msgstr "No state"
+
+msgid "Nessuno stato trovato"
+msgstr "None were found"
+
+msgid "No, solo brand ristorante"
+msgstr "No, only restaurant brands"
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Nome articolo"
+msgstr "Item name"
+
+msgid "Nome cliente"
+msgstr "Customer name"
+
+msgid "Nome conto (es. Marco)"
+msgstr "Account name (e.g. Marco)"
+
+msgid "Nome del nuovo conto"
+msgstr "Name of the new account"
+
+msgid "Nome piano non valido."
+msgstr "Invalid plan name."
+
+msgid "Nome visualizzato"
+msgstr "Display name"
+
+msgid "Nome zona non valido."
+msgstr "Invalid zone name."
+
+msgid "Non attiva"
+msgstr "Not active"
+
+msgid "Non attivo"
+msgstr "Not active"
+
+msgid "Non ci sono ordini da preparare per questo punto."
+msgstr "There are no orders to prepare for this point."
+
+msgid "Non disponibile"
+msgstr "Not available"
+
+msgid "Non hai i permessi per accedere alla gestione."
+msgstr "You do not have permission to access management."
+
+msgid "Non hai i permessi per visualizzare gli ordini dei reparti."
+msgstr "You do not have permission to view department orders."
+
+msgid "Non installato"
+msgstr "Not installed"
+
+msgid "Non puoi dividere il conto dopo aver registrato pagamenti."
+msgstr "You cannot split the account after posting payments."
+
+msgid "Non è stato possibile aggiungere il prodotto."
+msgstr "The product could not be added."
+
+msgid "Non è stato possibile registrare il pagamento."
+msgstr "The payment could not be registered."
+
+msgid "Non è stato possibile salvare la chiusura."
+msgstr "The closure could not be saved."
+
+msgid "Nota cliente:"
+msgstr "Customer Note:"
+
+msgid "Note: %s"
+msgstr "Notes: %s"
+
+msgid "Numero articoli"
+msgstr "Number of articles"
+
+msgid "Nuova Opzione rapida"
+msgstr "New Quick Option"
+
+msgid "Nuova password"
+msgstr "New Password"
+
+msgid "Nuova zona"
+msgstr "New area"
+
+msgid "Nuovo cliente"
+msgstr "New customer"
+
+msgid "Nuovo evento catering"
+msgstr "New catering event"
+
+msgid "Nuovo punto"
+msgstr "New point"
+
+msgid "Nuovo stato tavolo"
+msgstr "New table state"
+
+msgid "OPERAZIONI"
+msgstr "OPERATIONS"
+
+msgid "Operatività"
+msgstr "Operation"
+
+msgid "Operatore"
+msgstr "Operator"
+
+msgid "Operatore: %s"
+msgstr "Operator: %s"
+
+msgid "Operazione non consentita."
+msgstr "Operation not permitted."
+
+msgid "Opzione rapida"
+msgstr "Quick option"
+
+msgid "Opzioni"
+msgstr "Options"
+
+msgid "Opzioni rapide"
+msgstr "Quick Options"
+
+msgid "Opzioni rapide Popolari"
+msgstr "Popular Quick Options"
+
+msgid "Opzioni: %s"
+msgstr "Options: %s"
+
+msgid "Ora"
+msgstr "Now"
+
+msgid "Ordine annullato fuori dalla postazione."
+msgstr "Order canceled outside the station."
+
+msgid "Ordine confermato dall'operatore."
+msgstr "Order confirmed by the operator."
+
+msgid "Ordine già gestito."
+msgstr "Order already managed."
+
+msgid "Ordine in attesa di conferma. Attendi un operatore prima di ordinare di nuovo."
+msgstr "Order awaiting confirmation. Please wait for an operator before ordering again."
+
+msgid "Ordine non trovato."
+msgstr "Order not found."
+
+msgid "Ordine non valido."
+msgstr "Invalid order."
+
+msgid "Ordine rifiutato dall'operatore."
+msgstr "Order rejected by the operator."
+
+msgid "Ordine senza articoli validi."
+msgstr "Order without valid items."
+
+msgid "Ordini"
+msgstr "Orders"
+
+msgid "Ordini Reparti"
+msgstr "Department Orders"
+
+msgid "Ordini delle ultime 8 ore, aggiornati automaticamente."
+msgstr "Orders from the last 8 hours, automatically updated."
+
+msgid "Ordini per cucina, bar e punti di preparazione."
+msgstr "Orders for kitchen, bar and preparation points."
+
+msgid "Ordini reparti separati per cucina, bar e pizzeria"
+msgstr "Orders separate departments for kitchen, bar and pizzeria"
+
+msgid "Organic"
+msgstr "Organic"
+
+msgid "PRECONTO"
+msgstr "PREACCOUNT"
+
+msgid "Paga tavolo"
+msgstr "Pay table"
+
+msgid "Pagamenti"
+msgstr "Payments"
+
+msgid "Pagamento"
+msgstr "Payment"
+
+msgid "Pagina"
+msgstr "Page"
+
+msgid "Pagine applicative"
+msgstr "Application pages"
+
+msgid "Password attuale"
+msgstr "Current password"
+
+msgid "Per poter effettuare ordini su questa pagina, è necessario effettuare l'accesso."
+msgstr "To place orders on this page, you must log in."
+
+msgid "Personale e turni"
+msgstr "Staff and shifts"
+
+msgid "Piani"
+msgstr "Plans"
+
+msgid "Piano"
+msgstr "Floor"
+
+msgid "Piano di destinazione inesistente."
+msgstr "Destination plan non-existent."
+
+msgid "Piano inesistente."
+msgstr "Non-existent plan."
+
+msgid "Piano terra"
+msgstr "Ground floor"
+
+msgid "Piè di pagina"
+msgstr "Footer"
+
+msgid "Preconto e ricevuta usano il motore interno: non serve WooPrint né ReceiptJet."
+msgstr "Prepayment and receipt use the internal engine: no need for WooPrint or ReceiptJet."
+
+msgid "Prenotazioni interne"
+msgstr "Internal reservations"
+
+msgid "Prenotazioni, turni e statistiche nella stessa barra"
+msgstr "Reservations, shifts and statistics in the same bar"
+
+msgid "Presente"
+msgstr "Present"
+
+msgid "Prodotti, categorie, varianti e prezzi restano gestiti da WooCommerce. Quick Order usa il catalogo senza duplicarlo."
+msgstr "Products, categories, variants and prices remain managed by WooCommerce. Quick Order uses the catalog without duplicating it."
+
+msgid "Profilo"
+msgstr "Profile"
+
+msgid "Proprietà elemento"
+msgstr "Element properties"
+
+msgid "Prova %s"
+msgstr "Try %s"
+
+msgid "Punti di preparazione"
+msgstr "Preparation points"
+
+msgid "Punto di preparazione"
+msgstr "Preparation point"
+
+msgid "Punto di preparazione non valido."
+msgstr "Invalid setup point."
+
+msgid "Puoi collegare un cliente esistente oppure inserire i dati del nuovo cliente."
+msgstr "You can connect an existing customer or enter the new customer's data."
+
+msgid "Q.tà"
+msgstr "Qty"
+
+msgid "Queste pagine contengono gli shortcode del plugin. Puoi ricrearle senza perdere il contenuto esistente."
+msgstr "These pages contain the plugin shortcodes. You can recreate them without losing existing content."
+
+msgid "Questo conto è già completamente pagato."
+msgstr "This account is already paid in full."
+
+msgid "Questo ordine non appartiene al tavolo."
+msgstr "This order does not belong on the table."
+
+msgid "Questo ordine non contiene prodotti del punto selezionato."
+msgstr "This order does not contain products from the selected point."
+
+msgid "Questo tavolo non è attivo: aprilo per consentire gli ordini."
+msgstr "This table is not active: open it to allow orders."
+
+msgid "Questo tavolo è già attivo."
+msgstr "This table is already active."
+
+msgid "Questo tavolo è unito a %s: gestisci il conto dal tavolo principale."
+msgstr "This table is joined to %s: manage the account from the main table."
+
+msgid "Questo tavolo è unito a %s: incassa dal tavolo principale."
+msgstr "This table is joined to %s: cash from the main table."
+
+msgid "Quick Order Pro"
+msgstr "Quick Order Pro"
+
+msgid "Quick Order Pro:"
+msgstr "Quick Order Pro:"
+
+msgid "Quick Order stampa comande di reparto e ricevute non fiscali. Non gestisce scontrini fiscali, RT o IVA."
+msgstr "Quick Order prints department orders and non-fiscal receipts. It does not manage receipts, RT or VAT."
+
+msgid "RICEVUTA"
+msgstr "RECEIVED"
+
+msgid "Registra chiusura"
+msgstr "Record closing"
+
+msgid "Regole di stampa"
+msgstr "Printing rules"
+
+msgid "Regole di stampa esistenti"
+msgstr "Existing printing rules"
+
+msgid "Reparti"
+msgstr "Departments"
+
+msgid "Reparti di preparazione"
+msgstr "Preparation departments"
+
+msgid "Report stock WooCommerce"
+msgstr "WooCommerce stock report"
+
+msgid "Ricarica"
+msgstr "Reload"
+
+msgid "Ricarica disposizione"
+msgstr "Charging available"
+
+msgid "Ricarica il pannello di pagamento: manca il totale del conto e non posso verificare la ripartizione."
+msgstr "Reload the payment panel: the bill total is missing and I can't verify the breakdown."
+
+msgid "Richiesta non valida."
+msgstr "Invalid request."
+
+msgid "Richiesta solo per cambiare email o password"
+msgstr "Only required to change email or password"
+
+msgid "Riconciliazione scorte"
+msgstr "Inventory reconciliation"
+
+msgid "Riduci zoom"
+msgstr "Zoom out"
+
+msgid "Riepilogo"
+msgstr "Summary"
+
+msgid "Rifiuta"
+msgstr "Refuse"
+
+msgid "Rifiutato"
+msgstr "Refused"
+
+msgid "Riga %1$d: importo non valido («%2$s»)."
+msgstr "Line %1$d: invalid amount («%2$s»)."
+
+msgid "Riga %1$d: «%2$s» non è uno strumento di pagamento."
+msgstr "Line %1$d: «%2$s» is not a payment instrument."
+
+msgid "Riga %d: l'importo non può essere negativo."
+msgstr "Line %d: The amount cannot be negative."
+
+msgid "Riga %d: scegli uno strumento di pagamento."
+msgstr "Line %d: Choose a payment instrument."
+
+msgid "Riga %d: strumento di pagamento non valido."
+msgstr "Line %d: Invalid payment instrument."
+
+msgid "Rimuovi immagine in evidenza"
+msgstr "Remove featured image"
+
+msgid "Rimuovi strumento"
+msgstr "Remove tool"
+
+msgid "Ruoli e accessi"
+msgstr "Roles and access"
+
+msgid "Sala"
+msgstr "Room"
+
+msgid "Sala, cucina, magazzino e personale in un unico punto. I dati si aggiornano mentre lavori."
+msgstr "Room, kitchen, warehouse and staff in one place. The data updates as you work."
+
+msgid "Salita arpeggio"
+msgstr "Arpeggio climb"
+
+msgid "Salva brand"
+msgstr "Save brand"
+
+msgid "Salva cassa"
+msgstr "Save cash"
+
+msgid "Salva impostazioni ricevute"
+msgstr "Save received settings"
+
+msgid "Salva preferenza"
+msgstr "Save preference"
+
+msgid "Salva profilo"
+msgstr "Save profile"
+
+msgid "Salva timer"
+msgstr "Save timer"
+
+msgid "Scarica PNG"
+msgstr "Download PNG"
+
+msgid "Scegli chi emette lo scontrino fiscale. Quick Order può registrare l’incasso per la gestione senza emettere nulla."
+msgstr "Choose who issues the receipt. Quick Order can record the receipt for management without issuing anything."
+
+msgid "Scegli il suono"
+msgstr "Choose the sound"
+
+msgid "Scegli se mostrare la barra admin"
+msgstr "Choose whether to show the admin bar"
+
+msgid "Scegli tra i più usati"
+msgstr "Choose from the most used"
+
+msgid "Scegli tra i punti più usati"
+msgstr "Choose from the most used stitches"
+
+msgid "Scegli tra le più usate"
+msgstr "Choose from the most used"
+
+msgid "Scegli un tavolo diverso da quello di partenza."
+msgstr "Choose a different table than the starting one."
+
+msgid "Scegli un tavolo diverso da quello principale."
+msgstr "Choose a different table from the main one."
+
+msgid "Scegli uno strumento di pagamento valido."
+msgstr "Choose a valid payment instrument."
+
+msgid "Schermo intero"
+msgstr "Full screen"
+
+msgid "Sconti del cliente"
+msgstr "Customer discounts"
+
+msgid "Scontrini"
+msgstr "Receipts"
+
+msgid "Scuro"
+msgstr "Dark"
+
+msgid "Se lo togli, questo ordine non produrrà un documento fiscale."
+msgstr "If you remove it, this order will not produce a tax document."
+
+msgid "Seleziona almeno una riga da spostare."
+msgstr "Select at least one row to move."
+
+msgid "Seleziona le righe e assegna un nome al conto."
+msgstr "Select the rows and name the account."
+
+msgid "Seleziona un tavolo attivo prima di ordinare."
+msgstr "Select an active table before ordering."
+
+msgid "Senza punto"
+msgstr "Without point"
+
+msgid "Separa gli stati con la virgola"
+msgstr "Separate the states with a comma"
+
+msgid "Separa i punti con la virgola"
+msgstr "Separate the points with a comma"
+
+msgid "Separa le Opzioni rapide con la virgola"
+msgstr "Separate Quick Options with a comma"
+
+msgid "Separa le zone con la virgola"
+msgstr "Separate the areas with a comma"
+
+msgid "Servizio"
+msgstr "Service"
+
+msgid "Sessione"
+msgstr "Session"
+
+msgid "Sessione del tavolo non più attiva."
+msgstr "Table session no longer active."
+
+msgid "Sessione del tavolo scaduta. Chiama un operatore."
+msgstr "Table session expired. Call an operator."
+
+msgid "Sezioni impostazioni"
+msgstr "Settings sections"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Slug"
+msgstr "Slug"
+
+msgid "Spedizione"
+msgstr "Shipping"
+
+msgid "Spedizione gratuita"
+msgstr "Free shipping"
+
+msgid "Spicy"
+msgstr "Spicy"
+
+msgid "Sposta"
+msgstr "Move"
+
+msgid "Squadra"
+msgstr "Squad"
+
+msgid "Stampa automatica conto pagato"
+msgstr "Automatic printing of paid account"
+
+msgid "Stampa comande"
+msgstr "Print orders"
+
+msgid "Stampante predefinita"
+msgstr "Default printer"
+
+msgid "Stampanti e coda"
+msgstr "Printers and queue"
+
+msgid "Stampata"
+msgstr "Printed"
+
+msgid "Stati più usati"
+msgstr "Most used states"
+
+msgid "Stati tavolo"
+msgstr "States table"
+
+msgid "Statistiche di servizio"
+msgstr "Service statistics"
+
+msgid "Stato"
+msgstr "State"
+
+msgid "Stato modulo:"
+msgstr "Module status:"
+
+msgid "Stato non valido."
+msgstr "Invalid status."
+
+msgid "Stato principale"
+msgstr "Main state"
+
+msgid "Stato principale:"
+msgstr "Main state:"
+
+msgid "Stato servizio: %s"
+msgstr "Service Status: %s"
+
+msgid "Stato sistema"
+msgstr "System status"
+
+msgid "Stato tavolo"
+msgstr "Table state"
+
+msgid "Stile"
+msgstr "Style"
+
+msgid "Strumento"
+msgstr "Instrument"
+
+msgid "Strumento di pagamento"
+msgstr "Payment instrument"
+
+msgid "Studio Immens Quick Order requires WooCommerce to be installed and active."
+msgstr "Studio Immens Quick Order requires WooCommerce to be installed and active."
+
+msgid "Subtotale"
+msgstr "Subtotal"
+
+msgid "Suono notifiche"
+msgstr "Sound notifications"
+
+msgid "Supervisor"
+msgstr "Supervisor"
+
+msgid "Supplemento (€)"
+msgstr "Supplement (€)"
+
+msgid "Sì"
+msgstr "Yes"
+
+msgid "Sì, con licenza Pro"
+msgstr "Yes, with Pro license"
+
+msgid "Sì, discreto"
+msgstr "Yes, discreet"
+
+msgid "TOTALE"
+msgstr "TOTAL"
+
+msgid "Tavoli"
+msgstr "Tables"
+
+msgid "Tavoli e zone del ristorante: bancone, cortile, gazebo e altre postazioni."
+msgstr "Restaurant tables and areas: counter, courtyard, gazebo and other locations."
+
+msgid "Tavoli uniti."
+msgstr "United tables."
+
+msgid "Tavolo %1$s unito al tavolo %2$s."
+msgstr "Table %1$s merged with table %2$s."
+
+msgid "Tavolo aperto agli ordini dei clienti"
+msgstr "Table open to customer orders"
+
+msgid "Tavolo da unire a questo"
+msgstr "Table to join this"
+
+msgid "Tavolo di destinazione"
+msgstr "Target table"
+
+msgid "Tavolo inesistente."
+msgstr "Non-existent table."
+
+msgid "Tavolo non attivo. Chiama un operatore."
+msgstr "Table not active. Call an operator."
+
+msgid "Tavolo non valido: scansiona il QR del tavolo."
+msgstr "Invalid table: scan the table's QR."
+
+msgid "Tavolo pagato e chiuso."
+msgstr "Table paid and closed."
+
+msgid "Tavolo principale:"
+msgstr "Main table:"
+
+msgid "Tavolo spostato da %1$s a %2$s."
+msgstr "Table moved from %1$s to %2$s."
+
+msgid "Tavolo spostato."
+msgstr "Table moved."
+
+msgid "Telefono"
+msgstr "Telephone"
+
+msgid "Telefono cliente"
+msgstr "Customer telephone"
+
+msgid "Tema predefinito"
+msgstr "Default theme"
+
+msgid "Testo ricevuta"
+msgstr "Receipt text"
+
+msgid "Ticket"
+msgstr "Tickets"
+
+msgid "Timbrature semplici, turno aperto e storico. Nessuna elaborazione payroll."
+msgstr "Simple clocking in, open and historical shift. No payroll processing."
+
+msgid "Timer reparti"
+msgstr "Department timer"
+
+msgid "Tipo di contenuto non consentito."
+msgstr "Content type not allowed."
+
+msgid "Torna ai punti"
+msgstr "Back to the points"
+
+msgid "Torna allo stato precedente"
+msgstr "Return to previous state"
+
+msgid "Totale da pagare"
+msgstr "Total to be paid"
+
+msgid "Totali"
+msgstr "Totals"
+
+msgid "Totali per strumento"
+msgstr "Totals by instrument"
+
+msgid "Transazione"
+msgstr "Transaction"
+
+msgid "Trillo triplo"
+msgstr "Triple trill"
+
+msgid "Troppi elementi in una sola richiesta."
+msgstr "Too many items in one request."
+
+msgid "Troppi ordini per questo tavolo. Chiama un operatore."
+msgstr "Too many orders for this table. Call an operator."
+
+msgid "Tutte le Opzioni rapide"
+msgstr "All Quick Options"
+
+msgid "Tutte le zone"
+msgstr "All areas"
+
+msgid "Tutti"
+msgstr "Everyone"
+
+msgid "Tutti gli eventi"
+msgstr "All events"
+
+msgid "Tutti gli stati"
+msgstr "All states"
+
+msgid "Tutti i punti"
+msgstr "All points"
+
+msgid "Tutto consegnato"
+msgstr "Everything delivered"
+
+msgid "Tutto il conto"
+msgstr "The whole bill"
+
+msgid "URL logo"
+msgstr "Logo URL"
+
+msgid "Ultimi ordini"
+msgstr "Last orders"
+
+msgid "Un unico posto per ristorante, sala, magazzino, stampanti e personale."
+msgstr "A single place for restaurant, hall, warehouse, printers and staff."
+
+msgid "Unisci"
+msgstr "Merge"
+
+msgid "Unitario"
+msgstr "Unitary"
+
+msgid "Unito a %s"
+msgstr "Joined to %s"
+
+msgid "Unito all'ordine #%d."
+msgstr "Merged with order #%d."
+
+msgid "Usa come immagine in evidenza"
+msgstr "Use as featured image"
+
+msgid "Variante"
+msgstr "Variant"
+
+msgid "Vedi tutti"
+msgstr "See all"
+
+msgid "Vegan"
+msgstr "Vegan"
+
+msgid "Vegetarian"
+msgstr "Vegetarian"
+
+msgid "Vista tavoli"
+msgstr "View of tables"
+
+msgid "Visualizza Opzione rapida"
+msgstr "View Quick Option"
+
+msgid "Visualizza eventi catering"
+msgstr "View catering events"
+
+msgid "Visualizza evento catering"
+msgstr "View catering event"
+
+msgid "Visualizza punto"
+msgstr "View point"
+
+msgid "Visualizza sezioni della tabella"
+msgstr "View table sections"
+
+msgid "Visualizza stato tavolo"
+msgstr "View table status"
+
+msgid "Visualizza zona"
+msgstr "View area"
+
+msgid "Voci"
+msgstr "Voices"
+
+msgid "Voci extra"
+msgstr "Extra entries"
+
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+msgid "WooCommerce non è attivo."
+msgstr "WooCommerce is not active."
+
+msgid "WooCommerce:"
+msgstr "WooCommerce:"
+
+msgid "Worker"
+msgstr "Workers"
+
+msgid "Zona inesistente."
+msgstr "Non-existent area."
+
+msgid "Zona non valida."
+msgstr "Invalid zone."
+
+msgid "Zona principale"
+msgstr "Main area"
+
+msgid "Zona principale:"
+msgstr "Main area:"
+
+msgid "Zone"
+msgstr "Zones"
+
+msgid "Zone più usate"
+msgstr "Most used areas"
+
+msgid "Zoom"
+msgstr "Zoom"
+
+msgid "attiva"
+msgstr "active"
+
+msgid "attivo"
+msgstr "active"
+
+msgid "il valore minimo è 500, cioè 0,5 secondi ( 1000 millisecondi = 1 secondo )"
+msgstr "the minimum value is 500, i.e. 0.5 seconds (1000 milliseconds = 1 second)"
+
+msgid "inserisci la posizione del pannello menu nel backend"
+msgstr "enter the location of the menu panel in the backend"
+
+msgid "installato"
+msgstr "installed"
+
+msgid "integrato"
+msgstr "integrated"
+
+msgid "lista Opzioni rapide"
+msgstr "Quick Options list"
+
+msgid "minuti"
+msgstr "minutes"
+
+msgid "minuti trascorsi"
+msgstr "minutes elapsed"
+
+msgid "minuto trascorso"
+msgstr "minute elapsed"
+
+msgid "mostrerà la tassonomia degli allergeni di un piatto, nella pagina prodotto di woocommerce"
+msgstr "will show the allergen taxonomy of a dish on the woocommerce product page"
+
+msgid "mostrerà la tassonomia degli ingredienti di cui composto un piatto, nella pagina prodotto di woocommerce"
+msgstr "will show the taxonomy of the ingredients of which a dish is composed, on the woocommerce product page"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia degli allergeni, associata ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the allergen taxonomy, associated with woocommerce products"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia degli ingredienti, associata ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the ingredient taxonomy, associated with woocommerce products"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia degli sticker, associata ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the sticker taxonomy, associated with woocommerce products"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia dei tag, associata ai post di wordpress"
+msgstr "will show a new meta box to easily select the image to associate with the tag taxonomy, associated with WordPress posts"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia dei tag, associata ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the tag taxonomy, associated with woocommerce products"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia delle categorie, associate ai post di wordpress"
+msgstr "will show a new meta box to easily select the image to associate with the category taxonomy, associated with WordPress posts"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia delle macro categorie, associate ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the macro category taxonomy associated with woocommerce products"
+
+msgid "mostrerà un nuovo meta box per selezionare facilmente l' immagine da associare alla tassonomia delle temperature, associata ai prodotti di woocommerce"
+msgstr "will show a new meta box to easily select the image to be associated with the temperature taxonomy, associated with woocommerce products"
+
+msgid "mostrerà una nuova tassonomia per selezionare facilmente gli allergeni di un piatto, associata ai prodotti di woocommerce"
+msgstr "will show a new taxonomy to easily select the allergens of a dish, associated with woocommerce products"
+
+msgid "mostrerà una nuova tassonomia per selezionare facilmente gli ingredienti di cui composto un piatto, associata ai prodotti di woocommerce"
+msgstr "will show a new taxonomy to easily select the ingredients of which a dish is composed, associated with woocommerce products"
+
+msgid "mostrerà una nuova tassonomia per selezionare facilmente gli sticker che possono essere associati ai prodotti di woocommerce"
+msgstr "will show a new taxonomy to easily select stickers that can be associated with woocommerce products"
+
+msgid "mostrerà una nuova tassonomia per selezionare facilmente le macro categorie che possono essere associate ai prodotti di woocommerce"
+msgstr "will show a new taxonomy to easily select the macro categories that can be associated with woocommerce products"
+
+msgid "mostrerà una nuova tassonomia per selezionare facilmente le temperature di consegna che possono essere associate ai prodotti di woocommerce"
+msgstr "will show a new taxonomy to easily select delivery temperatures that can be associated with woocommerce products"
+
+msgid "navigazione lista Opzioni rapide"
+msgstr "Quick Options list navigation"
+
+msgid "non attiva"
+msgstr "not active"
+
+msgid "non installato"
+msgstr "not installed"
+
+msgid "posizione del menu admin"
+msgstr "location of the admin menu"
+
+msgid "visualizza la sezione per scegliere la modalità di consegna ( ritiro o consegna ), la data e l'ora, nella pagina (checkout)"
+msgstr "view the section to choose the delivery method (collection or delivery), the date and time, on the (checkout) page"
+
+msgid "visualizza la sezione per scegliere la modalità di consegna (ritiro o consegna), la data e l'ora, nella pagina (checkout)"
+msgstr "view the section to choose the delivery method (collection or delivery), the date and time, on the (checkout) page"
