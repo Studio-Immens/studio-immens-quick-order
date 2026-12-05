@@ -6179,6 +6179,7 @@ function SIQO_pay_this_order_tab(){
 			<span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
 		</div>
 
+		<div class="fo_pay_scroll">
 		<div class="fo_pay_header">
 			<div class="fo_pay_header_copy">
 				<span class="fo_pay_kicker"><?php esc_html_e('Pagamento tavolo','studio-immens-quick-order');?></span>
@@ -6428,6 +6429,7 @@ function SIQO_pay_this_order_tab(){
 				</div> -->
 */ ?>
 		<p class="siqo-pay-warning" data-siqo-pay-warning hidden></p>
+		</div>
 
 		<div class="fo_pay_footer">
 			<div class="fo_pay_total_block">
