@@ -2,6 +2,52 @@
 if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly
 }
+
+if ( ! function_exists( 'siqo_menu_lang' ) ) {
+	/**
+	 * Lingua del menu cliente: it oppure en.
+	 *
+	 * @return string
+	 */
+	function siqo_menu_lang() {
+		static $lang = null;
+		if ( null !== $lang ) {
+			return $lang;
+		}
+		$candidate = '';
+		if ( isset( $_GET['lang'] ) ) {
+			$candidate = strtolower( sanitize_key( wp_unslash( $_GET['lang'] ) ) );
+		} elseif ( isset( $_COOKIE['siqo_menu_lang'] ) ) {
+			$candidate = strtolower( sanitize_key( wp_unslash( $_COOKIE['siqo_menu_lang'] ) ) );
+		}
+		$lang = in_array( $candidate, array( 'it', 'en' ), true ) ? $candidate : 'it';
+		return $lang;
+	}
+}
+
+if ( ! function_exists( 'siqo_menu_t' ) ) {
+	/**
+	 * Testo del menu nella lingua corrente.
+	 *
+	 * @param string $it Testo italiano.
+	 * @param string $en Testo inglese.
+	 * @return string
+	 */
+	function siqo_menu_t( $it, $en = '' ) {
+		$translated = __( $it, 'studio-immens-quick-order' );
+		if ( 'en' === siqo_menu_lang() ) {
+			if ( $translated !== $it ) {
+				return $translated;
+			}
+			return '' !== $en ? $en : $it;
+		}
+		return $it;
+	}
+}
+
+if ( 'en' === siqo_menu_lang() && function_exists( 'switch_to_locale' ) ) {
+	switch_to_locale( 'en_US' );
+}
 // FO_access_denied();
 // FO_loading_message();
 
@@ -96,13 +142,13 @@ if ( $table_link_id ) {
 		}
 	}
 	if ( ! $table_id_valid && '0' !== (string) $table_link_id ) {
-		$table_notice = __( 'Il tavolo richiesto non è disponibile. Selezionalo qui sotto.', 'studio-immens-quick-order' );
+		$table_notice = siqo_menu_t( 'Il tavolo richiesto non è disponibile. Selezionalo qui sotto.', 'The requested table is not available. Select it below.' );
 	}
 }
 
 $table_session_active = ( $table_id_valid && class_exists( 'SIQO_Table_Sessions' ) ) ? SIQO_Table_Sessions::is_active( $table_id_valid ) : false;
 if ( $table_id_valid && ! $table_session_active ) {
-	$table_notice = __( 'Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo.', 'studio-immens-quick-order' );
+	$table_notice = siqo_menu_t( 'Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo.', 'This table is not active yet. Ask a member of staff to open it.' );
 }
 
 // La chiave va inviata col form solo quando ha risolto proprio il tavolo selezionato.
@@ -319,11 +365,18 @@ JS
 	</div>
 
 	<div class="siqo-customer-shell">
+		<div class="siqo-customer-topline">
+			<div class="siqo-lang-switch" role="group" aria-label="<?php esc_attr_e( 'Lingua', 'studio-immens-quick-order' ); ?>">
+				<a class="siqo-lang-link<?php echo 'it' === siqo_menu_lang() ? ' is-active' : ''; ?>" data-siqo-lang="it" href="<?php echo esc_url( add_query_arg( 'lang', 'it' ) ); ?>">IT</a>
+				<a class="siqo-lang-link<?php echo 'en' === siqo_menu_lang() ? ' is-active' : ''; ?>" data-siqo-lang="en" href="<?php echo esc_url( add_query_arg( 'lang', 'en' ) ); ?>">EN</a>
+			</div>
+		</div>
+		<script>window.SIQO_MENU_LANG = <?php echo wp_json_encode( siqo_menu_lang() ); ?>;</script>
 		<section class="siqo-customer-hero">
 			<div class="siqo-customer-hero-copy">
-				<p class="siqo-eyebrow"><?php echo $table_name ? esc_html( $table_name ) : esc_html__( 'Menù digitale', 'studio-immens-quick-order' ); ?></p>
-				<h1><?php esc_html_e( 'Cosa desideri?', 'studio-immens-quick-order' ); ?></h1>
-				<p class="siqo-customer-sub"><?php esc_html_e( 'Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo.', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-eyebrow"><?php echo $table_name ? esc_html( $table_name ) : esc_html( siqo_menu_t( 'Menù digitale', 'Digital menu' ) ); ?></p>
+				<h1><?php echo esc_html( siqo_menu_t( 'Cosa desideri?', 'What would you like?' ) ); ?></h1>
+				<p class="siqo-customer-sub"><?php echo esc_html( siqo_menu_t( 'Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo.', 'Browse the menu, add dishes and send your order from your table.' ) ); ?></p>
 			</div>
 			<?php if ( $table_name ) { ?>
 				<span class="siqo-hero-table">
@@ -335,11 +388,11 @@ JS
 
 		<section class="siqo-order-tracker" id="siqo-order-tracker" hidden aria-live="polite">
 			<div class="siqo-order-tracker-head">
-				<span class="siqo-order-tracker-kicker"><?php esc_html_e( 'Il tuo ordine', 'studio-immens-quick-order' ); ?></span>
+				<span class="siqo-order-tracker-kicker"><?php echo esc_html( siqo_menu_t( 'Il tuo ordine', 'Your order' ) ); ?></span>
 				<strong data-siqo-tracker-id></strong>
 			</div>
 			<div class="siqo-order-tracker-main">
-				<span class="siqo-tracker-stage" data-siqo-tracker-stage><?php esc_html_e( 'In attesa', 'studio-immens-quick-order' ); ?></span>
+				<span class="siqo-tracker-stage" data-siqo-tracker-stage><?php echo esc_html( siqo_menu_t( 'In attesa', 'Waiting' ) ); ?></span>
 				<span class="siqo-tracker-meta" data-siqo-tracker-meta></span>
 			</div>
 			<div class="siqo-tracker-steps" aria-hidden="true">
@@ -348,20 +401,20 @@ JS
 				<span data-siqo-tracker-step="ready"></span>
 				<span data-siqo-tracker-step="served"></span>
 			</div>
-			<p class="siqo-tracker-hint"><?php esc_html_e( 'Lo stato si aggiorna automaticamente.', 'studio-immens-quick-order' ); ?></p>
+			<p class="siqo-tracker-hint"><?php echo esc_html( siqo_menu_t( 'Lo stato si aggiorna automaticamente.', 'Status updates automatically.' ) ); ?></p>
 		</section>
 
 		<div class="siqo-customer-toolbar">
 			<label class="siqo-search-field">
 				<span class="dashicons dashicons-search" aria-hidden="true"></span>
-				<input id="siqo-menu-search" type="search" oninput="SIQO_search_for_all(this)" placeholder="<?php esc_attr_e( 'Cerca nel menù…', 'studio-immens-quick-order' ); ?>" autocomplete="off">
+				<input id="siqo-menu-search" type="search" oninput="SIQO_search_for_all(this)" placeholder="<?php echo esc_attr( siqo_menu_t( 'Cerca nel menù…', 'Search the menu…' ) ); ?>" autocomplete="off">
 			</label>
-			<span class="siqo-toolbar-note"><?php echo esc_html( $product_count ); ?> <?php esc_html_e( 'prodotti', 'studio-immens-quick-order' ); ?></span>
+			<span class="siqo-toolbar-note"><?php echo esc_html( $product_count ); ?> <?php echo esc_html( siqo_menu_t( 'prodotti', 'products' ) ); ?></span>
 		</div>
 
 		<?php if ( ! empty( $allergen_filter_terms ) ) : ?>
 			<div class="siqo-allergen-filter siqo-allergen-filter-top" data-siqo-allergen-filter>
-				<p class="siqo-allergen-title"><?php esc_html_e( 'Allergeni', 'studio-immens-quick-order' ); ?> <span><?php esc_html_e( 'Seleziona gli allergeni da escludere', 'studio-immens-quick-order' ); ?></span></p>
+				<p class="siqo-allergen-title"><?php echo esc_html( siqo_menu_t( 'Allergeni', 'Allergens' ) ); ?> <span><?php echo esc_html( siqo_menu_t( 'Seleziona gli allergeni da escludere', 'Select allergens to exclude' ) ); ?></span></p>
 				<div class="siqo-allergen-chips">
 					<?php foreach ( $allergen_filter_terms as $allergen_term ) : ?>
 						<button type="button" class="siqo-allergen-chip" data-siqo-allergen="<?php echo esc_attr( $allergen_term->term_id ); ?>" aria-pressed="false">
@@ -369,7 +422,7 @@ JS
 						</button>
 					<?php endforeach; ?>
 					<button type="button" class="siqo-allergen-clear" data-siqo-allergen-clear hidden>
-						<?php esc_html_e( 'Mostra tutti', 'studio-immens-quick-order' ); ?>
+						<?php echo esc_html( siqo_menu_t( 'Mostra tutti', 'Show all' ) ); ?>
 					</button>
 				</div>
 			</div>
@@ -377,11 +430,11 @@ JS
 
 		<div class="siqo-customer-layout">
 			<aside class="siqo-customer-sidebar">
-				<p class="siqo-sidebar-label"><?php esc_html_e( 'Categorie', 'studio-immens-quick-order' ); ?></p>
+				<p class="siqo-sidebar-label"><?php echo esc_html( siqo_menu_t( 'Categorie', 'Categories' ) ); ?></p>
 				<nav class="siqo-category-nav" aria-label="<?php esc_attr_e( 'Categorie del menù', 'studio-immens-quick-order' ); ?>">
 					<a class="siqo-cat-link" data-category-link="FO_favourite" data-fav-link href="#FO_favourite" hidden>
 						<span class="siqo-cat-icon dashicons dashicons-heart" aria-hidden="true"></span>
-						<span class="siqo-cat-name"><?php esc_html_e( 'Preferiti', 'studio-immens-quick-order' ); ?></span>
+						<span class="siqo-cat-name"><?php echo esc_html( siqo_menu_t( 'Preferiti', 'Favourites' ) ); ?></span>
 					</a>
 					<?php foreach ( $products as $key => $value ) {
 						/*
@@ -413,7 +466,7 @@ JS
 				</nav>
 				<div class="siqo-sidebar-foot">
 					<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-					<p><?php esc_html_e( 'Tocca un piatto per ingredienti e varianti.', 'studio-immens-quick-order' ); ?></p>
+					<p><?php echo esc_html( siqo_menu_t( 'Tocca un piatto per ingredienti e varianti.', 'Tap a dish for ingredients and options.' ) ); ?></p>
 				</div>
 			</aside>
 
@@ -423,8 +476,8 @@ JS
 						<header class="siqo-menu-section-head">
 							<span class="siqo-menu-section-icon dashicons dashicons-heart" aria-hidden="true"></span>
 							<div class="siqo-menu-section-title">
-								<p class="siqo-eyebrow"><?php esc_html_e( 'La tua selezione', 'studio-immens-quick-order' ); ?></p>
-								<h2><?php esc_html_e( 'Preferiti', 'studio-immens-quick-order' ); ?></h2>
+								<p class="siqo-eyebrow"><?php echo esc_html( siqo_menu_t( 'La tua selezione', 'Your selection' ) ); ?></p>
+								<h2><?php echo esc_html( siqo_menu_t( 'Preferiti', 'Favourites' ) ); ?></h2>
 							</div>
 						</header>
 						<div class="FO_favourites_container SIQO_favourites_container siqo-menu-grid"></div>
@@ -433,7 +486,7 @@ JS
 					<?php SIQO_products_for_div_loop( $products ); ?>
 				</div>
 				<p class="siqo-search-empty" id="siqo-search-empty" hidden>
-					<?php esc_html_e( 'Nessun piatto trovato. Prova con un altro termine.', 'studio-immens-quick-order' ); ?>
+					<?php echo esc_html( siqo_menu_t( 'Nessun piatto trovato. Prova con un altro termine.', 'No dishes found. Try another search.' ) ); ?>
 				</p>
 			</main>
 		</div>
@@ -443,7 +496,7 @@ JS
 
 		<div class="FO_show_order_summary" onclick="Show_SIQO_Front_Float()">
 			<strong class="text_white" style="z-index:99;"> 
-				<?php esc_html_e( 'ORDINE', 'studio-immens-quick-order' ); ?> 
+				<?php echo esc_html( siqo_menu_t( 'ORDINE', 'ORDER' ) ); ?> 
 			</strong>
 			<strong id="FO_order_live_count" class="text_white" style="z-index:99;">0</strong>
 			<img class="FO_img_summary" src="" style="display:none;"><?php  ?>
@@ -453,14 +506,14 @@ JS
 		
 		<div id="FO_Front_Float">
 			<button type="button" class="Hide_FO_Front_Float" onclick="Hide_SIQO_Front_Float()" aria-label="<?php esc_attr_e( 'Chiudi', 'studio-immens-quick-order' ); ?>">
-				<?php esc_html_e( 'CHIUDI', 'studio-immens-quick-order' ); ?>
+				<?php echo esc_html( siqo_menu_t( 'CHIUDI', 'CLOSE' ) ); ?>
 			</button>
 	<!-- .unbind("hover"); -->
 	<!-- onclick="jQuery(this).animate({left:'0%'});" -->
 	
 			<header class="siqo-drawer-head">
-				<p class="siqo-eyebrow"><?php esc_html_e( 'Ordine', 'studio-immens-quick-order' ); ?></p>
-				<h2><?php esc_html_e( 'Il tuo ordine', 'studio-immens-quick-order' ); ?></h2>
+				<p class="siqo-eyebrow"><?php echo esc_html( siqo_menu_t( 'Ordine', 'Order' ) ); ?></p>
+				<h2><?php echo esc_html( siqo_menu_t( 'Il tuo ordine', 'Your order' ) ); ?></h2>
 			</header>
 
 			<div id="FO_sum_order">
@@ -480,7 +533,7 @@ JS
 				<input type="hidden" id="_siqononce_front_order_ajax" name="_siqononce_front_order_ajax" value="<?php echo esc_attr( $nonce ); ?>" />
 				<input type="hidden" name="t" value="<?php echo esc_attr( $table_key_field ); ?>" />
 
-				<p><?php esc_html_e( 'Varianti Prodotti', 'studio-immens-quick-order' );?>
+				<p><?php echo esc_html( siqo_menu_t( 'Varianti Prodotti', 'Product options' ) );?>
 					<div id="FOProdNumber" style="margin-left:15px">0</div>
 				</p>
 
@@ -489,13 +542,13 @@ JS
 						<p class="siqo-table-notice"><?php echo esc_html( $table_notice ); ?></p>
 					<?php } ?>
 					<select class="fo-select" name="table_name_cpt">
-					<option value=""> <?php esc_html_e( 'Seleziona il Tavolo', 'studio-immens-quick-order' );?> </option>
+					<option value=""> <?php echo esc_html( siqo_menu_t( 'Seleziona il Tavolo', 'Select table' ) );?> </option>
 					<?php
 					$active_ids = class_exists( 'SIQO_Table_Sessions' ) ? SIQO_Table_Sessions::active_table_ids() : array();
 					foreach ( $tavoli as $tavolo ) {
 						$is_table_active = in_array( (int) $tavolo->ID, $active_ids, true );
 						?>
-						<option value="<?php echo esc_attr( $tavolo->ID ); ?>"<?php selected( $table_id_valid, $tavolo->ID ); ?><?php disabled( ! $is_table_active ); ?>><?php echo esc_html( $tavolo->post_title ); ?><?php echo $is_table_active ? '' : ' — ' . esc_html__( 'non attivo', 'studio-immens-quick-order' ); ?></option>
+						<option value="<?php echo esc_attr( $tavolo->ID ); ?>"<?php selected( $table_id_valid, $tavolo->ID ); ?><?php disabled( ! $is_table_active ); ?>><?php echo esc_html( $tavolo->post_title ); ?><?php echo $is_table_active ? '' : ' — ' . esc_html( siqo_menu_t( 'non attivo', 'not active' ) ); ?></option>
 					<?php } ?>
 					</select>
 					<?php
@@ -505,7 +558,7 @@ JS
 					 * aprire il tavolo dopo: a ogni apertura del menu e al
 					 * caricamento si rileggono gli stati dal server.
 					 */
-					$siqo_active_suffix = ' — ' . __( 'non attivo', 'studio-immens-quick-order' );
+					$siqo_active_suffix = ' — ' . siqo_menu_t( 'non attivo', 'not active' );
 					siqo_add_inline_js(
 						'(function(){
 							var select = document.querySelector("#table_input select[name=\\"table_name_cpt\\"]");
@@ -545,7 +598,7 @@ JS
 				</div>
 
 				<div class="FO_order_sub" id="submit_order" onclick="SIQO_validate_order_form_ajax(this);">
-					<?php esc_html_e( 'AVVIA ORDINE', 'studio-immens-quick-order' ); ?>
+					<?php echo esc_html( siqo_menu_t( 'AVVIA ORDINE', 'START ORDER' ) ); ?>
 				</div>
 
 			</div>

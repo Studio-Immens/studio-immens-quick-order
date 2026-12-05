@@ -1901,3 +1901,282 @@ msgstr "visualizza lo stato dell'ordine nella tabella"
 msgid "visualizza sezioni della Tabella"
 msgstr "visualizza sezioni della Tabella"
 
+
+msgid "Menù digitale"
+msgstr "Menù digitale"
+
+msgid "Cosa desideri?"
+msgstr "Cosa desideri?"
+
+msgid "Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo."
+msgstr "Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo."
+
+msgid "Cerca nel menù…"
+msgstr "Cerca nel menù…"
+
+msgid "Preferiti"
+msgstr "Preferiti"
+
+msgid "La tua selezione"
+msgstr "La tua selezione"
+
+msgid "Tocca un piatto per ingredienti e varianti."
+msgstr "Tocca un piatto per ingredienti e varianti."
+
+msgid "Categorie"
+msgstr "Categorie"
+
+msgid "Allergeni"
+msgstr "Allergeni"
+
+msgid "Seleziona gli allergeni da escludere"
+msgstr "Seleziona gli allergeni da escludere"
+
+msgid "Mostra tutti"
+msgstr "Mostra tutti"
+
+msgid "Il tuo ordine"
+msgstr "Il tuo ordine"
+
+msgid "In attesa"
+msgstr "In attesa"
+
+msgid "Lo stato si aggiorna automaticamente."
+msgstr "Lo stato si aggiorna automaticamente."
+
+msgid "Ordine"
+msgstr "Ordine"
+
+msgid "Nessun piatto trovato. Prova con un altro termine."
+msgstr "Nessun piatto trovato. Prova con un altro termine."
+
+msgid "non attivo"
+msgstr "non attivo"
+
+msgid "Il tavolo richiesto non è disponibile. Selezionalo qui sotto."
+msgstr "Il tavolo richiesto non è disponibile. Selezionalo qui sotto."
+
+msgid "Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo."
+msgstr "Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo."
+
+msgid "Ordine consegnato. Buon appetito!"
+msgstr "Ordine consegnato. Buon appetito!"
+
+msgid "articoli"
+msgstr "articoli"
+
+msgid "Ordine #"
+msgstr "Ordine #"
+
+msgid "Lingua"
+msgstr "Lingua"
+
+msgid "Menu EN"
+msgstr "Menu EN"
+
+msgid "Nome EN"
+msgstr "Nome EN"
+
+msgid "Descrizione EN"
+msgstr "Descrizione EN"
+
+msgid "Lascia vuoto per usare l’italiano"
+msgstr "Lascia vuoto per usare l’italiano"
+
+msgid "Nuovo"
+msgstr "Nuovo"
+
+msgid "In lavorazione"
+msgstr "In lavorazione"
+
+msgid "Pronto"
+msgstr "Pronto"
+
+msgid "Operazioni tavolo"
+msgstr "Operazioni tavolo"
+
+msgid "Operazioni"
+msgstr "Operazioni"
+
+msgid "Stato del tavolo"
+msgstr "Stato del tavolo"
+
+msgid "Ordini QR aperti"
+msgstr "Ordini QR aperti"
+
+msgid "Ordini QR chiusi"
+msgstr "Ordini QR chiusi"
+
+msgid "Sposta tavolo"
+msgstr "Sposta tavolo"
+
+msgid "Unisci tavolo"
+msgstr "Unisci tavolo"
+
+msgid "Nessun tavolo libero disponibile."
+msgstr "Nessun tavolo libero disponibile."
+
+msgid "Nessun altro tavolo occupato da unire."
+msgstr "Nessun altro tavolo occupato da unire."
+
+msgid "Storico del tavolo"
+msgstr "Storico del tavolo"
+
+msgid "Nessun ordine registrato per questo tavolo."
+msgstr "Nessun ordine registrato per questo tavolo."
+
+msgid "Pagamento tavolo"
+msgstr "Pagamento tavolo"
+
+msgid "Chiudi il conto"
+msgstr "Chiudi il conto"
+
+msgid "Articoli ordinati"
+msgstr "Articoli ordinati"
+
+msgid "Aggiungi articolo"
+msgstr "Aggiungi articolo"
+
+msgid "Cerca nel catalogo…"
+msgstr "Cerca nel catalogo…"
+
+msgid "Conto unico"
+msgstr "Conto unico"
+
+msgid "Dividi conto"
+msgstr "Dividi conto"
+
+msgid "Dividi per righe"
+msgstr "Dividi per righe"
+
+msgid "Totale"
+msgstr "Totale"
+
+msgid "Pagato"
+msgstr "Pagato"
+
+msgid "Residuo"
+msgstr "Residuo"
+
+msgid "Incasso"
+msgstr "Incasso"
+
+msgid "Strumenti di pagamento"
+msgstr "Strumenti di pagamento"
+
+msgid "Cliente"
+msgstr "Cliente"
+
+msgid "Sconti"
+msgstr "Sconti"
+
+msgid "Opzionale"
+msgstr "Opzionale"
+
+msgid "Registra incasso"
+msgstr "Registra incasso"
+
+msgid "Incasso esterno"
+msgstr "Incasso esterno"
+
+msgid "Lo scontrino fiscale viene emesso dall’RT del ristorante. Quick Order registra solo l’incasso per la gestione."
+msgstr "Lo scontrino fiscale viene emesso dall’RT del ristorante. Quick Order registra solo l’incasso per la gestione."
+
+msgid "Ci sono pagamenti parziali: incassa il residuo dalla scheda “Dividi conto”."
+msgstr "Ci sono pagamenti parziali: incassa il residuo dalla scheda “Dividi conto”."
+
+msgid "Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”."
+msgstr "Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”."
+
+msgid "Ci sono pagamenti parziali: completa il conto dalla sezione “Dividi conto”."
+msgstr "Ci sono pagamenti parziali: completa il conto dalla sezione “Dividi conto”."
+
+msgid "I conti virtuali restano disponibili nella scheda Dividi conto."
+msgstr "I conti virtuali restano disponibili nella scheda Dividi conto."
+
+msgid "Il conto è già completamente pagato."
+msgstr "Il conto è già completamente pagato."
+
+msgid "Il conto è già completamente pagato: non puoi aggiungere articoli."
+msgstr "Il conto è già completamente pagato: non puoi aggiungere articoli."
+
+msgid "Prodotto non acquistabile."
+msgstr "Prodotto non acquistabile."
+
+msgid "Prodotto esaurito."
+msgstr "Prodotto esaurito."
+
+msgid "Riga non trovata."
+msgstr "Riga non trovata."
+
+msgid "Riga non trovata: ricarica il pannello."
+msgstr "Riga non trovata: ricarica il pannello."
+
+msgid "L’ordine non appartiene a questo tavolo."
+msgstr "L’ordine non appartiene a questo tavolo."
+
+msgid "L’ordine non è più modificabile."
+msgstr "L’ordine non è più modificabile."
+
+msgid "Questa riga non è modificabile."
+msgstr "Questa riga non è modificabile."
+
+msgid "Il prezzo non può essere negativo."
+msgstr "Il prezzo non può essere negativo."
+
+msgid "Prezzo aggiornato."
+msgstr "Prezzo aggiornato."
+
+msgid "Articolo rimosso."
+msgstr "Articolo rimosso."
+
+msgid "Articolo aggiunto."
+msgstr "Articolo aggiunto."
+
+msgid "La modifica lascerebbe il conto sotto l’importo già incassato (%s)."
+msgstr "La modifica lascerebbe il conto sotto l’importo già incassato (%s)."
+
+msgid "Il conto “%1$s” resterebbe sotto l’importo già incassato (%2$s)."
+msgstr "Il conto “%1$s” resterebbe sotto l’importo già incassato (%2$s)."
+
+msgid "Prezzo riga “%1$s” modificato da %2$s a %3$s."
+msgstr "Prezzo riga “%1$s” modificato da %2$s a %3$s."
+
+msgid "Riga “%s” rimossa dal conto."
+msgstr "Riga “%s” rimossa dal conto."
+
+msgid "Aggiunto al conto: %1$s× %2$s (dal pannello pagamento)."
+msgstr "Aggiunto al conto: %1$s× %2$s (dal pannello pagamento)."
+
+msgid "Conto chiuso."
+msgstr "Conto chiuso."
+
+msgid "Pagamento registrato."
+msgstr "Pagamento registrato."
+
+msgid "Tavolo non valido."
+msgstr "Tavolo non valido."
+
+msgid "Accesso negato."
+msgstr "Accesso negato."
+
+msgid "Sessione scaduta. Ricarica la pagina."
+msgstr "Sessione scaduta. Ricarica la pagina."
+
+msgid "Prezzo riga \"%1$s\" modificato da %2$s a %3$s."
+msgstr "Prezzo riga \"%1$s\" modificato da %2$s a %3$s."
+
+msgid "Riga \"%s\" rimossa dal conto."
+msgstr "Riga \"%s\" rimossa dal conto."
+
+msgid "L'ordine non appartiene a questo tavolo."
+msgstr "L'ordine non appartiene a questo tavolo."
+
+msgid "L'ordine non è più modificabile."
+msgstr "L'ordine non è più modificabile."
+
+msgid "La modifica lascerebbe il conto sotto l'importo già incassato (%s)."
+msgstr "La modifica lascerebbe il conto sotto l'importo già incassato (%s)."
+
+msgid "Il conto \"%1$s\" resterebbe sotto l'importo già incassato (%2$s)."
+msgstr "Il conto \"%1$s\" resterebbe sotto l'importo già incassato (%2$s)."

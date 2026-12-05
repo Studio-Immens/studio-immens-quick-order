@@ -506,13 +506,11 @@ function SIQO_search_for_all(input){
 		var allDataPerRow = jQuery(row).find('.foname');
 		if (allDataPerRow.length > 0) {
 			var found = false;
-			allDataPerRow.each(function(ind, td) {
-				var regExp = new RegExp(searchVal, "i");
-				if (regExp.test(jQuery(td).text())) {
-					found = true;
-					return false;
-				}
-			});
+			var searchText = String( jQuery(row).attr('data-siqo-search') || allDataPerRow.text() || '' );
+			var regExp = new RegExp(searchVal, "i");
+			if (regExp.test(searchText)) {
+				found = true;
+			}
 			if(found === true && !siqo_row_has_selected_allergen(row)) {
 				jQuery(row).show();
 			}else {
@@ -1220,6 +1218,15 @@ console.log(foserialmap);
 }
 
 
+function siqo_menu_t( it, en ) {
+	return ( 'en' === String( window.SIQO_MENU_LANG || 'it' ) ) ? en : it;
+}
+
+jQuery( document ).on( 'click', '[data-siqo-lang]', function () {
+	var lang = String( jQuery(this).attr( 'data-siqo-lang' ) || 'it' );
+	document.cookie = 'siqo_menu_lang=' + encodeURIComponent( lang ) + ';path=/;max-age=31536000;SameSite=Lax';
+});
+
 function siqo_menu_track_order( orderId ) {
 	var tracker = document.getElementById( 'siqo-order-tracker' );
 	if ( ! tracker || ! orderId ) {
@@ -1266,10 +1273,12 @@ function siqo_menu_poll_status( orderId ) {
 			var symbol = jQuery( '#FO_woo_currency_sym' ).text() || '€';
 			var total = Number( data.total || 0 ).toFixed( 2 ) + symbol;
 
-			jQuery( '[data-siqo-tracker-id]' ).text( 'Ordine #' + data.order_id );
+			jQuery( '[data-siqo-tracker-id]' ).text( siqo_menu_t( 'Ordine #', 'Order #' ) + data.order_id );
 			var $stage = jQuery( '[data-siqo-tracker-stage]' );
-			$stage.text( data.stage_label || data.stage ).attr( 'data-stage', data.stage );
-			jQuery( '[data-siqo-tracker-meta]' ).text( data.items + ' articoli · ' + total );
+			var stageLabelsEn = { new: 'Waiting', in_progress: 'Preparing', ready: 'Ready', served: 'Served' };
+			var stageLabel = ( 'en' === String( window.SIQO_MENU_LANG || 'it' ) && stageLabelsEn[ data.stage ] ) ? stageLabelsEn[ data.stage ] : ( data.stage_label || data.stage );
+			$stage.text( stageLabel ).attr( 'data-stage', data.stage );
+			jQuery( '[data-siqo-tracker-meta]' ).text( data.items + ' ' + siqo_menu_t( 'articoli', 'items' ) + ' · ' + total );
 
 			var order = [ 'new', 'in_progress', 'ready', 'served' ];
 			var current = order.indexOf( data.stage );
@@ -1283,7 +1292,7 @@ function siqo_menu_poll_status( orderId ) {
 
 			if ( data.stage === 'served' ) {
 				window.clearInterval( window.siqoMenuTrackTimer );
-				jQuery( '.siqo-tracker-hint' ).text( 'Ordine consegnato. Buon appetito!' );
+				jQuery( '.siqo-tracker-hint' ).text( siqo_menu_t( 'Ordine consegnato. Buon appetito!', 'Order delivered. Enjoy your meal!' ) );
 			}
 		}
 	);

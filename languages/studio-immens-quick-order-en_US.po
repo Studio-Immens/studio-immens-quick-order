@@ -1901,3 +1901,282 @@ msgstr "Displays the order status in the table"
 msgid "visualizza sezioni della Tabella"
 msgstr "displays sections of the Table"
 
+
+msgid "Menù digitale"
+msgstr "Digital menu"
+
+msgid "Cosa desideri?"
+msgstr "What would you like?"
+
+msgid "Sfoglia il menù, aggiungi i piatti e invia l’ordine dal tuo tavolo."
+msgstr "Browse the menu, add dishes and send your order from your table."
+
+msgid "Cerca nel menù…"
+msgstr "Search the menu…"
+
+msgid "Preferiti"
+msgstr "Favourites"
+
+msgid "La tua selezione"
+msgstr "Your selection"
+
+msgid "Tocca un piatto per ingredienti e varianti."
+msgstr "Tap a dish for ingredients and options."
+
+msgid "Categorie"
+msgstr "Categories"
+
+msgid "Allergeni"
+msgstr "Allergens"
+
+msgid "Seleziona gli allergeni da escludere"
+msgstr "Select allergens to exclude"
+
+msgid "Mostra tutti"
+msgstr "Show all"
+
+msgid "Il tuo ordine"
+msgstr "Your order"
+
+msgid "In attesa"
+msgstr "Waiting"
+
+msgid "Lo stato si aggiorna automaticamente."
+msgstr "Status updates automatically."
+
+msgid "Ordine"
+msgstr "Order"
+
+msgid "Nessun piatto trovato. Prova con un altro termine."
+msgstr "No dishes found. Try another search."
+
+msgid "non attivo"
+msgstr "not active"
+
+msgid "Il tavolo richiesto non è disponibile. Selezionalo qui sotto."
+msgstr "The requested table is not available. Select it below."
+
+msgid "Questo tavolo non è ancora attivo. Chiama un operatore per farti aprire il tavolo."
+msgstr "This table is not active yet. Ask a member of staff to open it."
+
+msgid "Ordine consegnato. Buon appetito!"
+msgstr "Order delivered. Enjoy your meal!"
+
+msgid "articoli"
+msgstr "items"
+
+msgid "Ordine #"
+msgstr "Order #"
+
+msgid "Lingua"
+msgstr "Language"
+
+msgid "Menu EN"
+msgstr "Menu EN"
+
+msgid "Nome EN"
+msgstr "EN name"
+
+msgid "Descrizione EN"
+msgstr "EN description"
+
+msgid "Lascia vuoto per usare l’italiano"
+msgstr "Leave blank to use Italian"
+
+msgid "Nuovo"
+msgstr "New"
+
+msgid "In lavorazione"
+msgstr "Preparing"
+
+msgid "Pronto"
+msgstr "Ready"
+
+msgid "Operazioni tavolo"
+msgstr "Table actions"
+
+msgid "Operazioni"
+msgstr "Actions"
+
+msgid "Stato del tavolo"
+msgstr "Table status"
+
+msgid "Ordini QR aperti"
+msgstr "QR ordering open"
+
+msgid "Ordini QR chiusi"
+msgstr "QR ordering closed"
+
+msgid "Sposta tavolo"
+msgstr "Move table"
+
+msgid "Unisci tavolo"
+msgstr "Merge table"
+
+msgid "Nessun tavolo libero disponibile."
+msgstr "No free table available."
+
+msgid "Nessun altro tavolo occupato da unire."
+msgstr "No other occupied table to merge."
+
+msgid "Storico del tavolo"
+msgstr "Table history"
+
+msgid "Nessun ordine registrato per questo tavolo."
+msgstr "No orders recorded for this table."
+
+msgid "Pagamento tavolo"
+msgstr "Table payment"
+
+msgid "Chiudi il conto"
+msgstr "Close the bill"
+
+msgid "Articoli ordinati"
+msgstr "Ordered items"
+
+msgid "Aggiungi articolo"
+msgstr "Add item"
+
+msgid "Cerca nel catalogo…"
+msgstr "Search the catalog…"
+
+msgid "Conto unico"
+msgstr "Single bill"
+
+msgid "Dividi conto"
+msgstr "Split bill"
+
+msgid "Dividi per righe"
+msgstr "Split by items"
+
+msgid "Totale"
+msgstr "Total"
+
+msgid "Pagato"
+msgstr "Paid"
+
+msgid "Residuo"
+msgstr "Remaining"
+
+msgid "Incasso"
+msgstr "Payment"
+
+msgid "Strumenti di pagamento"
+msgstr "Payment methods"
+
+msgid "Cliente"
+msgstr "Customer"
+
+msgid "Sconti"
+msgstr "Discounts"
+
+msgid "Opzionale"
+msgstr "Optional"
+
+msgid "Registra incasso"
+msgstr "Record payment"
+
+msgid "Incasso esterno"
+msgstr "External payment"
+
+msgid "Lo scontrino fiscale viene emesso dall’RT del ristorante. Quick Order registra solo l’incasso per la gestione."
+msgstr "The fiscal receipt is issued by the restaurant RT. Quick Order only records the payment for management."
+
+msgid "Ci sono pagamenti parziali: incassa il residuo dalla scheda “Dividi conto”."
+msgstr "There are partial payments: collect the balance from the “Split bill” tab."
+
+msgid "Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”."
+msgstr "Partial payments recorded: collect the balance from the “Split bill” tab."
+
+msgid "Ci sono pagamenti parziali: completa il conto dalla sezione “Dividi conto”."
+msgstr "There are partial payments: complete the bill from the “Split bill” section."
+
+msgid "I conti virtuali restano disponibili nella scheda Dividi conto."
+msgstr "Virtual bills remain available in the Split bill tab."
+
+msgid "Il conto è già completamente pagato."
+msgstr "The bill is already fully paid."
+
+msgid "Il conto è già completamente pagato: non puoi aggiungere articoli."
+msgstr "The bill is already fully paid: you cannot add items."
+
+msgid "Prodotto non acquistabile."
+msgstr "Product not purchasable."
+
+msgid "Prodotto esaurito."
+msgstr "Product out of stock."
+
+msgid "Riga non trovata."
+msgstr "Item not found."
+
+msgid "Riga non trovata: ricarica il pannello."
+msgstr "Item not found: reload the panel."
+
+msgid "L’ordine non appartiene a questo tavolo."
+msgstr "The order does not belong to this table."
+
+msgid "L’ordine non è più modificabile."
+msgstr "The order can no longer be edited."
+
+msgid "Questa riga non è modificabile."
+msgstr "This item cannot be edited."
+
+msgid "Il prezzo non può essere negativo."
+msgstr "The price cannot be negative."
+
+msgid "Prezzo aggiornato."
+msgstr "Price updated."
+
+msgid "Articolo rimosso."
+msgstr "Item removed."
+
+msgid "Articolo aggiunto."
+msgstr "Item added."
+
+msgid "La modifica lascerebbe il conto sotto l’importo già incassato (%s)."
+msgstr "The change would leave the bill below the amount already collected (%s)."
+
+msgid "Il conto “%1$s” resterebbe sotto l’importo già incassato (%2$s)."
+msgstr "The bill “%1$s” would remain below the amount already collected (%2$s)."
+
+msgid "Prezzo riga “%1$s” modificato da %2$s a %3$s."
+msgstr "Item “%1$s” price changed from %2$s to %3$s."
+
+msgid "Riga “%s” rimossa dal conto."
+msgstr "Item “%s” removed from the bill."
+
+msgid "Aggiunto al conto: %1$s× %2$s (dal pannello pagamento)."
+msgstr "Added to the bill: %1$s× %2$s (from the payment panel)."
+
+msgid "Conto chiuso."
+msgstr "Bill closed."
+
+msgid "Pagamento registrato."
+msgstr "Payment recorded."
+
+msgid "Tavolo non valido."
+msgstr "Invalid table."
+
+msgid "Accesso negato."
+msgstr "Access denied."
+
+msgid "Sessione scaduta. Ricarica la pagina."
+msgstr "Session expired. Reload the page."
+
+msgid "Prezzo riga \"%1$s\" modificato da %2$s a %3$s."
+msgstr "Item “%1$s” price changed from %2$s to %3$s."
+
+msgid "Riga \"%s\" rimossa dal conto."
+msgstr "Item “%s” removed from the bill."
+
+msgid "L'ordine non appartiene a questo tavolo."
+msgstr "The order does not belong to this table."
+
+msgid "L'ordine non è più modificabile."
+msgstr "The order can no longer be edited."
+
+msgid "La modifica lascerebbe il conto sotto l'importo già incassato (%s)."
+msgstr "The change would leave the bill below the amount already collected (%s)."
+
+msgid "Il conto \"%1$s\" resterebbe sotto l'importo già incassato (%2$s)."
+msgstr "The bill “%1$s” would remain below the amount already collected (%2$s)."
