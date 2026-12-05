@@ -42,6 +42,11 @@ jobs:
       - name: WordPress Plugin Deploy
         uses: 10up/action-wordpress-plugin-deploy@stable
         env:
+          # L'azione ricava la versione da `GITHUB_REF`, che qui vale
+          # `refs/heads/main`: senza questa riga proverebbe a pubblicare
+          # `tags/heads/main` e fallirebbe. Con VERSION esplicito pubblica la
+          # versione dichiarata dall'header del plugin.
+          VERSION: ${{ steps.version.outputs.VERSION }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: studio-immens-quick-order

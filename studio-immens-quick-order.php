@@ -35,10 +35,13 @@ if ( ! defined( 'WPINC' ) ) {
  *
  * Al cambio di `Version:` il workflow `.github/workflows/release.yml` costruisce
  * la release GitHub; `.github/workflows/deploy-on-release.yml`, agganciato con
- * `workflow_run`, pubblica la stessa versione su WordPress.org. Il motivo di
- * due workflow invece di uno: un tag creato da Actions non sveglia i workflow
- * che ascoltano i tag, e un job di deploy nello stesso workflow falliva in modo
- * opaco. `deploy-worg.yml` resta come fallback manuale.
+ * `workflow_run`, pubblica la stessa versione su WordPress.org.
+ *
+ * Due workflow invece di uno per due motivi misurati: un tag creato da Actions
+ * non sveglia i workflow che ascoltano i tag, e l'azione di deploy ricava la
+ * versione da `GITHUB_REF` — che su un push di branch non e' un tag. Per questo
+ * il deploy passa `VERSION` esplicitamente. `deploy-worg.yml` resta come
+ * fallback manuale.
  */
 
 /**
