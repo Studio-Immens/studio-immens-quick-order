@@ -339,11 +339,22 @@
             return;
         }
 
+        /*
+         * La colonna nascosta da `siqo-story-empty` nasconde anche i figli:
+         * `offsetParent` vale null per tutti, il conteggio resta 0 e la classe
+         * non viene mai tolta. La colonna spariva per sempre, con lo storico
+         * dentro. Quando la colonna e' marcata vuota si misura quindi il
+         * `display` del singolo elemento, che non dipende dall'antenato.
+         */
+        var columnHidden = $story.hasClass('siqo-story-empty');
         var visible = 0;
+
         $story.find('.fo_story').each(function () {
-            /* offsetParent è più economico di jQuery.css('display') e non
-               forza un ricalcolo per ogni elemento. */
-            if (this.offsetParent !== null && text($(this).text()) !== '') {
+            var shown = columnHidden
+                ? ( window.getComputedStyle(this).display !== 'none' )
+                : ( this.offsetParent !== null );
+
+            if (shown && text($(this).text()) !== '') {
                 visible++;
             }
         });
