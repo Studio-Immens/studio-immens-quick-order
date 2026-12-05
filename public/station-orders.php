@@ -909,8 +909,9 @@ function siqo_table_payment_add_ajax() {
 	$amount   = isset( $_POST['amount'] ) ? sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : '';
 	$method   = isset( $_POST['method'] ) ? sanitize_key( wp_unslash( $_POST['method'] ) ) : '';
 	$note     = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
+	$check_id = isset( $_POST['check_id'] ) ? absint( wp_unslash( $_POST['check_id'] ) ) : 0;
 
-	$result = SIQO_Table_Billing::add_payment( $table_id, $amount, $method, $note );
+	$result = SIQO_Table_Billing::add_payment( $table_id, $amount, $method, $note, $check_id );
 	if ( is_wp_error( $result ) ) {
 		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
 	}
@@ -918,6 +919,38 @@ function siqo_table_payment_add_ajax() {
 	wp_send_json_success(
 		array(
 			'message' => $result['closed'] ? __( 'Conto chiuso.', 'studio-immens-quick-order' ) : __( 'Pagamento registrato.', 'studio-immens-quick-order' ),
+			'state'   => $result,
+		)
+	);
+}
+
+add_action( 'wp_ajax_siqo_table_split_items', 'siqo_table_split_items_ajax' );
+function siqo_table_split_items_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$label    = isset( $_POST['label'] ) ? sanitize_text_field( wp_unslash( $_POST['label'] ) ) : '';
+	$check_id = isset( $_POST['check_id'] ) ? absint( wp_unslash( $_POST['check_id'] ) ) : 0;
+	$item_ids = isset( $_POST['item_ids'] ) ? wp_unslash( $_POST['item_ids'] ) : array();
+
+	if ( is_string( $item_ids ) ) {
+		$decoded  = json_decode( $item_ids, true );
+		$item_ids = is_array( $decoded ) ? $decoded : array();
+	}
+
+	$result = SIQO_Table_Billing::assign_items( $table_id, $item_ids, $label, $check_id );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success(
+		array(
+			'message' => __( 'Conto creato.', 'studio-immens-quick-order' ),
 			'state'   => $result,
 		)
 	);

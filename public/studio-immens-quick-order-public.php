@@ -5952,6 +5952,9 @@ JS
 					<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-remaining>—</strong></span>
 				</div>
 				<div class="siqo-table-move-row">
+					<select data-siqo-split-check aria-label="<?php esc_attr_e( 'Conto da incassare', 'studio-immens-quick-order' ); ?>">
+						<option value="0"><?php esc_html_e( 'Tutto il conto', 'studio-immens-quick-order' ); ?></option>
+					</select>
 					<input type="text" data-siqo-split-amount inputmode="decimal" autocomplete="off" placeholder="<?php esc_attr_e( 'Importo', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Importo da incassare', 'studio-immens-quick-order' ); ?>">
 					<select data-siqo-split-method aria-label="<?php esc_attr_e( 'Strumento di pagamento', 'studio-immens-quick-order' ); ?>">
 						<?php foreach ( ( function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array() ) as $siqo_split_code => $siqo_split_label ) : ?>
@@ -5962,6 +5965,15 @@ JS
 				</div>
 				<p class="fo_pay_hint" data-siqo-split-status></p>
 				<ul class="siqo-split-list" data-siqo-split-list></ul>
+				<details class="siqo-split-assign">
+					<summary><?php esc_html_e( 'Dividi per righe', 'studio-immens-quick-order' ); ?></summary>
+					<div class="siqo-split-items" data-siqo-split-items></div>
+					<div class="siqo-table-move-row">
+						<input type="text" data-siqo-split-label autocomplete="off" placeholder="<?php esc_attr_e( 'Nome conto (es. Marco)', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome del nuovo conto', 'studio-immens-quick-order' ); ?>">
+						<button type="button" class="fo_button_fix" data-siqo-split-assign><?php esc_html_e( 'Crea conto', 'studio-immens-quick-order' ); ?></button>
+					</div>
+					<p class="fo_pay_hint" data-siqo-split-assign-status></p>
+				</details>
 			</details>
 		<?php endif; ?>
 

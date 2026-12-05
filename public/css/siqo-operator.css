@@ -5690,3 +5690,73 @@ body.siqo-story-open {
     color: #6f6258;
     font-weight: 700;
 }
+
+/* ---------- dividi per righe ---------- */
+.siqo-table-move-row {
+    flex-wrap: wrap;
+}
+
+.siqo-table-move-row [data-siqo-split-check] {
+    flex: 0 1 160px;
+}
+
+.siqo-split-items {
+    display: grid;
+    gap: 3px;
+    max-height: 220px;
+    overflow: auto;
+    margin-top: 8px;
+}
+
+.siqo-split-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #eee4d8;
+    font-size: 12px;
+    color: #3d332c;
+}
+
+.siqo-split-item:last-child {
+    border-bottom: 0;
+}
+
+.siqo-split-item label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.siqo-split-item input[type="checkbox"] {
+    accent-color: #a6462f;
+    flex: 0 0 auto;
+}
+
+.siqo-split-item .siqo-split-item-check {
+    flex: 0 0 auto;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8a7a6b;
+}
+
+.siqo-split-item .siqo-split-item-total {
+    flex: 0 0 auto;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.siqo-split-assign {
+    margin-top: 10px;
+}
+
+.siqo-split-assign summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    color: #3d332c;
+}

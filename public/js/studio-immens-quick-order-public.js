@@ -4328,6 +4328,27 @@ function siqo_split_money(value) {
     return number.toFixed(2).replace('.', ',') + ' ' + symbol;
 }
 
+function siqo_split_check_label(state, checkId) {
+    var id = Number(checkId || 0);
+    if (!id) {
+        return 'Tutto il conto';
+    }
+    var checks = state && state.checks ? state.checks : [];
+    for (var i = 0; i < checks.length; i += 1) {
+        if (Number(checks[i].id) === id) {
+            return checks[i].label;
+        }
+    }
+    return 'Conto ' + id;
+}
+
+function siqo_split_fill_amount(amountEl, check) {
+    if (!amountEl || !check || Number(check.remaining) <= 0) {
+        return;
+    }
+    amountEl.value = Number(check.remaining).toFixed(2).replace('.', ',');
+}
+
 function siqo_split_render(block, state) {
     if (!block || !state) {
         return;
@@ -4338,11 +4359,98 @@ function siqo_split_render(block, state) {
     var listEl = block.querySelector('[data-siqo-split-list]');
     var amountEl = block.querySelector('[data-siqo-split-amount]');
     var methodEl = block.querySelector('[data-siqo-split-method]');
+    var checkEl = block.querySelector('[data-siqo-split-check]');
+    var itemsEl = block.querySelector('[data-siqo-split-items]');
     var button = block.querySelector('[data-siqo-split-submit]');
+    var assignButton = block.querySelector('[data-siqo-split-assign]');
+    var closed = !!state.closed;
+    var checks = state.checks || [];
 
     if (totalEl) { totalEl.textContent = siqo_split_money(state.total); }
     if (paidEl) { paidEl.textContent = siqo_split_money(state.paid); }
     if (remainingEl) { remainingEl.textContent = siqo_split_money(state.remaining); }
+
+    if (checkEl) {
+        var previous = checkEl.value;
+        checkEl.innerHTML = '<option value="0">Tutto il conto</option>';
+        var firstOpen = null;
+        checks.forEach(function (check) {
+            var option = document.createElement('option');
+            option.value = check.id;
+            option.textContent = check.label + ' · ' + siqo_split_money(check.remaining);
+            option.disabled = Number(check.remaining) <= 0;
+            checkEl.appendChild(option);
+            if (!firstOpen && Number(check.remaining) > 0) {
+                firstOpen = check;
+            }
+        });
+        if (previous && checkEl.querySelector('option[value="' + previous + '"]')) {
+            checkEl.value = previous;
+        } else if (firstOpen) {
+            checkEl.value = firstOpen.id;
+        } else {
+            checkEl.value = '0';
+        }
+        checkEl.disabled = closed;
+        checkEl.onchange = function () {
+            var selected = null;
+            checks.forEach(function (check) {
+                if (Number(check.id) === Number(checkEl.value)) {
+                    selected = check;
+                }
+            });
+            siqo_split_fill_amount(amountEl, selected);
+        };
+        if (amountEl && !amountEl.value) {
+            var current = null;
+            checks.forEach(function (check) {
+                if (Number(check.id) === Number(checkEl.value)) {
+                    current = check;
+                }
+            });
+            siqo_split_fill_amount(amountEl, current);
+        }
+    }
+
+    if (itemsEl) {
+        itemsEl.innerHTML = '';
+        var rendered = 0;
+        checks.forEach(function (check) {
+            (check.items || []).forEach(function (item) {
+                rendered += 1;
+                var row = document.createElement('div');
+                row.className = 'siqo-split-item';
+
+                var label = document.createElement('label');
+                if (item.kind === 'product') {
+                    var checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.setAttribute('data-siqo-item-id', item.item_id);
+                    checkbox.disabled = closed;
+                    label.appendChild(checkbox);
+                }
+                var text = document.createElement('span');
+                text.textContent = (item.qty > 1 ? item.qty + '× ' : '') + item.name;
+                label.appendChild(text);
+                row.appendChild(label);
+
+                var badge = document.createElement('span');
+                badge.className = 'siqo-split-item-check';
+                badge.textContent = check.label;
+                row.appendChild(badge);
+
+                var total = document.createElement('span');
+                total.className = 'siqo-split-item-total';
+                total.textContent = siqo_split_money(item.total);
+                row.appendChild(total);
+
+                itemsEl.appendChild(row);
+            });
+        });
+        if (!rendered) {
+            itemsEl.innerHTML = '<p class="fo_pay_hint">Nessuna riga da dividere.</p>';
+        }
+    }
 
     if (listEl) {
         listEl.innerHTML = '';
@@ -4351,8 +4459,9 @@ function siqo_split_render(block, state) {
             var left = document.createElement('span');
             var method = document.createElement('span');
             method.className = 'siqo-split-method';
-            method.textContent = payment.label || payment.method || '';
+            method.textContent = siqo_split_check_label(state, payment.check_id);
             left.appendChild(method);
+            left.appendChild(document.createTextNode(' · ' + (payment.label || payment.method || '')));
             if (payment.user) {
                 left.appendChild(document.createTextNode(' · ' + payment.user));
             }
@@ -4364,10 +4473,10 @@ function siqo_split_render(block, state) {
         });
     }
 
-    var closed = !!state.closed;
     if (amountEl) { amountEl.disabled = closed; }
     if (methodEl) { methodEl.disabled = closed; }
     if (button) { button.disabled = closed; }
+    if (assignButton) { assignButton.disabled = closed; }
 }
 
 function siqo_split_refresh(block) {
@@ -4401,12 +4510,32 @@ function siqo_split_refresh(block) {
     });
 }
 
+function siqo_split_refresh_when_ready(block, attempts) {
+    if (!block) {
+        return;
+    }
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    if (tableInput && tableInput.value) {
+        siqo_split_refresh(block);
+        return;
+    }
+    if (attempts > 0) {
+        window.setTimeout(function () {
+            siqo_split_refresh_when_ready(block, attempts - 1);
+        }, 150);
+    }
+}
+
 document.addEventListener('click', function (event) {
     var card = event.target.closest('[fo_tableid]');
     if (card) {
-        window.setTimeout(function () {
-            siqo_split_refresh(document.querySelector('[data-siqo-table-split]'));
-        }, 120);
+        siqo_split_refresh_when_ready(document.querySelector('[data-siqo-table-split]'), 12);
+        return;
+    }
+
+    var summary = event.target.closest('[data-siqo-table-split] > summary');
+    if (summary) {
+        siqo_split_refresh_when_ready(summary.parentElement, 12);
         return;
     }
 
@@ -4418,6 +4547,7 @@ document.addEventListener('click', function (event) {
     var block = button.closest('[data-siqo-table-split]');
     var amountEl = block ? block.querySelector('[data-siqo-split-amount]') : null;
     var methodEl = block ? block.querySelector('[data-siqo-split-method]') : null;
+    var checkEl = block ? block.querySelector('[data-siqo-split-check]') : null;
     var statusEl = block ? block.querySelector('[data-siqo-split-status]') : null;
     var tableInput = document.querySelector('input[name="table_ID"]');
     var tableId = tableInput ? tableInput.value : '';
@@ -4448,7 +4578,8 @@ document.addEventListener('click', function (event) {
             nonce: block.getAttribute('data-nonce') || '',
             table_id: tableId,
             amount: amount,
-            method: methodEl.value
+            method: methodEl.value,
+            check_id: checkEl ? checkEl.value : 0
         },
         success: function (response) {
             if (!response || !response.success || !response.data) {
@@ -4473,6 +4604,74 @@ document.addEventListener('click', function (event) {
         },
         error: function (xhr) {
             button.disabled = false;
+            if (statusEl) {
+                var data = xhr && xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : null;
+                statusEl.textContent = data && data.message ? data.message : 'Errore di comunicazione.';
+            }
+        }
+    });
+});
+
+/* ---------- dividi per righe: crea conto ---------- */
+document.addEventListener('click', function (event) {
+    var assign = event.target.closest('[data-siqo-split-assign]');
+    if (!assign) {
+        return;
+    }
+
+    var block = assign.closest('[data-siqo-table-split]');
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    var tableId = tableInput ? tableInput.value : '';
+    var labelEl = block ? block.querySelector('[data-siqo-split-label]') : null;
+    var statusEl = block ? block.querySelector('[data-siqo-split-assign-status]') : null;
+    var checked = block ? block.querySelectorAll('[data-siqo-item-id]:checked') : [];
+    var ids = [];
+
+    Array.prototype.forEach.call(checked, function (checkbox) {
+        ids.push(checkbox.getAttribute('data-siqo-item-id'));
+    });
+
+    if (!block || !tableId) {
+        return;
+    }
+    if (!ids.length) {
+        if (statusEl) { statusEl.textContent = 'Seleziona almeno una riga.'; }
+        return;
+    }
+
+    var vars = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
+
+    assign.disabled = true;
+    if (statusEl) { statusEl.textContent = 'Creazione conto…'; }
+
+    jQuery.ajax({
+        type: 'POST',
+        url: ajaxUrl,
+        dataType: 'json',
+        data: {
+            action: 'siqo_table_split_items',
+            nonce: block.getAttribute('data-nonce') || '',
+            table_id: tableId,
+            item_ids: JSON.stringify(ids),
+            label: labelEl ? labelEl.value : ''
+        },
+        success: function (response) {
+            if (!response || !response.success || !response.data || !response.data.state) {
+                assign.disabled = false;
+                if (statusEl) {
+                    statusEl.textContent = response && response.data && response.data.message ? response.data.message : 'Errore di comunicazione.';
+                }
+                return;
+            }
+            siqo_split_render(block, response.data.state);
+            assign.disabled = false;
+            if (labelEl) { labelEl.value = ''; }
+            if (statusEl) { statusEl.textContent = 'Conto creato.'; }
+        },
+        error: function (xhr) {
+            assign.disabled = false;
             if (statusEl) {
                 var data = xhr && xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : null;
                 statusEl.textContent = data && data.message ? data.message : 'Errore di comunicazione.';
