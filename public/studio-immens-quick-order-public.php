@@ -3409,11 +3409,44 @@ function SIQO_get_products_macro_for_loop( $args = array() ){
 function siqo_save_order_quick_options( $order, $prefix, $item ) {
 	$applied = array();
 
-	if ( ! isset( $item['Options'] ) || ! is_array( $item['Options'] ) ) {
+	/*
+	 * Le opzioni rapide possono arrivare in tre forme, tutte prodotte dal
+	 * markup di questo plugin:
+	 *
+	 *  1. `Options[<id>] = "slug1,slug2"`          (hidden della riga)
+	 *  2. `Options[<id>] = [ "slug1", "slug2" ]`   (checkbox con nome `[]`)
+	 *  3. `Options[<id>] = [ "slug" => "Nome" ]`   (stessa forma delle varianti)
+	 *
+	 * Il percorso operatore (Ordini Reparti / conto del tavolo) costruisce le
+	 * righe da `foserialmap`, dove i checkbox possono restare fuori dalla riga:
+	 * in quel caso si legge `$_POST['Options']`, ma **solo** per i prodotti
+	 * presenti in questa riga, altrimenti le stesse opzioni finirebbero su ogni
+	 * riga dello stesso prodotto.
+	 */
+	$source = array();
+	if ( isset( $item['Options'] ) && is_array( $item['Options'] ) ) {
+		$source = $item['Options'];
+	}
+
+	if ( empty( $source ) && isset( $_POST['Options'] ) && is_array( $_POST['Options'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Il chiamante ha gia' verificato il nonce; i valori sono sanificati nel ciclo.
+		$posted = wp_unslash( $_POST['Options'] );
+
+		$row_ids = array();
+		if ( isset( $item['id'] ) && is_array( $item['id'] ) ) {
+			$row_ids = array_map( 'absint', array_keys( $item['id'] ) );
+		}
+
+		if ( ! empty( $row_ids ) ) {
+			$source = array_intersect_key( $posted, array_flip( $row_ids ) );
+		}
+	}
+
+	if ( empty( $source ) ) {
 		return $applied;
 	}
 
-	foreach ( $item['Options'] as $product_id => $slugs ) {
+	foreach ( $source as $product_id => $slugs ) {
 		$product_id = absint( $product_id );
 		if ( ! $product_id ) {
 			continue;
@@ -3423,8 +3456,17 @@ function siqo_save_order_quick_options( $order, $prefix, $item ) {
 			$slugs = explode( ',', (string) $slugs );
 		}
 
+		/* Forma 3: chiave = slug, valore = nome. Forma 2: valore = slug. */
+		$flat = array();
+		foreach ( $slugs as $key => $value ) {
+			if ( is_array( $value ) ) {
+				continue;
+			}
+			$flat[] = ( is_string( $key ) && ! ctype_digit( $key ) ) ? $key : $value;
+		}
+
 		$names = array();
-		foreach ( $slugs as $slug ) {
+		foreach ( $flat as $slug ) {
 			$slug = sanitize_title( (string) $slug );
 			if ( '' === $slug ) {
 				continue;
@@ -4507,6 +4549,17 @@ if (isset($_POST['foserialmap'])) {
 					$info_string['siqo_temperatures'][$temp_key] = $temp_val;
 					$order->update_meta_data( '{'.substr($pos,1).'}prod-'.$temp_key.'_temperature-'.$temp_key, $temp_key.' | '.$temp_val );
 				}
+			}
+			/*
+			 * Opzioni rapide anche dal conto del tavolo.
+			 *
+			 * Questo percorso costruisce le righe da `foserialmap`, non da
+			 * `foindex`, e la chiamata al salvataggio mancava: le opzioni si
+			 * vedevano a schermo, ma non finivano mai ne' in comanda ne' sul
+			 * documento. Solo il percorso cliente le salvava.
+			 */
+			foreach ( siqo_save_order_quick_options( $order, substr( $pos, 1 ), $item ) as $opt_pid => $opt_names ) {
+				$info_string['Options'][ $opt_pid ] = $opt_names;
 			}
 			if (isset($item['searched'])) {
 				$info_string['searched'] = sanitize_text_field( array_values( $item['searched'] )[0] );
