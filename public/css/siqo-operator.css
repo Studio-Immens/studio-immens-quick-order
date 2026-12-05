@@ -5647,3 +5647,46 @@ body.siqo-story-open {
     min-height: 16px;
     margin: 7px 0 0;
 }
+
+/* ---------- dividi conto ---------- */
+.siqo-split-state {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #3d332c;
+}
+
+.siqo-split-state strong {
+    color: #a6462f;
+    font-variant-numeric: tabular-nums;
+}
+
+.siqo-split-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 3px;
+    font-size: 12px;
+    color: #3d332c;
+}
+
+.siqo-split-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #eee4d8;
+}
+
+.siqo-split-list li:last-child {
+    border-bottom: 0;
+}
+
+.siqo-split-list .siqo-split-method {
+    color: #6f6258;
+    font-weight: 700;
+}

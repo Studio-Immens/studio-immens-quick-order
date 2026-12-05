@@ -90,6 +90,10 @@ class SIQO_Table_Ops {
 			SIQO_update_meta( 'status_table_' . $target_id, 1, 'table_status' );
 		}
 
+		if ( class_exists( 'SIQO_Table_Billing' ) ) {
+			SIQO_Table_Billing::move_payments( $source_id, $target_id );
+		}
+
 		delete_post_meta( $target_id, '_siqo_merged_into' );
 
 		/**
@@ -226,6 +230,10 @@ class SIQO_Table_Ops {
 		update_post_meta( $source_id, '_siqo_merged_into', $target_id );
 		update_post_meta( $source_id, '_siqo_merged_at', current_time( 'mysql' ) );
 		delete_post_meta( $target_id, '_siqo_merged_into' );
+
+		if ( class_exists( 'SIQO_Table_Billing' ) ) {
+			SIQO_Table_Billing::move_payments( $source_id, $target_id );
+		}
 
 		/**
 		 * Tavoli uniti.

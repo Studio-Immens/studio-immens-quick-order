@@ -4319,3 +4319,164 @@ document.addEventListener('click', function (event) {
         }
     }, 80);
 });
+
+/* ---------- dividi conto / pagamenti parziali ---------- */
+function siqo_split_money(value) {
+    var symbolEl = document.getElementById('FO_woo_currency_sym');
+    var symbol = symbolEl ? symbolEl.textContent.trim() : '€';
+    var number = Number(value || 0);
+    return number.toFixed(2).replace('.', ',') + ' ' + symbol;
+}
+
+function siqo_split_render(block, state) {
+    if (!block || !state) {
+        return;
+    }
+    var totalEl = block.querySelector('[data-siqo-split-total]');
+    var paidEl = block.querySelector('[data-siqo-split-paid]');
+    var remainingEl = block.querySelector('[data-siqo-split-remaining]');
+    var listEl = block.querySelector('[data-siqo-split-list]');
+    var amountEl = block.querySelector('[data-siqo-split-amount]');
+    var methodEl = block.querySelector('[data-siqo-split-method]');
+    var button = block.querySelector('[data-siqo-split-submit]');
+
+    if (totalEl) { totalEl.textContent = siqo_split_money(state.total); }
+    if (paidEl) { paidEl.textContent = siqo_split_money(state.paid); }
+    if (remainingEl) { remainingEl.textContent = siqo_split_money(state.remaining); }
+
+    if (listEl) {
+        listEl.innerHTML = '';
+        (state.payments || []).forEach(function (payment) {
+            var li = document.createElement('li');
+            var left = document.createElement('span');
+            var method = document.createElement('span');
+            method.className = 'siqo-split-method';
+            method.textContent = payment.label || payment.method || '';
+            left.appendChild(method);
+            if (payment.user) {
+                left.appendChild(document.createTextNode(' · ' + payment.user));
+            }
+            var right = document.createElement('strong');
+            right.textContent = siqo_split_money(payment.amount);
+            li.appendChild(left);
+            li.appendChild(right);
+            listEl.appendChild(li);
+        });
+    }
+
+    var closed = !!state.closed;
+    if (amountEl) { amountEl.disabled = closed; }
+    if (methodEl) { methodEl.disabled = closed; }
+    if (button) { button.disabled = closed; }
+}
+
+function siqo_split_refresh(block) {
+    if (!block) {
+        return;
+    }
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    var tableId = tableInput ? tableInput.value : '';
+    if (!tableId) {
+        return;
+    }
+
+    var vars = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
+
+    jQuery.ajax({
+        type: 'POST',
+        url: ajaxUrl,
+        dataType: 'json',
+        data: {
+            action: 'siqo_table_payment_state',
+            nonce: block.getAttribute('data-nonce') || '',
+            table_id: tableId
+        },
+        success: function (response) {
+            if (response && response.success && response.data) {
+                siqo_split_render(block, response.data);
+            }
+        }
+    });
+}
+
+document.addEventListener('click', function (event) {
+    var card = event.target.closest('[fo_tableid]');
+    if (card) {
+        window.setTimeout(function () {
+            siqo_split_refresh(document.querySelector('[data-siqo-table-split]'));
+        }, 120);
+        return;
+    }
+
+    var button = event.target.closest('[data-siqo-split-submit]');
+    if (!button) {
+        return;
+    }
+
+    var block = button.closest('[data-siqo-table-split]');
+    var amountEl = block ? block.querySelector('[data-siqo-split-amount]') : null;
+    var methodEl = block ? block.querySelector('[data-siqo-split-method]') : null;
+    var statusEl = block ? block.querySelector('[data-siqo-split-status]') : null;
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    var tableId = tableInput ? tableInput.value : '';
+
+    if (!block || !amountEl || !methodEl || !tableId) {
+        return;
+    }
+
+    var amount = amountEl.value.replace(',', '.').trim();
+    if (!amount || isNaN(Number(amount)) || Number(amount) <= 0) {
+        if (statusEl) { statusEl.textContent = 'Inserisci un importo valido.'; }
+        return;
+    }
+
+    var vars = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
+
+    button.disabled = true;
+    if (statusEl) { statusEl.textContent = 'Registrazione…'; }
+
+    jQuery.ajax({
+        type: 'POST',
+        url: ajaxUrl,
+        dataType: 'json',
+        data: {
+            action: 'siqo_table_payment_add',
+            nonce: block.getAttribute('data-nonce') || '',
+            table_id: tableId,
+            amount: amount,
+            method: methodEl.value
+        },
+        success: function (response) {
+            if (!response || !response.success || !response.data) {
+                button.disabled = false;
+                if (statusEl) {
+                    statusEl.textContent = response && response.data && response.data.message ? response.data.message : 'Errore di comunicazione.';
+                }
+                return;
+            }
+            var state = response.data.state;
+            if (state) {
+                siqo_split_render(block, state);
+            }
+            amountEl.value = '';
+            if (state && state.closed) {
+                if (statusEl) { statusEl.textContent = 'Conto chiuso. Ricarico…'; }
+                window.setTimeout(function () { window.location.reload(); }, 700);
+            } else {
+                button.disabled = false;
+                if (statusEl) { statusEl.textContent = 'Pagamento registrato.'; }
+            }
+        },
+        error: function (xhr) {
+            button.disabled = false;
+            if (statusEl) {
+                var data = xhr && xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : null;
+                statusEl.textContent = data && data.message ? data.message : 'Errore di comunicazione.';
+            }
+        }
+    });
+});

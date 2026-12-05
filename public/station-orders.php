@@ -16,6 +16,12 @@ if ( file_exists( $siqo_table_ops_file ) ) {
 }
 unset( $siqo_table_ops_file );
 
+$siqo_table_billing_file = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-table-billing.php';
+if ( file_exists( $siqo_table_billing_file ) ) {
+	require_once $siqo_table_billing_file;
+}
+unset( $siqo_table_billing_file );
+
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Station orders read custom order meta tables.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only station filter.
 
@@ -869,6 +875,50 @@ function siqo_table_merge_ajax() {
 			'message'   => __( 'Tavoli uniti.', 'studio-immens-quick-order' ),
 			'source_id' => $source_id,
 			'target_id' => $target_id,
+		)
+	);
+}
+
+add_action( 'wp_ajax_siqo_table_payment_state', 'siqo_table_payment_state_ajax' );
+function siqo_table_payment_state_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	if ( ! $table_id ) {
+		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	wp_send_json_success( SIQO_Table_Billing::state( $table_id ) );
+}
+
+add_action( 'wp_ajax_siqo_table_payment_add', 'siqo_table_payment_add_ajax' );
+function siqo_table_payment_add_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$amount   = isset( $_POST['amount'] ) ? sanitize_text_field( wp_unslash( $_POST['amount'] ) ) : '';
+	$method   = isset( $_POST['method'] ) ? sanitize_key( wp_unslash( $_POST['method'] ) ) : '';
+	$note     = isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '';
+
+	$result = SIQO_Table_Billing::add_payment( $table_id, $amount, $method, $note );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success(
+		array(
+			'message' => $result['closed'] ? __( 'Conto chiuso.', 'studio-immens-quick-order' ) : __( 'Pagamento registrato.', 'studio-immens-quick-order' ),
+			'state'   => $result,
 		)
 	);
 }
