@@ -2240,7 +2240,7 @@ function SIQO_table_ops_open( button ) {
 		var total = parseFloat( jQuery(this).attr( 'fo_order_total' ) ) || 0;
 		historyTotal += total;
 		var text  = jQuery.trim( jQuery(this).text() ) || ( 'Ordine #' + orderId );
-		var $button = jQuery( '<button type="button" class="siqo-ops-history-row"></button>' );
+		var $button = jQuery( '<div class="siqo-ops-history-row"></div>' );
 		$button.attr( 'data-siqo-ops-order', orderId );
 		$button.append( jQuery( '<span class="siqo-ops-history-id"></span>' ).text( '#' + orderId ) );
 		$button.append( jQuery( '<span class="siqo-ops-history-meta"></span>' ).text( text.replace( /#\d+/g, '' ).trim() ) );
@@ -2281,15 +2281,6 @@ jQuery( document ).on( 'click', '[data-siqo-ops-close]', function ( event ) {
 
 jQuery( document ).on( 'keydown', function ( event ) {
 	if ( event.key === 'Escape' && jQuery( '[data-siqo-table-ops].is-open' ).length ) {
-		SIQO_table_ops_close();
-	}
-});
-
-jQuery( document ).on( 'click', '.siqo-ops-history-row', function () {
-	var orderId = jQuery(this).attr( 'data-siqo-ops-order' );
-	var source  = jQuery( '.fo_order_table_story[fotableid="' + jQuery( 'input[name="table_ID"]' ).val() + '"][fo_order_id="' + orderId + '"]' ).first();
-	if ( source.length && typeof siqo_filter_tab_story === 'function' ) {
-		siqo_filter_tab_story( source[0], orderId );
 		SIQO_table_ops_close();
 	}
 });

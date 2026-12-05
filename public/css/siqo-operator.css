@@ -6089,12 +6089,12 @@ body.siqo-story-open {
     background: var(--siqo-cream);
     color: var(--siqo-espresso);
     text-align: left;
-    cursor: pointer;
+    cursor: default;
 }
 
 .siqo-ops-history-row:hover {
-    border-color: var(--siqo-terracotta);
-    background: var(--siqo-white);
+    border-color: var(--siqo-line);
+    background: var(--siqo-cream);
 }
 
 .siqo-ops-history-id {
