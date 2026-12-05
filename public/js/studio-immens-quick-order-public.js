@@ -469,6 +469,32 @@ function SIQO_refine_search(input, def = 'show'){
 		}
 	});
 }
+function siqo_selected_allergens() {
+	var selected = [];
+	jQuery('[data-siqo-allergen].is-active').each(function () {
+		selected.push(String(jQuery(this).attr('data-siqo-allergen')));
+	});
+	return selected;
+}
+
+function siqo_row_has_selected_allergen(row) {
+	var selected = siqo_selected_allergens();
+	if (!selected.length) {
+		return false;
+	}
+	var raw = String(jQuery(row).attr('data-siqo-allergens') || '');
+	if (!raw) {
+		return false;
+	}
+	var ids = raw.split(',');
+	for (var i = 0; i < ids.length; i++) {
+		if (selected.indexOf(String(ids[i]).trim()) > -1) {
+			return true;
+		}
+	}
+	return false;
+}
+
 function SIQO_search_for_all(input){
 	var searchVal = jQuery(input).val();
 	var sections = jQuery('#products_container .siqo-menu-section[data-category]');
@@ -487,7 +513,7 @@ function SIQO_search_for_all(input){
 					return false;
 				}
 			});
-			if(found === true) {
+			if(found === true && !siqo_row_has_selected_allergen(row)) {
 				jQuery(row).show();
 			}else {
 				jQuery(row).hide();
@@ -510,8 +536,22 @@ function SIQO_search_for_all(input){
 		}
 	});
 	jQuery('#siqo-search-empty').prop('hidden', visibleTotal > 0);
-	jQuery('.siqo-toolbar-note').toggle(searchVal === '');
+	jQuery('.siqo-toolbar-note').toggle(searchVal === '' && siqo_selected_allergens().length === 0);
 }
+
+jQuery(document).on('click', '[data-siqo-allergen]', function () {
+	var $chip = jQuery(this);
+	$chip.toggleClass('is-active').attr('aria-pressed', $chip.hasClass('is-active') ? 'true' : 'false');
+	var hasFilter = siqo_selected_allergens().length > 0;
+	jQuery('[data-siqo-allergen-clear]').prop('hidden', !hasFilter);
+	SIQO_search_for_all(document.getElementById('siqo-menu-search'));
+});
+
+jQuery(document).on('click', '[data-siqo-allergen-clear]', function () {
+	jQuery('[data-siqo-allergen]').removeClass('is-active').attr('aria-pressed', 'false');
+	jQuery(this).prop('hidden', true);
+	SIQO_search_for_all(document.getElementById('siqo-menu-search'));
+});
 function SIQO_search_for_target(input,target){
 	var searchVal = jQuery(input).val();
 	var items = jQuery(target);

@@ -1374,3 +1374,145 @@ body.siqo-customer-mode .Advanced_Card_Close {
 		font-size: 13px;
 	}
 }
+
+/* ---------- filtro allergeni ---------- */
+.siqo-allergen-filter {
+	margin: 14px 0 0;
+	padding: 14px 0 0;
+	border-top: 1px solid var(--siqo-line, #e6ddd2);
+}
+
+.siqo-allergen-filter-top {
+	margin: 0 0 16px;
+	padding: 12px 14px;
+	border: 1px solid var(--siqo-line, #e6ddd2);
+	border-radius: 14px;
+	background: #fff;
+}
+
+.siqo-allergen-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 8px;
+	margin: 0 0 10px;
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--siqo-espresso, #1c1714);
+}
+
+.siqo-allergen-title span {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--siqo-muted, #6f6258);
+}
+
+.siqo-allergen-chips .siqo-allergen-clear {
+	margin: 0;
+	padding: 6px 11px;
+	border: 1px dashed var(--siqo-terracotta, #a6462f);
+	border-radius: 999px;
+	text-decoration: none;
+	line-height: 1;
+}
+
+.siqo-allergen-hint {
+	margin: 0 0 10px;
+	font-size: 11px;
+	line-height: 1.4;
+	color: var(--siqo-muted, #6f6258);
+}
+
+.siqo-allergen-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.siqo-allergen-chip {
+	appearance: none;
+	border: 1px solid var(--siqo-line, #e6ddd2);
+	border-radius: 999px;
+	background: #fff;
+	color: var(--siqo-espresso, #1c1714);
+	padding: 6px 11px;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.siqo-allergen-chip:hover,
+.siqo-allergen-chip:focus-visible {
+	border-color: var(--siqo-terracotta, #a6462f);
+	color: var(--siqo-terracotta, #a6462f);
+}
+
+.siqo-allergen-chip.is-active {
+	border-color: var(--siqo-terracotta, #a6462f);
+	background: var(--siqo-terracotta, #a6462f);
+	color: #fff;
+}
+
+.siqo-allergen-clear {
+	appearance: none;
+	margin-top: 10px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--siqo-terracotta, #a6462f);
+	font-size: 11px;
+	font-weight: 700;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.siqo-prod-allergens {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 4px 0 0;
+}
+
+.siqo-prod-allergen {
+	display: inline-flex;
+	align-items: center;
+	padding: 3px 7px;
+	border: 1px solid rgba(166, 70, 47, 0.22);
+	border-radius: 999px;
+	background: rgba(166, 70, 47, 0.07);
+	color: var(--siqo-terracotta, #a6462f);
+	font-size: 9px;
+	font-weight: 800;
+	letter-spacing: 0.02em;
+	line-height: 1;
+}
+
+.siqo-prod-allergen.is-more {
+	border-color: var(--siqo-line, #e6ddd2);
+	background: #fff;
+	color: var(--siqo-muted, #6f6258);
+}
+
+@media (max-width: 1080px) {
+	.siqo-allergen-filter {
+		padding-bottom: 4px;
+	}
+
+	.siqo-allergen-chips {
+		flex-wrap: nowrap;
+		overflow-x: auto;
+		padding-bottom: 4px;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	.siqo-allergen-chip {
+		flex: 0 0 auto;
+	}
+}
+

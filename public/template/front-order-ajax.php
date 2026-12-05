@@ -38,6 +38,18 @@ if ( function_exists( 'siqo_sort_tables_natural' ) ) {
 
 $products = SIQO_get_products_for_loop();
 
+$allergen_filter_terms = get_terms(
+	array(
+		'taxonomy'   => 'siqo_allergens',
+		'hide_empty' => true,
+		'orderby'    => 'name',
+		'order'      => 'ASC',
+	)
+);
+if ( is_wp_error( $allergen_filter_terms ) ) {
+	$allergen_filter_terms = array();
+}
+
 $table_id_valid = 0;
 $table_name     = '';
 $table_notice   = '';
@@ -328,6 +340,22 @@ JS
 			</label>
 			<span class="siqo-toolbar-note"><?php echo esc_html( $product_count ); ?> <?php esc_html_e( 'prodotti', 'studio-immens-quick-order' ); ?></span>
 		</div>
+
+		<?php if ( ! empty( $allergen_filter_terms ) ) : ?>
+			<div class="siqo-allergen-filter siqo-allergen-filter-top" data-siqo-allergen-filter>
+				<p class="siqo-allergen-title"><?php esc_html_e( 'Allergeni', 'studio-immens-quick-order' ); ?> <span><?php esc_html_e( 'Seleziona gli allergeni da escludere', 'studio-immens-quick-order' ); ?></span></p>
+				<div class="siqo-allergen-chips">
+					<?php foreach ( $allergen_filter_terms as $allergen_term ) : ?>
+						<button type="button" class="siqo-allergen-chip" data-siqo-allergen="<?php echo esc_attr( $allergen_term->term_id ); ?>" aria-pressed="false">
+							<?php echo esc_html( $allergen_term->name ); ?>
+						</button>
+					<?php endforeach; ?>
+					<button type="button" class="siqo-allergen-clear" data-siqo-allergen-clear hidden>
+						<?php esc_html_e( 'Mostra tutti', 'studio-immens-quick-order' ); ?>
+					</button>
+				</div>
+			</div>
+		<?php endif; ?>
 
 		<div class="siqo-customer-layout">
 			<aside class="siqo-customer-sidebar">

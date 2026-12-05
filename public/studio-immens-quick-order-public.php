@@ -2908,6 +2908,16 @@ function SIQO_product_to_div_loop( $product, $cat_slug = 'search' ){
 		$t_array[$key] = $value->term_id;
 	} $fo_tax_allerg = wp_json_encode( $t_array );
 
+	$siqo_allergen_terms = get_the_terms( $id, 'siqo_allergens' );
+	$siqo_allergen_ids   = array();
+	$siqo_allergen_names = array();
+	if ( is_array( $siqo_allergen_terms ) ) {
+		foreach ( $siqo_allergen_terms as $siqo_allergen_term ) {
+			$siqo_allergen_ids[]   = (int) $siqo_allergen_term->term_id;
+			$siqo_allergen_names[] = (string) $siqo_allergen_term->name;
+		}
+	}
+
 	//$fo_gallery = wp_json_encode( $product->get_gallery_image_ids() );
 
 $fo_gallery = array();
@@ -2923,7 +2933,7 @@ $fo_gallery = array();
 	}
 
 ?>
-	<div class="foProdCard" foware="<?php echo esc_attr($fo_ware);?>" focategories="<?php echo esc_attr($cat_slug);?>" focatid="<?php echo esc_attr($category);?>" id="<?php echo 'prod-'.esc_attr($id);?>" style="transition:var(--siqo-main-tran);position:relative;" foid="<?php echo esc_attr($id);?>" foname="<?php echo esc_attr($product->get_name());?>" fovariations="<?php echo esc_attr($vari_arr);?>" nat-ing="<?php echo esc_attr($count_ing);?>" fo_gallery="<?php echo esc_attr($fo_gallery);?>" fo_description="<?php echo esc_attr($product->get_description());?>" fo_tot="<?php echo esc_attr(SIQO_price($product->get_price()));?>" fo_tax_cat="<?php echo esc_attr($fo_tax_cat);?>" fo_tax_tag="<?php echo esc_attr($fo_tax_tag);?>" fo_tax_ing="<?php echo esc_attr($fo_tax_ing);?>" fo_tax_allerg="<?php echo esc_attr($fo_tax_allerg);?>" fo_menu_prod="<?php echo esc_attr($fo_menu_prod);?>" foindex="0">
+	<div class="foProdCard" foware="<?php echo esc_attr($fo_ware);?>" focategories="<?php echo esc_attr($cat_slug);?>" focatid="<?php echo esc_attr($category);?>" id="<?php echo 'prod-'.esc_attr($id);?>" style="transition:var(--siqo-main-tran);position:relative;" foid="<?php echo esc_attr($id);?>" foname="<?php echo esc_attr($product->get_name());?>" fovariations="<?php echo esc_attr($vari_arr);?>" nat-ing="<?php echo esc_attr($count_ing);?>" fo_gallery="<?php echo esc_attr($fo_gallery);?>" fo_description="<?php echo esc_attr($product->get_description());?>" fo_tot="<?php echo esc_attr(SIQO_price($product->get_price()));?>" fo_tax_cat="<?php echo esc_attr($fo_tax_cat);?>" fo_tax_tag="<?php echo esc_attr($fo_tax_tag);?>" fo_tax_ing="<?php echo esc_attr($fo_tax_ing);?>" fo_tax_allerg="<?php echo esc_attr($fo_tax_allerg);?>" data-siqo-allergens="<?php echo esc_attr( implode( ',', $siqo_allergen_ids ) ); ?>" fo_menu_prod="<?php echo esc_attr($fo_menu_prod);?>" foindex="0">
 
 		<input fo_tab_target="id" type="hidden" name="[id][<?php echo esc_attr($id);?>]" value="1">
 		<input fo_tab_target="qty" type="hidden" name="[qty][<?php echo esc_attr($id);?>]" value="1">
@@ -2934,6 +2944,16 @@ $fo_gallery = array();
 		<div class="foProdCardHead">
 			<?php echo wp_kses( $product->get_image(array( 'auto', 'auto' ), array( 'foprod'=>'foprod', 'onclick'=>'SIQO_Advanced_Prod_Card(this)', 'class'=>'SIQO_prod_img_menu' )), siqo_allowed_html() ); ?>
 			<div class="foname target_search" onclick="SIQO_Advanced_Prod_Card(this)"><?php echo esc_attr($product->get_name());?></div>
+			<?php if ( ! empty( $siqo_allergen_names ) ) : ?>
+				<div class="siqo-prod-allergens" aria-label="<?php esc_attr_e( 'Allergeni', 'studio-immens-quick-order' ); ?>">
+					<?php foreach ( array_slice( $siqo_allergen_names, 0, 3 ) as $siqo_allergen_name ) : ?>
+						<span class="siqo-prod-allergen"><?php echo esc_html( $siqo_allergen_name ); ?></span>
+					<?php endforeach; ?>
+					<?php if ( count( $siqo_allergen_names ) > 3 ) : ?>
+						<span class="siqo-prod-allergen is-more">+<?php echo esc_html( count( $siqo_allergen_names ) - 3 ); ?></span>
+					<?php endif; ?>
+				</div>
+			<?php endif; ?>
 			<?php
 				// SIQO_get_product_temperature_options($product);
 			?>
