@@ -1,0 +1,47 @@
+# Deploy su WordPress.org, agganciato alla fine di "Generate Release".
+#
+# PERCHE' COSI'
+# Un tag creato da GitHub Actions con il `GITHUB_TOKEN` NON fa partire un
+# workflow che ascolta `push: tags` (regola di GitHub). Per questo ogni
+# versione usciva su GitHub e mai su WordPress.org.
+#
+# `workflow_run` invece viene svegliato anche dai run avviati da Actions:
+# quando "Generate Release" finisce, questo workflow parte e pubblica la
+# versione che il plugin dichiara nel proprio header.
+#
+# Il deploy usa la stessa azione e gli stessi segreti del workflow manuale
+# `deploy-worg.yml`, che resta disponibile come fallback.
+
+name: Deploy to WordPress.org
+
+on:
+  workflow_run:
+    workflows: ["Generate Release"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Get plugin version
+        id: version
+        run: |
+          VERSION=$(grep -i "Version:" studio-immens-quick-order.php | head -n 1 | sed -E 's/.*Version:[[:space:]]*([0-9\.]+).*/\1/i')
+          echo "VERSION=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Deploying version $VERSION"
+
+      - name: WordPress Plugin Deploy
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: studio-immens-quick-order

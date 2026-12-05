@@ -184,29 +184,8 @@ jobs:
           draft: false
           prerelease: false
 
-  # Il deploy su WordPress.org vive QUI, nello stesso workflow, e non in un
-  # workflow che ascolta i tag: un tag creato da Actions con il token
-  # automatico NON fa partire un altro workflow (regola di GitHub). Per
-  # questo, fino al 5 dicembre 2026, ogni versione usciva su GitHub e mai su
-  # WordPress.org. Ora una versione nuova si pubblica da sola.
-  deploy-wporg:
-    needs: release
-    if: >
-      always() && needs.release.result == 'success' &&
-      (needs.release.outputs.new_version == 'true' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          # Il deploy va eseguito **sul tag**, non sul branch: e' l'uso
-          # previsto dall'azione e l'unica forma provata a funzionare.
-          # Il tag e' stato creato dal job `release` poco prima, quindi esiste.
-          ref: refs/tags/v${{ needs.release.outputs.version }}
-
-      - name: Deploy to WordPress.org
-        uses: 10up/action-wordpress-plugin-deploy@stable
-        env:
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: studio-immens-quick-order
+  # Il deploy su WordPress.org NON vive qui: sta in
+  # `.github/workflows/deploy-on-release.yml`, agganciato a questo workflow con
+  # `workflow_run`. Motivo: un job nello stesso workflow che parla con SVN
+  # falliva in modo opaco, mentre `workflow_run` viene svegliato anche dai run
+  # avviati da Actions (al contrario di `push: tags`).

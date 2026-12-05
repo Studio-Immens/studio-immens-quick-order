@@ -30,6 +30,17 @@ if ( ! defined( 'WPINC' ) ) {
 	die;
 }
 
+/*
+ * Pubblicazione.
+ *
+ * Al cambio di `Version:` il workflow `.github/workflows/release.yml` costruisce
+ * la release GitHub; `.github/workflows/deploy-on-release.yml`, agganciato con
+ * `workflow_run`, pubblica la stessa versione su WordPress.org. Il motivo di
+ * due workflow invece di uno: un tag creato da Actions non sveglia i workflow
+ * che ascoltano i tag, e un job di deploy nello stesso workflow falliva in modo
+ * opaco. `deploy-worg.yml` resta come fallback manuale.
+ */
+
 /**
  * Register with WP Consent API to declare support and follow guidelines.
  */
