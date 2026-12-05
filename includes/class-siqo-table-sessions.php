@@ -103,6 +103,8 @@ class SIQO_Table_Sessions {
 	}
 
 	public static function maybe_install() {
+		self::ensure_legacy_table();
+
 		if ( get_option( 'siqo_table_sessions_db' ) === self::DB_VERSION ) {
 			return;
 		}
@@ -131,6 +133,56 @@ class SIQO_Table_Sessions {
 		) $collate;";
 		dbDelta( $sql );
 		update_option( 'siqo_table_sessions_db', self::DB_VERSION, false );
+	}
+
+	/**
+	 * Crea la tabella storica dei tavoli se manca.
+	 *
+	 * Le installazioni nuove non l'avevano: la pagina tavoli e le funzioni
+	 * legacy la interrogano, quindi deve esistere anche senza dati.
+	 *
+	 * @return void
+	 */
+	public static function ensure_legacy_table() {
+		static $checked = false;
+
+		if ( $checked ) {
+			return;
+		}
+		$checked = true;
+
+		global $wpdb;
+		$table = $wpdb->prefix . 'siqo_tables';
+
+		if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) {
+			return;
+		}
+
+		$collate = $wpdb->get_charset_collate();
+		$sql     = "CREATE TABLE IF NOT EXISTS {$table} (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			table_number varchar(75) DEFAULT NULL,
+			table_id varchar(75) DEFAULT NULL,
+			start_time datetime DEFAULT NULL,
+			orders varchar(200) DEFAULT NULL,
+			siqo_table_status varchar(75) DEFAULT NULL,
+			status varchar(75) DEFAULT NULL,
+			prev_status varchar(75) DEFAULT NULL,
+			end_time datetime DEFAULT NULL,
+			totals varchar(10) DEFAULT NULL,
+			info text,
+			receipt text,
+			other varchar(255) DEFAULT NULL,
+			last_update datetime DEFAULT NULL,
+			PRIMARY KEY  (id),
+			KEY table_number (table_number),
+			KEY orders (orders),
+			KEY status (status),
+			KEY prev_status (prev_status),
+			KEY siqo_table_status (siqo_table_status)
+		) {$collate};";
+
+		$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- DDL with a prefixed table name.
 	}
 
 	private static function now() {
