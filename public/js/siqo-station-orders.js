@@ -27,6 +27,42 @@
     var lastTotalOrders = parseInt(root.getAttribute('data-total-orders'), 10) || 0;
     var soundInitialized = true;
     var soundUnlocked = false;
+    var serverNow = parseInt(root.getAttribute('data-server-now'), 10) || Math.floor(Date.now() / 1000);
+    var clockOffset = serverNow - Math.floor(Date.now() / 1000);
+
+    function formatTimer(minutes) {
+        if (minutes < 60) {
+            return minutes + '′';
+        }
+        var hours = Math.floor(minutes / 60);
+        var rest = minutes % 60;
+        return hours + 'h ' + (rest < 10 ? '0' + rest : rest) + '′';
+    }
+
+    function updateStationTimers() {
+        var nodes = root.querySelectorAll('[data-station-timer]');
+        var now = Math.floor(Date.now() / 1000) + clockOffset;
+
+        Array.prototype.forEach.call(nodes, function (node) {
+            var start = parseInt(node.getAttribute('data-timer-start'), 10) || 0;
+            if (!start) {
+                return;
+            }
+
+            var end = parseInt(node.getAttribute('data-timer-end'), 10) || 0;
+            var warn = parseInt(node.getAttribute('data-timer-warn'), 10) || 10;
+            var late = parseInt(node.getAttribute('data-timer-late'), 10) || 20;
+            var elapsed = Math.max(0, (end > 0 ? end : now) - start);
+            var minutes = Math.floor(elapsed / 60);
+            var label = minutes === 1 ? '1 minuto trascorso' : minutes + ' minuti trascorsi';
+
+            node.textContent = formatTimer(minutes);
+            node.classList.toggle('is-warn', minutes >= warn && minutes < late);
+            node.classList.toggle('is-late', minutes >= late);
+            node.setAttribute('aria-label', label);
+            node.setAttribute('title', label);
+        });
+    }
 
     function readStored(key, fallback) {
         try {
@@ -435,6 +471,7 @@
             }
 
             list.innerHTML = json.data.html;
+            updateStationTimers();
             updateCounts(json.data.counts);
 
             var nextTotalOrders = json.data.counts && typeof json.data.counts.__all !== 'undefined'
@@ -852,9 +889,17 @@
 
     document.addEventListener('visibilitychange', function () {
         if (document.visibilityState === 'visible') {
+            updateStationTimers();
             load(activeStation, true);
         }
     });
+
+    updateStationTimers();
+    setInterval(function () {
+        if (document.visibilityState === 'visible') {
+            updateStationTimers();
+        }
+    }, 30000);
 
     startPolling();
 })();
