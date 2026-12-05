@@ -198,6 +198,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # Il deploy va eseguito **sul tag**, non sul branch: e' l'uso
+          # previsto dall'azione e l'unica forma provata a funzionare.
+          # Il tag e' stato creato dal job `release` poco prima, quindi esiste.
+          ref: refs/tags/v${{ needs.release.outputs.version }}
 
       - name: Deploy to WordPress.org
         uses: 10up/action-wordpress-plugin-deploy@stable
