@@ -4132,3 +4132,70 @@ function SIQO_print_receipts(btn){
 
 
 
+
+/* ---------- sposta tavolo ---------- */
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-siqo-move-submit]');
+    if (!button) {
+        return;
+    }
+
+    var block = button.closest('[data-siqo-table-move]');
+    var select = block ? block.querySelector('[data-siqo-move-target]') : null;
+    var status = block ? block.querySelector('[data-siqo-move-status]') : null;
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    var tableId = tableInput ? tableInput.value : '';
+
+    if (!block || !select || !select.value || !tableId) {
+        if (status) {
+            status.textContent = 'Scegli il tavolo di destinazione.';
+        }
+        return;
+    }
+
+    var vars = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    if (!ajaxUrl) {
+        if (status) {
+            status.textContent = 'Ricarica la pagina e riprova.';
+        }
+        return;
+    }
+
+    button.disabled = true;
+    if (status) {
+        status.textContent = 'Spostamento…';
+    }
+
+    jQuery.ajax({
+        type: 'POST',
+        url: ajaxUrl,
+        dataType: 'json',
+        data: {
+            action: 'siqo_table_move',
+            nonce: block.getAttribute('data-nonce') || '',
+            table_id: tableId,
+            target_id: select.value
+        },
+        success: function (response) {
+            if (!response || !response.success) {
+                button.disabled = false;
+                if (status) {
+                    status.textContent = response && response.data && response.data.message ? response.data.message : 'Errore di comunicazione.';
+                }
+                return;
+            }
+            if (status) {
+                status.textContent = 'Tavolo spostato. Ricarico…';
+            }
+            window.location.reload();
+        },
+        error: function (xhr) {
+            button.disabled = false;
+            if (status) {
+                var data = xhr && xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : null;
+                status.textContent = data && data.message ? data.message : 'Errore di comunicazione.';
+            }
+        }
+    });
+});

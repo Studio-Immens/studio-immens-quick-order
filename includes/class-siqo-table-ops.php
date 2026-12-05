@@ -1,0 +1,207 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Operazioni di sala sui tavoli.
+ *
+ * Sposta una sessione intera da un tavolo a un altro. Funziona sia con la
+ * tabella storica `wp_siqo_tables` sia con le sole sessioni/ordini (install
+ * nuove o database in cui la tabella storica non esiste).
+ */
+class SIQO_Table_Ops {
+
+	/**
+	 * Sposta la sessione aperta di un tavolo su un tavolo libero.
+	 *
+	 * @param int $source_id Tavolo di partenza.
+	 * @param int $target_id Tavolo di destinazione.
+	 * @return true|WP_Error
+	 */
+	public static function move( $source_id, $target_id ) {
+		$source_id = absint( $source_id );
+		$target_id = absint( $target_id );
+
+		if ( ! self::is_table( $source_id ) || ! self::is_table( $target_id ) ) {
+			return new WP_Error( 'siqo_table_invalid', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
+		}
+		if ( $source_id === $target_id ) {
+			return new WP_Error( 'siqo_table_same', __( 'Scegli un tavolo diverso da quello di partenza.', 'studio-immens-quick-order' ) );
+		}
+
+		$source_row = self::legacy_row( $source_id );
+		$orders     = self::orders_for_table( $source_id, $source_row );
+
+		if ( empty( $orders ) && ! self::has_session( $source_id ) ) {
+			return new WP_Error( 'siqo_table_free', __( 'Il tavolo di partenza non è occupato.', 'studio-immens-quick-order' ) );
+		}
+
+		if ( self::table_is_busy( $target_id ) ) {
+			return new WP_Error( 'siqo_table_busy', __( 'Il tavolo di destinazione è occupato. Usa “Unisci” per unire i conti.', 'studio-immens-quick-order' ) );
+		}
+
+		$source_title = get_the_title( $source_id );
+		$target_title = get_the_title( $target_id );
+
+		foreach ( $orders as $order_id ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order ) {
+				continue;
+			}
+
+			$order->update_meta_data( 'Table_cpt', $target_title );
+			$order->update_meta_data( 'Table', $target_title );
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: source table, 2: target table. */
+					__( 'Tavolo spostato da %1$s a %2$s.', 'studio-immens-quick-order' ),
+					$source_title,
+					$target_title
+				)
+			);
+			$order->save();
+		}
+
+		if ( $source_row ) {
+			SIQOP_update_table(
+				(int) $source_row->id,
+				array(
+					'table_id'     => $target_id,
+					'table_number' => $target_title,
+				)
+			);
+		}
+
+		$session = SIQO_Table_Sessions::get_active_for_table( $source_id );
+		if ( $session ) {
+			global $wpdb;
+			$wpdb->update(
+				SIQO_Table_Sessions::table_name(),
+				array( 'table_id' => $target_id ),
+				array( 'id' => (int) $session->id ),
+				array( '%d' ),
+				array( '%d' )
+			);
+		}
+
+		if ( function_exists( 'SIQO_update_meta' ) ) {
+			SIQO_update_meta( 'status_table_' . $source_id, 0, 'table_status' );
+			SIQO_update_meta( 'status_table_' . $target_id, 1, 'table_status' );
+		}
+
+		delete_post_meta( $target_id, '_siqo_merged_into' );
+
+		/**
+		 * Tavolo spostato.
+		 *
+		 * @param int $source_id  Tavolo di partenza.
+		 * @param int $target_id  Tavolo di destinazione.
+		 * @param int $session_id Sessione spostata, 0 se assente.
+		 */
+		do_action( 'siqo_table_moved', $source_id, $target_id, $session ? (int) $session->id : 0 );
+
+		return true;
+	}
+
+	/**
+	 * @param int $table_id ID del tavolo.
+	 * @return bool
+	 */
+	private static function is_table( $table_id ) {
+		return $table_id > 0 && 'siqo_tables' === get_post_type( $table_id );
+	}
+
+	/**
+	 * La tabella storica esiste su questo database?
+	 *
+	 * @return bool
+	 */
+	private static function legacy_table_exists() {
+		static $exists = null;
+
+		if ( null === $exists ) {
+			global $wpdb;
+			$exists = (bool) $wpdb->get_var(
+				$wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'siqo_tables' )
+			);
+		}
+
+		return $exists;
+	}
+
+	/**
+	 * Riga storica attiva, se la tabella esiste.
+	 *
+	 * @param int $table_id ID del tavolo.
+	 * @return object|null
+	 */
+	private static function legacy_row( $table_id ) {
+		return self::legacy_table_exists() ? SIQOP_get_table_by_table_id_last( $table_id ) : null;
+	}
+
+	/**
+	 * @param int $table_id ID del tavolo.
+	 * @return bool
+	 */
+	private static function has_session( $table_id ) {
+		return (bool) SIQO_Table_Sessions::get_active_for_table( $table_id );
+	}
+
+	/**
+	 * Il tavolo ha qualcosa da incassare?
+	 *
+	 * @param int $table_id ID del tavolo.
+	 * @return bool
+	 */
+	private static function table_is_busy( $table_id ) {
+		if ( self::legacy_row( $table_id ) || self::has_session( $table_id ) ) {
+			return true;
+		}
+
+		$title  = get_the_title( $table_id );
+		$orders = wc_get_orders(
+			array(
+				'limit'      => 1,
+				'return'     => 'ids',
+				'status'     => array( 'pending', 'processing', 'on-hold' ),
+				'meta_key'   => 'Table_cpt',
+				'meta_value' => $title,
+			)
+		);
+
+		return ! empty( $orders );
+	}
+
+	/**
+	 * Ordini del tavolo: prima la riga storica, poi il meta dell'ordine.
+	 *
+	 * @param int         $table_id ID del tavolo.
+	 * @param object|null $row      Riga storica.
+	 * @return int[]
+	 */
+	private static function orders_for_table( $table_id, $row ) {
+		if ( $row ) {
+			$orders = json_decode( (string) $row->orders, true );
+			if ( is_array( $orders ) ) {
+				$orders = array_values( array_unique( array_filter( array_map( 'absint', $orders ) ) ) );
+				if ( ! empty( $orders ) ) {
+					return $orders;
+				}
+			}
+		}
+
+		$title = get_the_title( $table_id );
+		$ids   = wc_get_orders(
+			array(
+				'limit'      => -1,
+				'return'     => 'ids',
+				'status'     => array( 'pending', 'processing', 'on-hold' ),
+				'meta_key'   => 'Table_cpt',
+				'meta_value' => $title,
+			)
+		);
+
+		return array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
+	}
+}

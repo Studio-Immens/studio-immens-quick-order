@@ -5590,3 +5590,60 @@ body.siqo-story-open {
 #SIQO_Front_Content .siqo-plan-area.is-editing .siqo-plan-zone.is-selected {
     overflow: visible;
 }
+
+/* ---------- sposta tavolo ---------- */
+.siqo-table-move {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border: 1px solid #e2d8ca;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.siqo-table-move summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #3d332c;
+}
+
+.siqo-table-move-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.siqo-table-move-row select {
+    flex: 1 1 auto;
+    min-height: 36px;
+    border: 1px solid #d8cbba;
+    border-radius: 9px;
+    padding: 0 10px;
+    background: #fff;
+    color: #3d332c;
+    font: inherit;
+    font-size: 13px;
+}
+
+.siqo-table-move-row .fo_button_fix {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #a6462f;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.siqo-table-move-row .fo_button_fix:disabled {
+    opacity: 0.55;
+    cursor: progress;
+}
+
+.siqo-table-move .fo_pay_hint {
+    min-height: 16px;
+    margin: 7px 0 0;
+}

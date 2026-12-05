@@ -10,6 +10,12 @@ if ( file_exists( $siqo_station_timer_file ) ) {
 }
 unset( $siqo_station_timer_file );
 
+$siqo_table_ops_file = plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-table-ops.php';
+if ( file_exists( $siqo_table_ops_file ) ) {
+	require_once $siqo_table_ops_file;
+}
+unset( $siqo_table_ops_file );
+
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Station orders read custom order meta tables.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only station filter.
 
@@ -809,6 +815,34 @@ function siqo_station_ajax_order_details() {
 	}
 
 	wp_send_json_success( array( 'html' => siqo_station_render_order_details( $order ) ) );
+}
+
+add_action( 'wp_ajax_siqo_table_move', 'siqo_table_move_ajax' );
+function siqo_table_move_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_move', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$source_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$target_id = isset( $_POST['target_id'] ) ? absint( wp_unslash( $_POST['target_id'] ) ) : 0;
+
+	$result = SIQO_Table_Ops::move( $source_id, $target_id );
+
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success(
+		array(
+			'message'   => __( 'Tavolo spostato.', 'studio-immens-quick-order' ),
+			'source_id' => $source_id,
+			'target_id' => $target_id,
+		)
+	);
 }
 
 add_action( 'wp_ajax_SIQO_station_orders', 'siqo_station_ajax_orders' );
