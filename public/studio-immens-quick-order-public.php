@@ -5835,6 +5835,39 @@ JS
 		if ( function_exists('FOP_order_info_tab') ) {
 			FOP_order_info_tab();
 		}?>
+		<?php
+		$siqo_move_tables = get_posts(
+			array(
+				'post_type'      => 'siqo_tables',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
+		$siqo_move_free = array();
+		foreach ( $siqo_move_tables as $siqo_move_table ) {
+			$siqo_move_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_move_table->ID ) : '';
+			if ( '' === $siqo_move_status || '0' === $siqo_move_status || in_array( strtolower( $siqo_move_status ), array( 'free', 'libero' ), true ) ) {
+				$siqo_move_free[] = $siqo_move_table;
+			}
+		}
+		?>
+		<?php if ( ! empty( $siqo_move_free ) ) : ?>
+			<details class="siqo-table-move" data-siqo-table-move data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_move' ) ); ?>">
+				<summary><?php esc_html_e( 'Sposta tavolo', 'studio-immens-quick-order' ); ?></summary>
+				<div class="siqo-table-move-row">
+					<select data-siqo-move-target aria-label="<?php esc_attr_e( 'Tavolo di destinazione', 'studio-immens-quick-order' ); ?>">
+						<?php foreach ( $siqo_move_free as $siqo_move_table ) : ?>
+							<option value="<?php echo esc_attr( $siqo_move_table->ID ); ?>"><?php echo esc_html( $siqo_move_table->post_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="fo_button_fix" data-siqo-move-submit><?php esc_html_e( 'Sposta', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<p class="fo_pay_hint" data-siqo-move-status></p>
+			</details>
+		<?php endif; ?>
+
 		<div class="FO_flash_tab_footer"
 			data-session-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 			data-session-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_session' ) ); ?>"
@@ -6286,39 +6319,6 @@ function SIQO_pay_this_order_tab(){
 				</div> -->
 */ ?>
 		<p class="siqo-pay-warning" data-siqo-pay-warning hidden></p>
-
-		<?php
-		$siqo_move_tables = get_posts(
-			array(
-				'post_type'      => 'siqo_tables',
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-			)
-		);
-		$siqo_move_free = array();
-		foreach ( $siqo_move_tables as $siqo_move_table ) {
-			$siqo_move_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_move_table->ID ) : '';
-			if ( '' === $siqo_move_status || '0' === $siqo_move_status || in_array( strtolower( $siqo_move_status ), array( 'free', 'libero' ), true ) ) {
-				$siqo_move_free[] = $siqo_move_table;
-			}
-		}
-		?>
-		<?php if ( ! empty( $siqo_move_free ) ) : ?>
-			<details class="siqo-table-move" data-siqo-table-move data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_move' ) ); ?>">
-				<summary><?php esc_html_e( 'Sposta tavolo', 'studio-immens-quick-order' ); ?></summary>
-				<div class="siqo-table-move-row">
-					<select data-siqo-move-target aria-label="<?php esc_attr_e( 'Tavolo di destinazione', 'studio-immens-quick-order' ); ?>">
-						<?php foreach ( $siqo_move_free as $siqo_move_table ) : ?>
-							<option value="<?php echo esc_attr( $siqo_move_table->ID ); ?>"><?php echo esc_html( $siqo_move_table->post_title ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<button type="button" class="fo_button_fix" data-siqo-move-submit><?php esc_html_e( 'Sposta', 'studio-immens-quick-order' ); ?></button>
-				</div>
-				<p class="fo_pay_hint" data-siqo-move-status></p>
-			</details>
-		<?php endif; ?>
 
 		<div class="fo_pay_footer">
 			<div class="fo_pay_total_block">
