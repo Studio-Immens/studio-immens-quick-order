@@ -88,6 +88,142 @@ class SIQO_Station_Timer {
 		update_option( self::OPT_WARN, $settings['warn'] );
 		update_option( self::OPT_LATE, $settings['late'] );
 	}
+
+	/**
+	 * Registra il momento in cui un reparto entra in uno stato.
+	 *
+	 * Non salva: il chiamante ha già una save_meta_data() nel flusso.
+	 *
+	 * @param WC_Order $order   Ordine.
+	 * @param string   $station Slug del reparto.
+	 * @param string   $status  Stato raggiunto.
+	 * @return void
+	 */
+	public static function record_time( $order, $station, $status ) {
+		if ( ! $order instanceof WC_Order ) {
+			return;
+		}
+
+		$station = sanitize_key( $station );
+		$status  = sanitize_key( $status );
+
+		if ( '' === $station || '' === $status ) {
+			return;
+		}
+
+		$times = $order->get_meta( self::META_KEY );
+		if ( ! is_array( $times ) ) {
+			$times = array();
+		}
+		if ( ! isset( $times[ $station ] ) || ! is_array( $times[ $station ] ) ) {
+			$times[ $station ] = array();
+		}
+
+		$times[ $station ][ $status ] = time();
+
+		$order->update_meta_data( self::META_KEY, $times );
+	}
+
+	/**
+	 * Finestra temporale del timer per un reparto.
+	 *
+	 * @param WC_Order $order   Ordine.
+	 * @param string   $station Slug del reparto.
+	 * @param string   $state   Stato del reparto.
+	 * @return array{start:int,end:int}|null
+	 */
+	public static function window( $order, $station, $state ) {
+		if ( ! $order instanceof WC_Order ) {
+			return null;
+		}
+
+		$created = $order->get_date_created();
+		$start   = $created ? (int) $created->getTimestamp() : 0;
+
+		if ( $start <= 0 ) {
+			return null;
+		}
+
+		$station = sanitize_key( $station );
+		$state   = sanitize_key( $state );
+		$end     = 0;
+
+		if ( in_array( $state, array( 'ready', 'served' ), true ) ) {
+			$times         = $order->get_meta( self::META_KEY );
+			$station_times = ( is_array( $times ) && isset( $times[ $station ] ) && is_array( $times[ $station ] ) ) ? $times[ $station ] : array();
+
+			if ( 'ready' === $state ) {
+				$end = isset( $station_times['ready'] ) ? (int) $station_times['ready'] : 0;
+			} else {
+				$end = isset( $station_times['served'] ) ? (int) $station_times['served'] : ( isset( $station_times['ready'] ) ? (int) $station_times['ready'] : 0 );
+			}
+
+			if ( $end <= 0 ) {
+				return null;
+			}
+		}
+
+		return array(
+			'start' => $start,
+			'end'   => $end,
+		);
+	}
+
+	/**
+	 * Markup del timer.
+	 *
+	 * @param int $start Timestamp di inizio.
+	 * @param int $end   Timestamp di fine, 0 se ancora attivo.
+	 * @param int $warn  Minuti di attenzione.
+	 * @param int $late  Minuti di ritardo.
+	 * @return string
+	 */
+	public static function markup( $start, $end, $warn, $late ) {
+		$start = (int) $start;
+		$end   = max( 0, (int) $end );
+		$warn  = max( 1, (int) $warn );
+		$late  = max( $warn, (int) $late );
+
+		if ( $start <= 0 ) {
+			return '';
+		}
+
+		$elapsed = max( 0, ( $end > 0 ? $end : time() ) - $start );
+		$minutes = (int) floor( $elapsed / 60 );
+
+		if ( $minutes < 60 ) {
+			$label = $minutes . '′';
+		} else {
+			$hours = (int) floor( $minutes / 60 );
+			$rest  = $minutes % 60;
+			$label = $hours . 'h ' . str_pad( (string) $rest, 2, '0', STR_PAD_LEFT ) . '′';
+		}
+
+		$classes = 'siqo-order-station-timer';
+		if ( $minutes >= $late ) {
+			$classes .= ' is-late';
+		} elseif ( $minutes >= $warn ) {
+			$classes .= ' is-warn';
+		}
+
+		$aria = sprintf(
+			/* translators: %d: elapsed minutes. */
+			_n( '%d minuto trascorso', '%d minuti trascorsi', $minutes, 'studio-immens-quick-order' ),
+			$minutes
+		);
+
+		return '<span class="' . esc_attr( $classes ) . '"'
+			. ' data-station-timer'
+			. ' data-timer-start="' . esc_attr( $start ) . '"'
+			. ' data-timer-end="' . esc_attr( $end ) . '"'
+			. ' data-timer-warn="' . esc_attr( $warn ) . '"'
+			. ' data-timer-late="' . esc_attr( $late ) . '"'
+			. ' aria-live="off"'
+			. ' aria-label="' . esc_attr( $aria ) . '"'
+			. ' title="' . esc_attr( $aria ) . '">'
+			. esc_html( $label )
+			. '</span>';
+	}
 }
 
 SIQO_Station_Timer::init();

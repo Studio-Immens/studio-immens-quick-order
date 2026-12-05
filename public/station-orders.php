@@ -811,6 +811,7 @@ function siqo_station_ajax_update_status() {
 		}
 		foreach ( $stations as $order_station ) {
 			$status_map[ $order_station['slug'] ] = 'served';
+			SIQO_Station_Timer::record_time( $order, $order_station['slug'], 'served' );
 		}
 
 		$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
@@ -836,6 +837,7 @@ function siqo_station_ajax_update_status() {
 		$status_map = array();
 	}
 	$status_map[ $station ] = $status;
+	SIQO_Station_Timer::record_time( $order, $station, $status );
 
 	$order->update_meta_data( SIQO_STATION_META_KEY, $status_map );
 	$order->save_meta_data();
