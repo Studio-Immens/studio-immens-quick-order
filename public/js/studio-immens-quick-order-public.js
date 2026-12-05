@@ -4216,3 +4216,106 @@ function siqo_move_ajax_url(url) {
         return url;
     }
 }
+
+/* ---------- unisci tavolo ---------- */
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-siqo-merge-submit]');
+    if (!button) {
+        return;
+    }
+
+    var block = button.closest('[data-siqo-table-merge]');
+    var select = block ? block.querySelector('[data-siqo-merge-target]') : null;
+    var status = block ? block.querySelector('[data-siqo-merge-status]') : null;
+    var tableInput = document.querySelector('input[name="table_ID"]');
+    var nameInput = document.querySelector('input[name="table_name_cpt"]');
+    var tableId = tableInput ? tableInput.value : '';
+    var sourceId = select ? select.value : '';
+    var sourceLabel = select && select.selectedIndex >= 0 ? select.options[select.selectedIndex].text : '';
+    var targetLabel = nameInput ? nameInput.value : '';
+
+    if (!block || !select || !sourceId || !tableId) {
+        if (status) {
+            status.textContent = 'Scegli il tavolo da unire.';
+        }
+        return;
+    }
+
+    if (!window.confirm('Unire ' + sourceLabel + ' a ' + targetLabel + '? Il conto sarà unico e il tavolo secondario non sarà incassabile.')) {
+        return;
+    }
+
+    var vars = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || window.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
+    if (!ajaxUrl) {
+        if (status) {
+            status.textContent = 'Ricarica la pagina e riprova.';
+        }
+        return;
+    }
+
+    button.disabled = true;
+    if (status) {
+        status.textContent = 'Unione…';
+    }
+
+    jQuery.ajax({
+        type: 'POST',
+        url: ajaxUrl,
+        dataType: 'json',
+        data: {
+            action: 'siqo_table_merge',
+            nonce: block.getAttribute('data-nonce') || '',
+            source_id: sourceId,
+            target_id: tableId
+        },
+        success: function (response) {
+            if (!response || !response.success) {
+                button.disabled = false;
+                if (status) {
+                    status.textContent = response && response.data && response.data.message ? response.data.message : 'Errore di comunicazione.';
+                }
+                return;
+            }
+            if (status) {
+                status.textContent = 'Tavoli uniti. Ricarico…';
+            }
+            window.location.reload();
+        },
+        error: function (xhr) {
+            button.disabled = false;
+            if (status) {
+                var data = xhr && xhr.responseJSON && xhr.responseJSON.data ? xhr.responseJSON.data : null;
+                status.textContent = data && data.message ? data.message : 'Errore di comunicazione.';
+            }
+        }
+    });
+});
+
+/* ---------- unisci: non proporre il tavolo corrente ---------- */
+document.addEventListener('click', function (event) {
+    var card = event.target.closest('[fo_tableid]');
+    if (!card) {
+        return;
+    }
+    var currentId = card.getAttribute('fo_tableid');
+    window.setTimeout(function () {
+        var select = document.querySelector('[data-siqo-merge-target]');
+        if (!select) {
+            return;
+        }
+        var first = null;
+        Array.prototype.forEach.call(select.options, function (option) {
+            var isCurrent = option.value === currentId;
+            option.disabled = isCurrent;
+            option.hidden = isCurrent;
+            if (!isCurrent && !first) {
+                first = option;
+            }
+        });
+        if ((!select.selectedOptions.length || select.selectedOptions[0].disabled) && first) {
+            select.value = first.value;
+        }
+    }, 80);
+});

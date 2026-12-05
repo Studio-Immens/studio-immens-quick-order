@@ -105,6 +105,140 @@ class SIQO_Table_Ops {
 	}
 
 	/**
+	 * Unisce il tavolo secondario al tavolo primario.
+	 *
+	 * Il primario tiene il conto; il secondario resta occupato ma marcato
+	 * `_siqo_merged_into`, così non si può incassare due volte.
+	 *
+	 * @param int $source_id Tavolo da unire (secondario).
+	 * @param int $target_id Tavolo che tiene il conto (primario).
+	 * @return true|WP_Error
+	 */
+	public static function merge( $source_id, $target_id ) {
+		$source_id = absint( $source_id );
+		$target_id = absint( $target_id );
+
+		if ( ! self::is_table( $source_id ) || ! self::is_table( $target_id ) ) {
+			return new WP_Error( 'siqo_table_invalid', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
+		}
+		if ( $source_id === $target_id ) {
+			return new WP_Error( 'siqo_table_same', __( 'Scegli un tavolo diverso da quello principale.', 'studio-immens-quick-order' ) );
+		}
+		if ( get_post_meta( $target_id, '_siqo_merged_into', true ) ) {
+			return new WP_Error( 'siqo_table_target_merged', __( 'Il tavolo principale è già unito a un altro tavolo.', 'studio-immens-quick-order' ) );
+		}
+
+		$source_row = self::legacy_row( $source_id );
+		$target_row = self::legacy_row( $target_id );
+
+		$source_orders = self::orders_for_table( $source_id, $source_row );
+		$target_orders = self::orders_for_table( $target_id, $target_row );
+
+		if ( empty( $source_orders ) && ! self::has_session( $source_id ) ) {
+			return new WP_Error( 'siqo_table_source_free', __( 'Il tavolo da unire non è occupato.', 'studio-immens-quick-order' ) );
+		}
+		if ( empty( $target_orders ) && ! self::has_session( $target_id ) ) {
+			return new WP_Error( 'siqo_table_target_free', __( 'Il tavolo principale non è occupato.', 'studio-immens-quick-order' ) );
+		}
+
+		$source_title = get_the_title( $source_id );
+		$target_title = get_the_title( $target_id );
+		$all_orders   = array_values( array_unique( array_merge( $target_orders, $source_orders ) ) );
+
+		foreach ( $source_orders as $order_id ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order ) {
+				continue;
+			}
+			$order->update_meta_data( 'Table_cpt', $target_title );
+			$order->update_meta_data( 'Table', $target_title );
+			$order->add_order_note(
+				sprintf(
+					/* translators: 1: source table, 2: target table. */
+					__( 'Tavolo %1$s unito al tavolo %2$s.', 'studio-immens-quick-order' ),
+					$source_title,
+					$target_title
+				)
+			);
+			$order->save();
+		}
+
+		if ( $target_row ) {
+			SIQOP_update_table( (int) $target_row->id, array( 'orders' => wp_json_encode( $all_orders ) ), true );
+		} else {
+			SIQOP_insert_table(
+				array(
+					'table_id'          => $target_id,
+					'table_number'      => $target_title,
+					'orders'            => $all_orders,
+					'siqo_table_status' => 1,
+				)
+			);
+		}
+
+		if ( $source_row ) {
+			SIQOP_update_table( (int) $source_row->id, array( 'siqo_table_status' => 10 ), false );
+		}
+
+		$source_session = SIQO_Table_Sessions::get_active_for_table( $source_id );
+		$target_session = SIQO_Table_Sessions::get_active_for_table( $target_id );
+
+		if ( $source_session && $target_session ) {
+			global $wpdb;
+			$wpdb->update(
+				SIQO_Table_Sessions::table_name(),
+				array(
+					'orders_count' => (int) $target_session->orders_count + (int) $source_session->orders_count,
+					'session_total' => (float) $target_session->session_total + (float) $source_session->session_total,
+					'last_order_at' => current_time( 'mysql', true ),
+				),
+				array( 'id' => (int) $target_session->id ),
+				array( '%d', '%f', '%s' ),
+				array( '%d' )
+			);
+			$wpdb->update(
+				SIQO_Table_Sessions::table_name(),
+				array(
+					'status'    => 'closed',
+					'closed_at' => current_time( 'mysql', true ),
+					'meta'      => wp_json_encode( array( 'merged_into' => (int) $target_session->id ) ),
+				),
+				array( 'id' => (int) $source_session->id ),
+				array( '%s', '%s', '%s' ),
+				array( '%d' )
+			);
+		} elseif ( $source_session ) {
+			global $wpdb;
+			$wpdb->update(
+				SIQO_Table_Sessions::table_name(),
+				array( 'table_id' => $target_id ),
+				array( 'id' => (int) $source_session->id ),
+				array( '%d' ),
+				array( '%d' )
+			);
+		}
+
+		if ( function_exists( 'SIQO_update_meta' ) ) {
+			SIQO_update_meta( 'status_table_' . $source_id, 1, 'table_status' );
+			SIQO_update_meta( 'status_table_' . $target_id, 1, 'table_status' );
+		}
+
+		update_post_meta( $source_id, '_siqo_merged_into', $target_id );
+		update_post_meta( $source_id, '_siqo_merged_at', current_time( 'mysql' ) );
+		delete_post_meta( $target_id, '_siqo_merged_into' );
+
+		/**
+		 * Tavoli uniti.
+		 *
+		 * @param int $source_id Tavolo secondario.
+		 * @param int $target_id Tavolo principale.
+		 */
+		do_action( 'siqo_tables_merged', $source_id, $target_id );
+
+		return true;
+	}
+
+	/**
 	 * @param int $table_id ID del tavolo.
 	 * @return bool
 	 */

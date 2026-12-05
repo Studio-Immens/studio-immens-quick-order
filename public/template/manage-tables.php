@@ -247,10 +247,20 @@ function SIQO_manage_table( $embedded = false ){
         } else{
             $Style = 'background-color:var(--fo-bg4-color);';$status_string = '';
         }
+
+        $merged_into = (int) get_post_meta( $tavolo->ID, '_siqo_merged_into', true );
+        if ( $merged_into ) {
+            $status        = 1;
+            $status_string = sprintf(
+                /* translators: %s: primary table name. */
+                __( 'Unito a %s', 'studio-immens-quick-order' ),
+                get_the_title( $merged_into )
+            );
+        }
             // $tab_info = FO_get_table_by_table_id_status_last($tavolo->ID);
             // SIQO_debug( $tab_info);
             ?>
-            <div class="fo_table_cell relative" fotable="<?php echo esc_attr($tavolo->post_title);?>" fo_tableid="<?php echo esc_attr($tavolo->ID);?>" fotable_status="<?php echo esc_attr($status);?>" style="<?php echo esc_attr($Style);?>" onclick="SIQO_tab_Card_show( this )" table_start_time="" table_last_update="" table_orders="" table_info="" table_receipt="" table_other="" table_totals="" table_end_time="" table_table_tableid="" data-plan-id="<?php echo esc_attr($tavolo->ID);?>" data-plan-x="<?php echo esc_attr($plan_x);?>" data-plan-y="<?php echo esc_attr($plan_y);?>" data-plan-w="<?php echo esc_attr($plan_w);?>" data-plan-h="<?php echo esc_attr($plan_h);?>" data-plan-floor="<?php echo esc_attr($plan_floor);?>" data-plan-zone="<?php echo esc_attr($plan_zone);?>" data-plan-shape="<?php echo esc_attr($plan_shape);?>" data-plan-seats="<?php echo esc_attr($plan_seats);?>" data-table-name="<?php echo esc_attr($tavolo->post_title);?>" data-table-status-label="<?php echo esc_attr($status_string);?>" data-session-active="<?php echo $session_active ? '1' : '0'; ?>" data-session-open-label="<?php esc_attr_e( 'Aperto', 'studio-immens-quick-order' ); ?>" data-session-closed-label="<?php esc_attr_e( 'Chiuso', 'studio-immens-quick-order' ); ?>">
+            <div class="fo_table_cell relative" fotable="<?php echo esc_attr($tavolo->post_title);?>" fo_tableid="<?php echo esc_attr($tavolo->ID);?>" fotable_status="<?php echo esc_attr($status);?>" style="<?php echo esc_attr($Style);?>" onclick="SIQO_tab_Card_show( this )" table_start_time="" table_last_update="" table_orders="" table_info="" table_receipt="" table_other="" table_totals="" table_end_time="" table_table_tableid="" data-plan-id="<?php echo esc_attr($tavolo->ID);?>" data-plan-x="<?php echo esc_attr($plan_x);?>" data-plan-y="<?php echo esc_attr($plan_y);?>" data-plan-w="<?php echo esc_attr($plan_w);?>" data-plan-h="<?php echo esc_attr($plan_h);?>" data-plan-floor="<?php echo esc_attr($plan_floor);?>" data-plan-zone="<?php echo esc_attr($plan_zone);?>" data-plan-shape="<?php echo esc_attr($plan_shape);?>" data-plan-seats="<?php echo esc_attr($plan_seats);?>" data-table-name="<?php echo esc_attr($tavolo->post_title);?>" data-table-status-label="<?php echo esc_attr($status_string);?>" data-merged-into="<?php echo esc_attr( $merged_into ? $merged_into : 0 ); ?>" data-session-active="<?php echo $session_active ? '1' : '0'; ?>" data-session-open-label="<?php esc_attr_e( 'Aperto', 'studio-immens-quick-order' ); ?>" data-session-closed-label="<?php esc_attr_e( 'Chiuso', 'studio-immens-quick-order' ); ?>">
 
                 <span class="fo_tab_notify" fo_not_counter="" onclick="" style="display:none;">0</span>
                 

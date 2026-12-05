@@ -36,6 +36,17 @@ $has_legacy = (bool) $wpdb->get_var(
 	$wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'siqo_tables' )
 );
 
+if ( $has_legacy ) {
+	SIQOP_insert_table(
+		array(
+			'table_id'          => $source_id,
+			'table_number'      => 'Test Move A',
+			'orders'            => array( $order->get_id() ),
+			'siqo_table_status' => 1,
+		)
+	);
+}
+
 $opened = SIQO_Table_Sessions::open( $source_id );
 siqo_assert( ! is_wp_error( $opened ), 'source session opens' );
 $session_id = (int) $opened['session']->id;

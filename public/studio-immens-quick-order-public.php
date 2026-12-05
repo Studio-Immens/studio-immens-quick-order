@@ -4944,6 +4944,21 @@ function SIQO_flash_tab_clear_table( $poste = '' ){
 	if ( ! $table_id ) {
 		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
 	}
+
+	$siqo_merged_into = (int) get_post_meta( $table_id, '_siqo_merged_into', true );
+	if ( $siqo_merged_into ) {
+		wp_send_json_error(
+			array(
+				'message' => sprintf(
+					/* translators: %s: primary table name. */
+					__( 'Questo tavolo è unito a %s: gestisci il conto dal tavolo principale.', 'studio-immens-quick-order' ),
+					get_the_title( $siqo_merged_into )
+				),
+			),
+			400
+		);
+	}
+
 	// do_action( 'SIQO_flash_tab_clear_table', $order_id );
 	SIQO_update_meta( 'status_table_'.$table_id, 0, 'table_status' );
 	if (function_exists('SIQOP_update_table_from_table_id')) {
@@ -5001,6 +5016,20 @@ function SIQO_flash_tab_pay_ajax(){
 	$table_id = ( isset( $_POST['table_id'] ) ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
 	if ( ! $table_id ) {
 		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	$siqo_merged_into = (int) get_post_meta( $table_id, '_siqo_merged_into', true );
+	if ( $siqo_merged_into ) {
+		wp_send_json_error(
+			array(
+				'message' => sprintf(
+					/* translators: %s: primary table name. */
+					__( 'Questo tavolo è unito a %s: incassa dal tavolo principale.', 'studio-immens-quick-order' ),
+					get_the_title( $siqo_merged_into )
+				),
+			),
+			400
+		);
 	}
 
 	/*
@@ -5865,6 +5894,34 @@ JS
 					<button type="button" class="fo_button_fix" data-siqo-move-submit><?php esc_html_e( 'Sposta', 'studio-immens-quick-order' ); ?></button>
 				</div>
 				<p class="fo_pay_hint" data-siqo-move-status></p>
+			</details>
+		<?php endif; ?>
+
+		<?php
+		$siqo_merge_busy = array();
+		foreach ( $siqo_move_tables as $siqo_merge_table ) {
+			$siqo_merge_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_merge_table->ID ) : '';
+			if ( '1' !== $siqo_merge_status ) {
+				continue;
+			}
+			if ( get_post_meta( $siqo_merge_table->ID, '_siqo_merged_into', true ) ) {
+				continue;
+			}
+			$siqo_merge_busy[] = $siqo_merge_table;
+		}
+		?>
+		<?php if ( ! empty( $siqo_merge_busy ) ) : ?>
+			<details class="siqo-table-move" data-siqo-table-merge data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_merge' ) ); ?>">
+				<summary><?php esc_html_e( 'Unisci tavolo', 'studio-immens-quick-order' ); ?></summary>
+				<div class="siqo-table-move-row">
+					<select data-siqo-merge-target aria-label="<?php esc_attr_e( 'Tavolo da unire a questo', 'studio-immens-quick-order' ); ?>">
+						<?php foreach ( $siqo_merge_busy as $siqo_merge_table ) : ?>
+							<option value="<?php echo esc_attr( $siqo_merge_table->ID ); ?>"><?php echo esc_html( $siqo_merge_table->post_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="fo_button_fix" data-siqo-merge-submit><?php esc_html_e( 'Unisci', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<p class="fo_pay_hint" data-siqo-merge-status></p>
 			</details>
 		<?php endif; ?>
 
