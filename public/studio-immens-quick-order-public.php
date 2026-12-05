@@ -4482,8 +4482,19 @@ if (isset($_POST['foserialmap'])) {
 					}
 				}
 				if ( $verified ) {
-					$total = null;
-					$meta_total = $product ? $product->get_price() : 0;
+					/*
+					 * Pagamento operatore: rispetta il prezzo inviato dal pannello
+					 * (prezzo personalizzato di riga), ma solo se è un numero
+					 * valido. Il percorso cliente resta vincolato al listino.
+					 */
+					$siqo_posted_price = isset( $price_array[ $product_key ] ) ? (float) $price_array[ $product_key ] : null;
+					if ( null !== $siqo_posted_price && $siqo_posted_price >= 0 ) {
+						$total      = $siqo_posted_price * $p_qty;
+						$meta_total = $siqo_posted_price;
+					} else {
+						$total      = null;
+						$meta_total = $product ? $product->get_price() : 0;
+					}
 				}
 					$order->update_meta_data( '{'.substr($pos,1).'}'.sanitize_text_field(key($item['id'])), $meta_total );
 				// if ( $p_qty > 1 ) {
@@ -5050,6 +5061,15 @@ function SIQO_flash_tab_pay_ajax(){
 		);
 	}
 
+	if ( class_exists( 'SIQO_Table_Billing' ) && SIQO_Table_Billing::paid_total( $table_id ) > 0 ) {
+		wp_send_json_error(
+			array(
+				'message' => __( 'Ci sono pagamenti parziali: incassa il residuo dalla scheda “Dividi conto”.', 'studio-immens-quick-order' ),
+			),
+			400
+		);
+	}
+
 	/*
 	 * La ripartizione dell'incasso si valida QUI, prima di creare l'ordine.
 	 *
@@ -5236,6 +5256,134 @@ function SIQOP_get_table_by_table_id_last( $table_id, $type = 'OBJECT', $include
 	return $result;
 }
 
+
+/**
+ * Markup delle operazioni Sposta / Unisci, usato dal drawer del tavolo.
+ *
+ * @return string
+ */
+function siqo_table_ops_move_merge_html() {
+	$siqo_move_tables = get_posts(
+		array(
+			'post_type'      => 'siqo_tables',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+		)
+	);
+
+	$siqo_move_free = array();
+	foreach ( $siqo_move_tables as $siqo_move_table ) {
+		$siqo_move_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_move_table->ID ) : '';
+		if ( '' === $siqo_move_status || '0' === $siqo_move_status || in_array( strtolower( $siqo_move_status ), array( 'free', 'libero' ), true ) ) {
+			$siqo_move_free[] = $siqo_move_table;
+		}
+	}
+
+	$siqo_merge_busy = array();
+	foreach ( $siqo_move_tables as $siqo_merge_table ) {
+		$siqo_merge_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_merge_table->ID ) : '';
+		if ( '1' !== $siqo_merge_status ) {
+			continue;
+		}
+		if ( get_post_meta( $siqo_merge_table->ID, '_siqo_merged_into', true ) ) {
+			continue;
+		}
+		$siqo_merge_busy[] = $siqo_merge_table;
+	}
+
+	ob_start();
+	?>
+	<section class="siqo-ops-section">
+		<h3><?php esc_html_e( 'Sposta tavolo', 'studio-immens-quick-order' ); ?></h3>
+		<?php if ( empty( $siqo_move_free ) ) : ?>
+			<p class="siqo-ops-empty"><?php esc_html_e( 'Nessun tavolo libero disponibile.', 'studio-immens-quick-order' ); ?></p>
+		<?php else : ?>
+			<div class="siqo-table-move" data-siqo-table-move data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_move' ) ); ?>">
+				<div class="siqo-table-move-row">
+					<select data-siqo-move-target aria-label="<?php esc_attr_e( 'Tavolo di destinazione', 'studio-immens-quick-order' ); ?>">
+						<?php foreach ( $siqo_move_free as $siqo_move_table ) : ?>
+							<option value="<?php echo esc_attr( $siqo_move_table->ID ); ?>"><?php echo esc_html( $siqo_move_table->post_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="fo_button_fix" data-siqo-move-submit><?php esc_html_e( 'Sposta', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<p class="fo_pay_hint" data-siqo-move-status></p>
+			</div>
+		<?php endif; ?>
+	</section>
+
+	<section class="siqo-ops-section">
+		<h3><?php esc_html_e( 'Unisci tavolo', 'studio-immens-quick-order' ); ?></h3>
+		<?php if ( empty( $siqo_merge_busy ) ) : ?>
+			<p class="siqo-ops-empty"><?php esc_html_e( 'Nessun altro tavolo occupato da unire.', 'studio-immens-quick-order' ); ?></p>
+		<?php else : ?>
+			<div class="siqo-table-move" data-siqo-table-merge data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_merge' ) ); ?>">
+				<div class="siqo-table-move-row">
+					<select data-siqo-merge-target aria-label="<?php esc_attr_e( 'Tavolo da unire a questo', 'studio-immens-quick-order' ); ?>">
+						<?php foreach ( $siqo_merge_busy as $siqo_merge_table ) : ?>
+							<option value="<?php echo esc_attr( $siqo_merge_table->ID ); ?>"><?php echo esc_html( $siqo_merge_table->post_title ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<button type="button" class="fo_button_fix" data-siqo-merge-submit><?php esc_html_e( 'Unisci', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<p class="fo_pay_hint" data-siqo-merge-status></p>
+			</div>
+		<?php endif; ?>
+	</section>
+	<?php
+	return ob_get_clean();
+}
+
+/**
+ * Markup del conto virtuale e dei pagamenti parziali, usato dentro Paga.
+ *
+ * @return string
+ */
+function siqo_table_split_html() {
+	if ( ! class_exists( 'SIQO_Table_Billing' ) ) {
+		return '';
+	}
+
+	ob_start();
+	?>
+	<div class="siqo-table-move siqo-pay-split" data-siqo-table-split data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_payment' ) ); ?>">
+		<div class="siqo-split-state">
+			<span><?php esc_html_e( 'Totale', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-total>-</strong></span>
+			<span><?php esc_html_e( 'Pagato', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-paid>-</strong></span>
+			<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-remaining>-</strong></span>
+		</div>
+		<div class="siqo-table-move-row">
+			<select data-siqo-split-check aria-label="<?php esc_attr_e( 'Conto da incassare', 'studio-immens-quick-order' ); ?>">
+				<option value="0"><?php esc_html_e( 'Tutto il conto', 'studio-immens-quick-order' ); ?></option>
+			</select>
+			<input type="text" data-siqo-split-amount inputmode="decimal" autocomplete="off" placeholder="<?php esc_attr_e( 'Importo', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Importo da incassare', 'studio-immens-quick-order' ); ?>">
+			<select data-siqo-split-method aria-label="<?php esc_attr_e( 'Strumento di pagamento', 'studio-immens-quick-order' ); ?>">
+				<?php foreach ( ( function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array() ) as $siqo_split_code => $siqo_split_label ) : ?>
+					<option value="<?php echo esc_attr( $siqo_split_code ); ?>" <?php selected( 'elettronico', $siqo_split_code ); ?>><?php echo esc_html( $siqo_split_label ); ?></option>
+				<?php endforeach; ?>
+			</select>
+			<button type="button" class="fo_button_fix" data-siqo-split-submit><?php esc_html_e( 'Incassa', 'studio-immens-quick-order' ); ?></button>
+		</div>
+		<p class="fo_pay_hint" data-siqo-split-status></p>
+		<ul class="siqo-split-list" data-siqo-split-list></ul>
+		<div class="siqo-split-assign">
+			<div class="siqo-split-assign-head">
+				<strong><?php esc_html_e( 'Dividi per righe', 'studio-immens-quick-order' ); ?></strong>
+				<span class="siqo-split-assign-hint"><?php esc_html_e( 'Seleziona le righe e assegna un nome al conto.', 'studio-immens-quick-order' ); ?></span>
+			</div>
+			<div class="siqo-split-items" data-siqo-split-items></div>
+			<div class="siqo-table-move-row">
+				<input type="text" data-siqo-split-label autocomplete="off" placeholder="<?php esc_attr_e( 'Nome conto (es. Marco)', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome del nuovo conto', 'studio-immens-quick-order' ); ?>">
+				<button type="button" class="fo_button_fix" data-siqo-split-assign><?php esc_html_e( 'Crea conto', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<p class="fo_pay_hint" data-siqo-split-assign-status></p>
+		</div>
+	</div>
+	<?php
+	return ob_get_clean();
+}
 
 function SIQO_flash_tab_order( $tavoli = array() ){
 	$order_index = 999999;
@@ -5882,101 +6030,6 @@ JS
 		if ( function_exists('FOP_order_info_tab') ) {
 			FOP_order_info_tab();
 		}?>
-		<?php
-		$siqo_move_tables = get_posts(
-			array(
-				'post_type'      => 'siqo_tables',
-				'post_status'    => 'publish',
-				'posts_per_page' => -1,
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-			)
-		);
-		$siqo_move_free = array();
-		foreach ( $siqo_move_tables as $siqo_move_table ) {
-			$siqo_move_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_move_table->ID ) : '';
-			if ( '' === $siqo_move_status || '0' === $siqo_move_status || in_array( strtolower( $siqo_move_status ), array( 'free', 'libero' ), true ) ) {
-				$siqo_move_free[] = $siqo_move_table;
-			}
-		}
-		?>
-		<?php if ( ! empty( $siqo_move_free ) ) : ?>
-			<details class="siqo-table-move" data-siqo-table-move data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_move' ) ); ?>">
-				<summary><?php esc_html_e( 'Sposta tavolo', 'studio-immens-quick-order' ); ?></summary>
-				<div class="siqo-table-move-row">
-					<select data-siqo-move-target aria-label="<?php esc_attr_e( 'Tavolo di destinazione', 'studio-immens-quick-order' ); ?>">
-						<?php foreach ( $siqo_move_free as $siqo_move_table ) : ?>
-							<option value="<?php echo esc_attr( $siqo_move_table->ID ); ?>"><?php echo esc_html( $siqo_move_table->post_title ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<button type="button" class="fo_button_fix" data-siqo-move-submit><?php esc_html_e( 'Sposta', 'studio-immens-quick-order' ); ?></button>
-				</div>
-				<p class="fo_pay_hint" data-siqo-move-status></p>
-			</details>
-		<?php endif; ?>
-
-		<?php
-		$siqo_merge_busy = array();
-		foreach ( $siqo_move_tables as $siqo_merge_table ) {
-			$siqo_merge_status = function_exists( 'SIQO_get_meta' ) ? (string) SIQO_get_meta( 'status_table_' . $siqo_merge_table->ID ) : '';
-			if ( '1' !== $siqo_merge_status ) {
-				continue;
-			}
-			if ( get_post_meta( $siqo_merge_table->ID, '_siqo_merged_into', true ) ) {
-				continue;
-			}
-			$siqo_merge_busy[] = $siqo_merge_table;
-		}
-		?>
-		<?php if ( ! empty( $siqo_merge_busy ) ) : ?>
-			<details class="siqo-table-move" data-siqo-table-merge data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_merge' ) ); ?>">
-				<summary><?php esc_html_e( 'Unisci tavolo', 'studio-immens-quick-order' ); ?></summary>
-				<div class="siqo-table-move-row">
-					<select data-siqo-merge-target aria-label="<?php esc_attr_e( 'Tavolo da unire a questo', 'studio-immens-quick-order' ); ?>">
-						<?php foreach ( $siqo_merge_busy as $siqo_merge_table ) : ?>
-							<option value="<?php echo esc_attr( $siqo_merge_table->ID ); ?>"><?php echo esc_html( $siqo_merge_table->post_title ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<button type="button" class="fo_button_fix" data-siqo-merge-submit><?php esc_html_e( 'Unisci', 'studio-immens-quick-order' ); ?></button>
-				</div>
-				<p class="fo_pay_hint" data-siqo-merge-status></p>
-			</details>
-		<?php endif; ?>
-
-		<?php if ( class_exists( 'SIQO_Table_Billing' ) ) : ?>
-			<details class="siqo-table-move" data-siqo-table-split data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_payment' ) ); ?>">
-				<summary><?php esc_html_e( 'Dividi conto', 'studio-immens-quick-order' ); ?></summary>
-				<div class="siqo-split-state">
-					<span><?php esc_html_e( 'Totale', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-total>—</strong></span>
-					<span><?php esc_html_e( 'Pagato', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-paid>—</strong></span>
-					<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-remaining>—</strong></span>
-				</div>
-				<div class="siqo-table-move-row">
-					<select data-siqo-split-check aria-label="<?php esc_attr_e( 'Conto da incassare', 'studio-immens-quick-order' ); ?>">
-						<option value="0"><?php esc_html_e( 'Tutto il conto', 'studio-immens-quick-order' ); ?></option>
-					</select>
-					<input type="text" data-siqo-split-amount inputmode="decimal" autocomplete="off" placeholder="<?php esc_attr_e( 'Importo', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Importo da incassare', 'studio-immens-quick-order' ); ?>">
-					<select data-siqo-split-method aria-label="<?php esc_attr_e( 'Strumento di pagamento', 'studio-immens-quick-order' ); ?>">
-						<?php foreach ( ( function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array() ) as $siqo_split_code => $siqo_split_label ) : ?>
-							<option value="<?php echo esc_attr( $siqo_split_code ); ?>" <?php selected( 'elettronico', $siqo_split_code ); ?>><?php echo esc_html( $siqo_split_label ); ?></option>
-						<?php endforeach; ?>
-					</select>
-					<button type="button" class="fo_button_fix" data-siqo-split-submit><?php esc_html_e( 'Incassa', 'studio-immens-quick-order' ); ?></button>
-				</div>
-				<p class="fo_pay_hint" data-siqo-split-status></p>
-				<ul class="siqo-split-list" data-siqo-split-list></ul>
-				<details class="siqo-split-assign">
-					<summary><?php esc_html_e( 'Dividi per righe', 'studio-immens-quick-order' ); ?></summary>
-					<div class="siqo-split-items" data-siqo-split-items></div>
-					<div class="siqo-table-move-row">
-						<input type="text" data-siqo-split-label autocomplete="off" placeholder="<?php esc_attr_e( 'Nome conto (es. Marco)', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome del nuovo conto', 'studio-immens-quick-order' ); ?>">
-						<button type="button" class="fo_button_fix" data-siqo-split-assign><?php esc_html_e( 'Crea conto', 'studio-immens-quick-order' ); ?></button>
-					</div>
-					<p class="fo_pay_hint" data-siqo-split-assign-status></p>
-				</details>
-			</details>
-		<?php endif; ?>
-
 		<div class="FO_flash_tab_footer"
 			data-session-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 			data-session-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_session' ) ); ?>"
@@ -5987,15 +6040,13 @@ JS
 <strong class="fo_tab_table_name"> - - - - </strong>
 </div>
 
-<div class="fo_button_fix fo_clear_table_button siqo-secondary" style="margin: 0 auto 0 15px;" role="button" tabindex="0" onclick="SIQO_tab_clear_table()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_clear_table();}"><?php esc_html_e('LIBERA','studio-immens-quick-order');?></div>
+<div class="fo_button_fix siqo-ops-trigger siqo-secondary" role="button" tabindex="0" onclick="SIQO_table_ops_open(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_table_ops_open(this);}">
+<span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
+<?php esc_html_e('OPERAZIONI','studio-immens-quick-order');?>
+</div>
 <!-- <textarea class="fo_tab_fix_order_note" name="order_note" placeholder="Note..." style=""></textarea> -->
 <div class="fo_button_fix fo_pay_table_button siqo-secondary" style="margin-left:6px;" fotableid="" role="button" tabindex="0" onclick="SIQO_pay_tab_Card_show(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_pay_tab_Card_show(this);}">
 <?php esc_html_e('PAGA','studio-immens-quick-order');?>
-</div>
-
-<?php /* Apre/chiude il tavolo per gli ordini dei clienti (sessione QR). */ ?>
-<div class="fo_button_fix fo_session_button siqo-secondary" style="margin-left:6px;" fotableid="" data-active="0" role="button" tabindex="0" aria-pressed="false" onclick="SIQO_tab_toggle_session(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_toggle_session(this);}">
-<span class="fo_session_button_label"><?php esc_html_e('APRI','studio-immens-quick-order');?></span>
 </div>
 
 <?php /* Il paga è una vista a schermo intero: vive FUORI dal pannello ordine,
@@ -6008,6 +6059,48 @@ JS
 </div>
 <div class="fo_button_fix fo_pay_show_keyboard_button" style="" role="button" tabindex="0" aria-label="<?php esc_attr_e('Apri tastierino quantità','studio-immens-quick-order'); ?>" onclick="SIQO_tab_show_keyboard_button()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_show_keyboard_button();}">
 <span class="dashicons dashicons-editor-table" aria-hidden="true"></span>
+</div>
+
+<div class="siqo-table-ops" data-siqo-table-ops hidden>
+	<div class="siqo-table-ops-backdrop" data-siqo-ops-close></div>
+	<aside class="siqo-table-ops-panel" role="dialog" aria-modal="true" aria-labelledby="siqo-ops-title">
+		<div class="siqo-table-ops-head">
+			<div>
+				<span class="siqo-ops-kicker"><?php esc_html_e( 'Operazioni tavolo', 'studio-immens-quick-order' ); ?></span>
+				<h2 id="siqo-ops-title" data-siqo-ops-title><?php esc_html_e( 'Tavolo', 'studio-immens-quick-order' ); ?></h2>
+				<p data-siqo-ops-meta></p>
+			</div>
+			<button type="button" class="siqo-table-ops-close" data-siqo-ops-close aria-label="<?php esc_attr_e( 'Chiudi operazioni', 'studio-immens-quick-order' ); ?>">
+				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+			</button>
+		</div>
+		<div class="siqo-table-ops-body">
+			<section class="siqo-ops-section">
+				<h3><?php esc_html_e( 'Stato del tavolo', 'studio-immens-quick-order' ); ?></h3>
+				<div class="siqo-ops-status">
+					<div class="siqo-ops-status-copy">
+						<strong data-siqo-ops-status-label><?php esc_html_e( 'Libero', 'studio-immens-quick-order' ); ?></strong>
+						<span data-siqo-ops-session-label><?php esc_html_e( 'Ordini QR chiusi', 'studio-immens-quick-order' ); ?></span>
+					</div>
+					<div class="siqo-ops-status-actions">
+						<div class="fo_button_fix fo_session_button siqo-secondary" fotableid="" data-active="0" role="button" tabindex="0" aria-pressed="false" onclick="SIQO_tab_toggle_session(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_toggle_session(this);}">
+							<span class="fo_session_button_label"><?php esc_html_e( 'APRI', 'studio-immens-quick-order' ); ?></span>
+						</div>
+						<div class="fo_button_fix fo_clear_table_button siqo-danger" role="button" tabindex="0" onclick="SIQO_tab_clear_table()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();SIQO_tab_clear_table();}">
+							<?php esc_html_e( 'LIBERA', 'studio-immens-quick-order' ); ?>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<?php echo wp_kses( siqo_table_ops_move_merge_html(), siqo_allowed_html() ); ?>
+
+			<section class="siqo-ops-section">
+				<h3><?php esc_html_e( 'Storico del tavolo', 'studio-immens-quick-order' ); ?></h3>
+				<div class="siqo-ops-history" data-siqo-ops-history></div>
+			</section>
+		</div>
+	</aside>
 </div>
 
 			<input id="table_name" type="hidden" name="table_name_cpt" value="">
@@ -6173,7 +6266,9 @@ function SIQO_pay_this_order_tab(){
 		}
 	}
 ?>
-	<div class="FO_flash_tab_order_pay_container fo_flex" style="display:none;">
+	<div class="FO_flash_tab_order_pay_container fo_flex" style="display:none;"
+		data-siqo-pay-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+		data-siqo-pay-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_pay_edit' ) ); ?>">
 
 		<div class="FOloadingCardPublic tab_fix_load" style="display:none;">
 			<span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
@@ -6200,20 +6295,51 @@ function SIQO_pay_this_order_tab(){
 				</div>
 				<span class="fo_pay_count" aria-label="<?php esc_attr_e('Numero articoli','studio-immens-quick-order');?>"></span>
 			</div>
-			<div class="fo_flex fo_list_items">
+			<div class="siqo-pay-tabs" role="tablist">
+				<button type="button" class="siqo-pay-tab is-active" data-siqo-pay-tab="items" role="tab" aria-selected="true"><?php esc_html_e( 'Conto unico', 'studio-immens-quick-order' ); ?></button>
+				<button type="button" class="siqo-pay-tab" data-siqo-pay-tab="split" role="tab" aria-selected="false"><?php esc_html_e( 'Dividi conto', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<div class="siqo-pay-pane is-active" data-siqo-pay-pane="items" role="tabpanel">
+				<div class="siqo-pay-add">
+					<label class="siqo-pay-add-label" for="siqo-pay-product-search"><?php esc_html_e( 'Aggiungi articolo', 'studio-immens-quick-order' ); ?></label>
+					<div class="siqo-pay-add-input">
+						<input id="siqo-pay-product-search" type="search" data-siqo-pay-product-search autocomplete="off" placeholder="<?php esc_attr_e( 'Cerca nel catalogo…', 'studio-immens-quick-order' ); ?>">
+						<span class="dashicons dashicons-search" aria-hidden="true"></span>
+					</div>
+					<select class="siqo-pay-add-check" data-siqo-pay-add-check hidden aria-label="<?php esc_attr_e( 'Conto di destinazione', 'studio-immens-quick-order' ); ?>"></select>
+					<div class="siqo-pay-add-results" data-siqo-pay-add-results hidden></div>
+				</div>
+				<div class="fo_flex fo_list_items">
+				</div>
+			</div>
+			<div class="siqo-pay-pane" data-siqo-pay-pane="split" role="tabpanel">
+				<?php echo wp_kses( siqo_table_split_html(), siqo_allowed_html() ); ?>
 			</div>
 			<div class="fo_flex fo_list_final_order">
 			</div>
 		</div>
 
 		<div class="fo_pay_column fo_pay_side">
-			<div class="fo_pay_section_head">
-				<div>
-					<span class="fo_pay_section_kicker"><?php esc_html_e('Anagrafica','studio-immens-quick-order');?></span>
-					<h3><?php esc_html_e('Cliente','studio-immens-quick-order');?></h3>
+			<div class="siqo-pay-summary">
+				<div class="siqo-pay-summary-cell">
+					<span><?php esc_html_e( 'Totale', 'studio-immens-quick-order' ); ?></span>
+					<strong data-siqo-pay-summary-total>—</strong>
 				</div>
-				<span class="fo_pay_optional"><?php esc_html_e('Opzionale','studio-immens-quick-order');?></span>
+				<div class="siqo-pay-summary-cell">
+					<span><?php esc_html_e( 'Pagato', 'studio-immens-quick-order' ); ?></span>
+					<strong data-siqo-pay-summary-paid>—</strong>
+				</div>
+				<div class="siqo-pay-summary-cell is-emphasis">
+					<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?></span>
+					<strong data-siqo-pay-summary-remaining>—</strong>
+				</div>
 			</div>
+
+			<details class="siqo-pay-fold" data-siqo-pay-customer open>
+				<summary>
+					<span><?php esc_html_e( 'Cliente', 'studio-immens-quick-order' ); ?></span>
+					<small><?php esc_html_e( 'Opzionale', 'studio-immens-quick-order' ); ?></small>
+				</summary>
 			<div class="fo_pay_body fo_flex">
 				<p class="fo_pay_hint"><?php esc_html_e('Puoi collegare un cliente esistente oppure inserire i dati del nuovo cliente.','studio-immens-quick-order');?></p>
 				<div class="fo_pay_customer_type">
@@ -6279,7 +6405,13 @@ function SIQO_pay_this_order_tab(){
 
 			<div class="FO_customers_container">
 			</div>
+			</details>
 
+			<details class="siqo-pay-fold" data-siqo-pay-discounts>
+				<summary>
+					<span><?php esc_html_e( 'Sconti', 'studio-immens-quick-order' ); ?></span>
+					<small><?php esc_html_e( 'Coupon', 'studio-immens-quick-order' ); ?></small>
+				</summary>
 			<div class="siqo-pay-discounts" data-siqo-pay-discounts>
 				<div class="fo_pay_section_head">
 					<div>
@@ -6328,6 +6460,7 @@ function SIQO_pay_this_order_tab(){
 
 				<p class="siqo-pay-coupon-message" data-siqo-pay-coupon-message hidden></p>
 			</div>
+			</details>
 
 			<?php
 			$siqo_tender_types   = function_exists( 'siqo_tender_types' ) ? siqo_tender_types() : array();
@@ -6437,6 +6570,10 @@ function SIQO_pay_this_order_tab(){
 				<span class="siqo-pay-discount-line" data-siqo-pay-discount-line hidden></span>
 				<span class="fo_pay_total_line">
 					<strong class="fo_pay_total"></strong>
+				</span>
+				<span class="siqo-pay-footer-meta">
+					<span><?php esc_html_e( 'Pagato', 'studio-immens-quick-order' ); ?> <strong data-siqo-pay-footer-paid>—</strong></span>
+					<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?> <strong data-siqo-pay-footer-remaining>—</strong></span>
 				</span>
 			</div>
 

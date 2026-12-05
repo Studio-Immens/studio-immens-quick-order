@@ -1127,7 +1127,7 @@ console.log(foserialmap);
 	}
 		jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: {
 		    action: 'SIQO_submit_order_ajax',
 		    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -1196,7 +1196,7 @@ function SIQO_order_list_ajax(item){
 		// console.log(' order submitted sucessfully !!! ');
 			jQuery.ajax({
 			type: 'POST',
-			url: siqo_ajax_view_orders_vars.ajaxurl,
+			url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 			data: {
 			    action: 'SIQO_flash_list_order_ajax',
 			    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -2194,6 +2194,98 @@ function SIQO_tab_update_footer_buttons( status, sessionActive ){
 }
 
 /**
+ * Apre il drawer con le operazioni del tavolo.
+ *
+ * @param {Element} button Pulsante premuto.
+ */
+function SIQO_table_ops_open( button ) {
+	var tableId = jQuery( 'input[name="table_ID"]' ).val() || jQuery( button ).attr( 'fotableid' ) || '';
+	var $drawer = jQuery( '[data-siqo-table-ops]' );
+	if ( ! $drawer.length || ! tableId ) {
+		return;
+	}
+
+	var $card = jQuery( '.fo_table_cell[fo_tableid="' + tableId + '"]' );
+	var tableName = jQuery( '.fo_tab_table_name' ).text() || $card.attr( 'data-table-name' ) || '';
+	var statusLabel = $card.attr( 'data-table-status-label' ) || $card.find( '.fo_status_string' ).text() || '';
+	var sessionActive = String( jQuery( '.fo_session_button' ).attr( 'data-active' ) ) === '1';
+
+	$drawer.find( '[data-siqo-ops-title]' ).text( tableName || 'Tavolo' );
+	$drawer.find( '[data-siqo-ops-meta]' ).text( statusLabel );
+	$drawer.find( '[data-siqo-ops-status-label]' ).text( statusLabel || '—' );
+	$drawer.find( '[data-siqo-ops-session-label]' ).text( sessionActive ? 'Ordini QR aperti' : 'Ordini QR chiusi' );
+
+	/* Non puoi unire un tavolo a se stesso. */
+	$drawer.find( '[data-siqo-merge-target] option' ).each(function () {
+		if ( String( this.value ) === String( tableId ) ) {
+			jQuery( this ).remove();
+		}
+	});
+	var $mergeSelect = $drawer.find( '[data-siqo-merge-target]' );
+	if ( $mergeSelect.length && ! $mergeSelect.find( 'option' ).length ) {
+		$mergeSelect.closest( '.siqo-ops-section' ).find( '.siqo-ops-empty' ).remove();
+		$mergeSelect.closest( '.siqo-table-move' ).replaceWith( '<p class="siqo-ops-empty">Nessun altro tavolo occupato da unire.</p>' );
+	}
+
+	/* Storico: righe già presenti nel pannello, senza nuove chiamate. */
+	var $history = $drawer.find( '[data-siqo-ops-history]' ).empty();
+	var rows = 0;
+	jQuery( '.fo_order_table_story[fotableid="' + tableId + '"]' ).each(function () {
+		var orderId = jQuery(this).attr( 'fo_order_id' );
+		if ( ! orderId ) {
+			return;
+		}
+		rows++;
+		var total = parseFloat( jQuery(this).attr( 'fo_order_total' ) ) || 0;
+		var text  = jQuery.trim( jQuery(this).text() ) || ( 'Ordine #' + orderId );
+		var $button = jQuery( '<button type="button" class="siqo-ops-history-row"></button>' );
+		$button.attr( 'data-siqo-ops-order', orderId );
+		$button.append( jQuery( '<span class="siqo-ops-history-id"></span>' ).text( '#' + orderId ) );
+		$button.append( jQuery( '<span class="siqo-ops-history-meta"></span>' ).text( text.replace( /#\d+/g, '' ).trim() ) );
+		$button.append( jQuery( '<strong class="siqo-ops-history-total"></strong>' ).text( siqo_pay_money( total ) ) );
+		$history.append( $button );
+	});
+	if ( ! rows ) {
+		$history.append( '<p class="siqo-ops-empty">Nessun ordine registrato per questo tavolo.</p>' );
+	}
+
+	$drawer.removeAttr( 'hidden' ).addClass( 'is-open' );
+	jQuery( 'body' ).addClass( 'siqo-ops-open' );
+	jQuery( '.fo_session_button' ).attr( 'fotableid', tableId );
+	jQuery( '.fo_clear_table_button' ).attr( 'fotableid', tableId );
+	setTimeout(function () {
+		$drawer.find( '.siqo-table-ops-close' ).trigger( 'focus' );
+	}, 30 );
+}
+
+function SIQO_table_ops_close() {
+	var $drawer = jQuery( '[data-siqo-table-ops]' );
+	$drawer.removeClass( 'is-open' ).attr( 'hidden', 'hidden' );
+	jQuery( 'body' ).removeClass( 'siqo-ops-open' );
+}
+
+jQuery( document ).on( 'click', '[data-siqo-ops-close]', function ( event ) {
+	event.preventDefault();
+	SIQO_table_ops_close();
+});
+
+jQuery( document ).on( 'keydown', function ( event ) {
+	if ( event.key === 'Escape' && jQuery( '[data-siqo-table-ops].is-open' ).length ) {
+		SIQO_table_ops_close();
+	}
+});
+
+jQuery( document ).on( 'click', '.siqo-ops-history-row', function () {
+	var orderId = jQuery(this).attr( 'data-siqo-ops-order' );
+	var source  = jQuery( '.fo_order_table_story[fotableid="' + jQuery( 'input[name="table_ID"]' ).val() + '"][fo_order_id="' + orderId + '"]' ).first();
+	if ( source.length && typeof siqo_filter_tab_story === 'function' ) {
+		siqo_filter_tab_story( source[0], orderId );
+		SIQO_table_ops_close();
+	}
+});
+
+
+/**
  * Apre o chiude la sessione del tavolo (ordini dei clienti dal QR).
  */
 function SIQO_tab_toggle_session( button ){
@@ -2204,6 +2296,9 @@ function SIQO_tab_toggle_session( button ){
 
 	var footer = jQuery('.FO_flash_tab_footer');
 	var ajaxUrl = footer.attr('data-session-ajax') || ( window.siqo_ajax_view_orders_vars && siqo_ajax_view_orders_vars.ajaxurl ) || '';
+	if ( typeof siqo_move_ajax_url === 'function' ) {
+		ajaxUrl = siqo_move_ajax_url( ajaxUrl );
+	}
 	var nonce = footer.attr('data-session-nonce') || '';
 	var tableId = $button.attr('fotableid') || jQuery('input[name="table_ID"]').val();
 	var attivo = String( $button.attr('data-active') ) === '1';
@@ -2234,6 +2329,7 @@ function SIQO_tab_toggle_session( button ){
 			var nuovoStato = !! response.data.active;
 			$button.attr('data-active', nuovoStato ? '1' : '0');
 			SIQO_tab_update_footer_buttons( jQuery('.fo_table_cell[fo_tableid="' + tableId + '"]').attr('fotable_status'), nuovoStato );
+			jQuery('[data-siqo-ops-session-label]').text( nuovoStato ? 'Ordini QR aperti' : 'Ordini QR chiusi' );
 
 			var $card = jQuery('.fo_table_cell[fo_tableid="' + tableId + '"]');
 			$card.attr('data-session-active', nuovoStato ? '1' : '0');
@@ -2331,7 +2427,7 @@ function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 	}
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: {
 		    action: 'SIQO_flash_tab_clear_table',
 		    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -2386,7 +2482,7 @@ function siqo_clear_all_tables( def_confirm = false ){
 
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: {
 		    action: 'SIQO_flash_tab_clear_all_tables',
 		    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -2498,7 +2594,7 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: jQuery.extend({
 			action: action,
 			nonce: siqo_ajax_view_orders_vars.nonce,
@@ -2818,10 +2914,26 @@ var pay_items_count = 0;
 
 		item_clone.append( '<span class="fo_pay_line_qty">\u00d7' + item_qty + '</span>' );
 		item_clone.append( '<span class="fo_pay_line_price">' + item_line_total.toFixed( 2 ) + '</span>' );
-		item_clone.append(
+
+		var $actions = jQuery( '<span class="siqo-pay-line-actions"></span>' );
+		$actions.append(
 			'<button type="button" class="siqo-pay-line-remove" aria-label="Rimuovi articolo" title="Rimuovi articolo">' +
 			'<span class="dashicons dashicons-trash" aria-hidden="true"></span></button>'
 		);
+
+		var pay_product_id = parseInt( jQuery( source ).attr( 'foprodid' ), 10 ) || 0;
+		if ( pay_product_id > 0 ) {
+			$actions.append(
+				'<button type="button" class="siqo-pay-line-edit" aria-label="Modifica prezzo" title="Modifica prezzo">' +
+				'<span class="dashicons dashicons-edit" aria-hidden="true"></span></button>'
+			);
+		}
+		item_clone.append( $actions );
+
+		$payRow.attr( 'data-siqo-order-id', jQuery( source ).attr( 'fo_index_story' ) || '' );
+		$payRow.attr( 'data-siqo-product-id', pay_product_id );
+		$payRow.attr( 'data-siqo-qty', item_qty );
+		$payRow.attr( 'data-siqo-unit-price', item_price );
 
 		tot = parseFloat( tot ) + item_line_total;
 		pay_items_count++;
@@ -2835,6 +2947,23 @@ var pay_items_count = 0;
 	});
 	jQuery('.fo_column_riepilogo .fo_tab_prod').each(function(i,e){
 		jQuery('.fo_list_items').append( siqo_build_pay_row( e ) );
+	});
+
+	/*
+	 * Chiavi stabili per le righe: ordine + prodotto + occorrenza.
+	 * Servono a modificare la riga giusta anche quando lo stesso prodotto
+	 * compare due volte nel conto.
+	 */
+	var siqoOccurrence = {};
+	var siqoRowSeq = 0;
+	jQuery('.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-row').each(function () {
+		var $row = jQuery(this);
+		var key  = String( $row.attr('data-siqo-order-id') ) + ':' + String( $row.attr('data-siqo-product-id') );
+		var occ  = siqoOccurrence[key] || 0;
+		siqoOccurrence[key] = occ + 1;
+		siqoRowSeq++;
+		$row.attr('data-siqo-occurrence', occ);
+		$row.attr('data-siqo-row-key', 'p' + siqoRowSeq + '-' + Date.now());
 	});
 var index = 10000;
 	jQuery('.fo_order_table_story[fotableid="'+jQuery(input).attr('fotableid')+'"]').each(function(i,e){
@@ -2851,30 +2980,42 @@ var index = 10000;
 
 	/*
 	 * Rimozione di un articolo dal conto.
-	 * Toglie la riga, ricalcola il totale dalle righe rimaste e aggiorna il
-	 * contatore: prima non esisteva alcun modo di togliere un articolo qui.
+	 *
+	 * La riga viene rimossa anche sul server: così il conto, il ledger e il
+	 * conto virtuale restano allineati anche quando il pagamento è parziale.
 	 */
 	jQuery('.FO_flash_tab_order_pay_container .fo_list_items')
 		.off('click.siqoPayRemove', '.siqo-pay-line-remove')
 		.on('click.siqoPayRemove', '.siqo-pay-line-remove', function (event) {
 			event.preventDefault();
 			event.stopPropagation();
-			var $row = jQuery(this).closest('.siqo-pay-row, .fo_tab_prod, .siqo-pay-line');
-			$row.remove();
-
-			var nuovoTot = 0;
-			var nuoveRighe = 0;
-			jQuery('.FO_flash_tab_order_pay_container .fo_list_items > *').each(function () {
-				var q = parseInt(jQuery(this).find('.fo_pay_line_qty').first().text().replace(/[^0-9]/g, ''), 10) || 1;
-				var prezzo = parseFloat(jQuery(this).find('.fo_pay_line_price').first().text()) || 0;
-				// il prezzo mostrato è già il totale riga
-				nuovoTot += prezzo;
-				nuoveRighe++;
-			});
-			jQuery('.fo_pay_total').text(nuovoTot.toFixed(2) + jQuery('.fo_woo_symb').text());
-			jQuery('.fo_pay_count').text(nuoveRighe);
-			SIQO_pay_tenders_refresh();
+			var $row = jQuery(this).closest('.siqo-pay-row');
+			var name = jQuery.trim( $row.find('.FO_prod_name_manage').first().text() ) || 'questo articolo';
+			SIQO_confirm(
+				"siqo_pay_remove_row('" + $row.attr('data-siqo-row-key') + "')",
+				'Rimuovere "' + name + '" dal conto?'
+			);
+		})
+		.off('click.siqoPayEdit', '.siqo-pay-line-edit')
+		.on('click.siqoPayEdit', '.siqo-pay-line-edit', function (event) {
+			event.preventDefault();
+			event.stopPropagation();
+			siqo_pay_open_price_editor( jQuery(this).closest('.siqo-pay-row') );
 		});
+
+	siqo_pay_update_summary_from_dom();
+	siqo_pay_bind_tools();
+
+	/*
+	 * Lo stato server porta pagato, residuo e righe bloccate: il DOM da solo
+	 * non li conosce. Non ridisegna le righe, quindi note e varianti restano.
+	 */
+	var siqoPayTable = jQuery( input ).attr( 'fotableid' ) || jQuery( 'input[name="table_ID"]' ).val() || '';
+	if ( siqoPayTable ) {
+		siqo_pay_request( 'siqo_pay_state', { table_id: siqoPayTable }, function ( data ) {
+			siqo_pay_apply_state( data.state );
+		});
+	}
 }
 function SIQO_pay_tab_Card_hide( input ){
 	jQuery('.fo_list_items').empty();
@@ -2885,6 +3026,415 @@ function SIQO_pay_tab_Card_hide( input ){
 	jQuery('.fo_pay_tab_show').hide();
 	jQuery('.FO_customers_container').empty();
 }
+
+/**
+ * Contesto AJAX del pannello Paga.
+ *
+ * @return {object|null}
+ */
+function siqo_pay_context() {
+	var container = jQuery('.FO_flash_tab_order_pay_container');
+	if ( ! container.length ) {
+		return null;
+	}
+	var tableId = jQuery('input[name="table_ID"]').val() || '';
+	var ajaxUrl = container.attr('data-siqo-pay-ajax') || '';
+	if ( typeof siqo_move_ajax_url === 'function' ) {
+		ajaxUrl = siqo_move_ajax_url( ajaxUrl );
+	}
+	return {
+		ajax: ajaxUrl,
+		nonce: container.attr('data-siqo-pay-nonce') || '',
+		tableId: String( tableId )
+	};
+}
+
+/**
+ * Richiesta AJAX con messaggio d'errore uniforme.
+ */
+function siqo_pay_request( action, data, done ) {
+	var ctx = siqo_pay_context();
+	if ( ! ctx || ! ctx.ajax || ! ctx.nonce ) {
+		return;
+	}
+	jQuery.ajax({
+		type: 'POST',
+		url: ctx.ajax,
+		dataType: 'json',
+		data: jQuery.extend( { action: action, nonce: ctx.nonce }, data )
+	}).done(function ( response ) {
+		if ( response && response.success && response.data ) {
+			done( response.data );
+			return;
+		}
+		var message = response && response.data && response.data.message ? response.data.message : 'Operazione non riuscita.';
+		SIQO_alert( '', message );
+	}).fail(function ( xhr ) {
+		var message = 'Errore di comunicazione con il server.';
+		if ( xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message ) {
+			message = xhr.responseJSON.data.message;
+		}
+		SIQO_alert( '', message );
+	});
+}
+
+/**
+ * Allinea l'unico strumento di pagamento al nuovo totale dopo una modifica.
+ *
+ * Se l'operatore ha già scritto una ripartizione manuale (più strumenti, o
+ * un importo diverso dal totale precedente) non la tocchiamo: il pannello
+ * mostrerà lo sbilancio e il pulsante resterà bloccato.
+ */
+function siqo_pay_sync_tenders_total( newTotal, previousTotal ) {
+	var $rows = jQuery( '[data-siqo-pay-tenders] [data-siqo-tender-row]' );
+	if ( $rows.length === 1 ) {
+		var $amount = $rows.eq( 0 ).find( '[data-siqo-tender-amount]' );
+		var raw     = jQuery.trim( String( $amount.val() || '' ) );
+		var current = siqo_tender_parse_amount( raw );
+		if (
+			raw === '' ||
+			( ! isNaN( previousTotal ) && previousTotal > 0 && Math.abs( current - previousTotal ) < 0.005 ) ||
+			( ! isNaN( newTotal ) && Math.abs( current - newTotal ) < 0.005 )
+		) {
+			$amount.val( Number( newTotal ).toFixed( 2 ) );
+		}
+	}
+	SIQO_pay_tenders_refresh();
+}
+
+/**
+ * Aggiorna totale, riepilogo e blocchi dopo una modifica.
+ */
+function siqo_pay_apply_state( state ) {
+	if ( ! state ) {
+		return;
+	}
+	window.siqoPayState = state;
+
+	var total = Number( state.total ) || 0;
+	var previousTotal = Number( jQuery('.fo_pay_total').data( 'siqo-base-total' ) );
+	jQuery('.fo_pay_total')
+		.data( 'siqo-base-total', total )
+		.text( siqo_pay_money( total ) );
+	jQuery( '[data-siqo-pay-summary-total]' ).text( siqo_pay_money( total ) );
+	jQuery( '[data-siqo-pay-summary-paid]' ).text( siqo_pay_money( state.paid ) );
+	jQuery( '[data-siqo-pay-summary-remaining]' ).text( siqo_pay_money( state.remaining ) );
+	jQuery( '[data-siqo-pay-footer-paid]' ).text( siqo_pay_money( state.paid ) );
+	jQuery( '[data-siqo-pay-footer-remaining]' ).text( siqo_pay_money( state.remaining ) );
+	jQuery( '.fo_pay_count' ).text( ( state.items || [] ).length );
+	jQuery( '.siqo-pay-add' ).toggle( !! state.can_edit );
+
+	var $checkSelect = jQuery( '[data-siqo-pay-add-check]' );
+	var checks       = state.checks || [];
+	if ( checks.length > 1 ) {
+		var selectedCheck = $checkSelect.val();
+		$checkSelect.empty();
+		checks.forEach(function ( check ) {
+			$checkSelect.append(
+				jQuery( '<option></option>' )
+					.attr( 'value', check.id )
+					.text( check.label + ' · ' + siqo_pay_money( check.remaining ) )
+			);
+		});
+		if ( selectedCheck ) {
+			$checkSelect.val( selectedCheck );
+		}
+		$checkSelect.removeAttr( 'hidden' );
+	} else {
+		$checkSelect.attr( 'hidden', 'hidden' ).empty();
+	}
+
+	var items = state.items || [];
+	jQuery( '.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-row' ).each(function () {
+		var $row = jQuery(this);
+		var oid  = String( $row.attr( 'data-siqo-order-id' ) );
+		var pid  = String( $row.attr( 'data-siqo-product-id' ) );
+		var occ  = String( $row.attr( 'data-siqo-occurrence' ) );
+		var match = null;
+		for ( var i = 0; i < items.length; i++ ) {
+			if ( String( items[i].order_id ) === oid && String( items[i].product_id ) === pid && String( items[i].occurrence || 0 ) === occ ) {
+				match = items[i];
+				break;
+			}
+		}
+		var editable = !!( match && match.editable && state.can_edit );
+		$row.toggleClass( 'is-locked', ! editable );
+		$row.find( '.siqo-pay-line-edit, .siqo-pay-line-remove' ).prop( 'disabled', ! editable );
+	});
+
+	siqo_pay_sync_tenders_total( total, previousTotal );
+
+	var partial = Number( state.paid ) > 0.001 && ! state.closed;
+	var $fullPay = jQuery( '.FO_flash_tab_order_pay_container .fo_pay_footer .fo_pay_table_button' );
+	$fullPay.prop( 'disabled', partial );
+	$fullPay.toggleClass( 'is-inactive', partial );
+	$fullPay.attr( 'title', partial ? 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.' : '' );
+	var $warning = jQuery( '[data-siqo-pay-warning]' );
+	if ( partial ) {
+		$warning.text( 'Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”.' ).removeAttr( 'hidden' );
+	} else if ( $warning.text().indexOf( 'Pagamenti parziali' ) === 0 ) {
+		$warning.attr( 'hidden', 'hidden' ).text( '' );
+	}
+
+	var split = document.querySelector( '[data-siqo-table-split]' );
+	if ( split && typeof siqo_split_refresh === 'function' ) {
+		siqo_split_refresh( split );
+	}
+}
+
+function siqo_pay_update_summary_from_dom() {
+	var total = 0;
+	jQuery( '.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-row' ).each(function () {
+		total += parseFloat( jQuery(this).find( '.fo_pay_line_price' ).first().text() ) || 0;
+	});
+	jQuery( '[data-siqo-pay-summary-total]' ).text( siqo_pay_money( total ) );
+	jQuery( '.fo_pay_total' ).data( 'siqo-base-total', total );
+}
+
+/**
+ * Aggiorna subito il riepilogo con lo stato del ledger (pagato/residuo).
+ */
+function siqo_pay_apply_billing_summary( state ) {
+	if ( ! state ) {
+		return;
+	}
+	jQuery( '[data-siqo-pay-summary-paid]' ).text( siqo_pay_money( state.paid ) );
+	jQuery( '[data-siqo-pay-summary-remaining]' ).text( siqo_pay_money( state.remaining ) );
+	jQuery( '[data-siqo-pay-footer-paid]' ).text( siqo_pay_money( state.paid ) );
+	jQuery( '[data-siqo-pay-footer-remaining]' ).text( siqo_pay_money( state.remaining ) );
+	if ( Number( state.paid ) > 0.001 ) {
+		var $fullPay = jQuery( '.FO_flash_tab_order_pay_container .fo_pay_footer .fo_pay_table_button' );
+		$fullPay.prop( 'disabled', true ).addClass( 'is-inactive' );
+		jQuery( '[data-siqo-pay-warning]' )
+			.text( 'Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”.' )
+			.removeAttr( 'hidden' );
+	}
+}
+
+/**
+ * Ricarica lo stato server del conto (dopo pagamenti parziali o split).
+ */
+function siqo_pay_refresh_state() {
+	var ctx = siqo_pay_context();
+	if ( ! ctx || ! ctx.tableId ) {
+		return;
+	}
+	siqo_pay_request( 'siqo_pay_state', { table_id: ctx.tableId }, function ( data ) {
+		siqo_pay_apply_state( data.state );
+	});
+}
+
+/**
+ * Apre l'editor prezzo inline su una riga.
+ */
+function siqo_pay_open_price_editor( $row ) {
+	if ( ! $row || ! $row.length || $row.hasClass( 'is-locked' ) ) {
+		return;
+	}
+	if ( $row.find( '.siqo-pay-price-edit' ).length ) {
+		return;
+	}
+	var current = parseFloat( $row.attr( 'data-siqo-unit-price' ) ) || 0;
+	var $price  = $row.find( '.fo_pay_line_price' ).first();
+	var $editor = jQuery(
+		'<span class="siqo-pay-price-edit">' +
+			'<input type="number" min="0" step="0.01" inputmode="decimal" aria-label="Nuovo prezzo unitario">' +
+			'<button type="button" class="siqo-pay-price-save" aria-label="Salva prezzo"><span class="dashicons dashicons-yes" aria-hidden="true"></span></button>' +
+			'<button type="button" class="siqo-pay-price-cancel" aria-label="Annulla"><span class="dashicons dashicons-no-alt" aria-hidden="true"></span></button>' +
+		'</span>'
+	);
+	$editor.find( 'input' ).val( current.toFixed( 2 ) );
+	$price.hide().after( $editor );
+	$editor.find( 'input' ).trigger( 'focus' ).trigger( 'select' );
+
+	$editor.on( 'click', '.siqo-pay-price-cancel', function () {
+		$editor.remove();
+		$price.show();
+	});
+
+	$editor.on( 'click', '.siqo-pay-price-save', function () {
+		var value = parseFloat( String( $editor.find( 'input' ).val() ).replace( ',', '.' ) );
+		if ( isNaN( value ) || value < 0 ) {
+			$editor.find( 'input' ).trigger( 'focus' );
+			return;
+		}
+		$editor.find( 'button' ).prop( 'disabled', true );
+		siqo_pay_request(
+			'siqo_pay_price',
+			{
+				table_id: siqo_pay_context().tableId,
+				order_id: $row.attr( 'data-siqo-order-id' ),
+				product_id: $row.attr( 'data-siqo-product-id' ),
+				occurrence: $row.attr( 'data-siqo-occurrence' ),
+				price: value.toFixed( 2 )
+			},
+			function ( data ) {
+				$row.attr( 'data-siqo-unit-price', value );
+				$row.find( 'input[fo_tab_target="price"]' ).val( value.toFixed( 2 ) );
+				var qty = parseFloat( $row.attr( 'data-siqo-qty' ) ) || 1;
+				$price.text( ( value * qty ).toFixed( 2 ) ).show();
+				$editor.remove();
+				siqo_pay_apply_state( data.state );
+			}
+		);
+	});
+}
+
+/**
+ * Rimozione riga (chiamata dalla conferma).
+ */
+window.siqo_pay_remove_row = function ( key ) {
+	var $row = jQuery( '.FO_flash_tab_order_pay_container .siqo-pay-row[data-siqo-row-key="' + key + '"]' );
+	if ( ! $row.length ) {
+		return;
+	}
+	var ctx = siqo_pay_context();
+	if ( ! ctx ) {
+		return;
+	}
+	siqo_pay_request(
+		'siqo_pay_remove',
+		{
+			table_id: ctx.tableId,
+			order_id: $row.attr( 'data-siqo-order-id' ),
+			product_id: $row.attr( 'data-siqo-product-id' ),
+			occurrence: $row.attr( 'data-siqo-occurrence' )
+		},
+		function ( data ) {
+			$row.remove();
+			siqo_pay_apply_state( data.state );
+		}
+	);
+};
+
+/**
+ * Aggiunge al DOM una riga appena creata sul server.
+ */
+function siqo_pay_append_added_item( item ) {
+	if ( ! item ) {
+		return;
+	}
+	var ctx  = siqo_pay_context();
+	var qty  = parseFloat( item.qty ) || 1;
+	var unit = parseFloat( item.unit_price ) || 0;
+	var idx  = 900000 + parseInt( item.item_id, 10 );
+	var $row = jQuery( '<div class="siqo-pay-row is-new"></div>' );
+
+	var $line = jQuery( '<div class="fo_tab_prod fo_story relative siqo-pay-line" fo_type="story" fo_modificable="false"></div>' );
+	$line.attr( 'fotableid', ctx.tableId );
+	$line.attr( 'foprodid', item.product_id );
+	$line.attr( 'fo_index_story', item.order_id );
+	$line.append( jQuery( '<div class="FO_prod_name_manage fo_text_fix"></div>' ).text( item.name ) );
+	if ( item.image ) {
+		$line.append( jQuery( '<div class="FO_prod_img"></div>' ).append( jQuery( '<img>' ).attr( 'src', item.image ) ) );
+	}
+	$line.append( '<input fo_tab_target="id" type="hidden" name="[' + idx + '][id][' + item.product_id + ']" value="' + qty + '">' );
+	$line.append( '<input fo_tab_target="qty" type="hidden" name="[' + idx + '][qty][' + item.product_id + ']" value="' + qty + '">' );
+	$line.append( '<input fo_tab_target="price" type="hidden" name="[' + idx + '][price][' + item.product_id + ']" value="' + unit.toFixed( 2 ) + '">' );
+
+	$row.attr( 'data-siqo-order-id', item.order_id );
+	$row.attr( 'data-siqo-product-id', item.product_id );
+	$row.attr( 'data-siqo-occurrence', item.occurrence || 0 );
+	$row.attr( 'data-siqo-qty', qty );
+	$row.attr( 'data-siqo-unit-price', unit );
+	$row.attr( 'data-siqo-row-key', 'p' + item.item_id + '-' + Date.now() );
+	$row.append( $line );
+	$row.append( '<span class="fo_pay_line_qty">×' + qty + '</span>' );
+	$row.append( '<span class="fo_pay_line_price">' + ( unit * qty ).toFixed( 2 ) + '</span>' );
+	$row.append(
+		'<span class="siqo-pay-line-actions">' +
+		'<button type="button" class="siqo-pay-line-remove" aria-label="Rimuovi articolo"><span class="dashicons dashicons-trash" aria-hidden="true"></span></button>' +
+		'<button type="button" class="siqo-pay-line-edit" aria-label="Modifica prezzo"><span class="dashicons dashicons-edit" aria-hidden="true"></span></button>' +
+		'</span>'
+	);
+
+	jQuery( '.FO_flash_tab_order_pay_container .fo_list_items' ).append( $row );
+}
+
+/**
+ * Ricerca e aggiunta articolo dal Paga.
+ */
+function siqo_pay_bind_tools() {
+	var $pay = jQuery( '.FO_flash_tab_order_pay_container' );
+	if ( ! $pay.length || $pay.data( 'siqoToolsBound' ) ) {
+		return;
+	}
+	$pay.data( 'siqoToolsBound', true );
+
+	$pay.on( 'click', '.siqo-pay-tab', function () {
+		var target = jQuery(this).attr( 'data-siqo-pay-tab' );
+		jQuery(this).addClass( 'is-active' ).attr( 'aria-selected', 'true' ).siblings( '.siqo-pay-tab' ).removeClass( 'is-active' ).attr( 'aria-selected', 'false' );
+		jQuery( '[data-siqo-pay-pane]' ).removeClass( 'is-active' );
+		jQuery( '[data-siqo-pay-pane="' + target + '"]' ).addClass( 'is-active' );
+		if ( target === 'split' ) {
+			var split = document.querySelector( '[data-siqo-table-split]' );
+			if ( split && typeof siqo_split_refresh === 'function' ) {
+				siqo_split_refresh( split );
+			}
+		}
+	});
+
+	var searchTimer = null;
+	$pay.on( 'input', '[data-siqo-pay-product-search]', function () {
+		var term = jQuery.trim( jQuery(this).val() );
+		window.clearTimeout( searchTimer );
+		if ( term.length < 2 ) {
+			jQuery( '[data-siqo-pay-add-results]' ).attr( 'hidden', true ).empty();
+			return;
+		}
+		searchTimer = window.setTimeout(function () {
+			siqo_pay_request( 'siqo_pay_search', { term: term }, function ( data ) {
+				var $results = jQuery( '[data-siqo-pay-add-results]' ).empty();
+				var products = data.products || [];
+				if ( ! products.length ) {
+					$results.append( '<p class="siqo-pay-add-empty">Nessun prodotto trovato.</p>' ).removeAttr( 'hidden' );
+					return;
+				}
+				products.forEach(function ( product ) {
+					var $button = jQuery( '<button type="button" class="siqo-pay-add-result"></button>' );
+					$button.attr( 'data-product-id', product.id );
+					if ( product.image ) {
+						$button.append( jQuery( '<img>' ).attr( 'src', product.image ).attr( 'alt', '' ) );
+					}
+					$button.append( jQuery( '<span class="siqo-pay-add-name"></span>' ).text( product.name ) );
+					$button.append( jQuery( '<span class="siqo-pay-add-price"></span>' ).text( product.price_html ) );
+					$results.append( $button );
+				});
+				$results.removeAttr( 'hidden' );
+			});
+		}, 250 );
+	});
+
+	$pay.on( 'click', '.siqo-pay-add-result', function () {
+		var productId = jQuery(this).attr( 'data-product-id' );
+		var ctx       = siqo_pay_context();
+		if ( ! ctx ) {
+			return;
+		}
+		var checkId = parseInt( jQuery( '[data-siqo-pay-add-check]' ).val(), 10 ) || parseInt( jQuery( '[data-siqo-split-check]' ).val(), 10 ) || 0;
+		siqo_pay_request(
+			'siqo_pay_add',
+			{ table_id: ctx.tableId, product_id: productId, qty: 1, check_id: checkId },
+			function ( data ) {
+				var items = ( data.state && data.state.items ) || [];
+				var newest = null;
+				items.forEach(function ( item ) {
+					if ( ! newest || parseInt( item.item_id, 10 ) > parseInt( newest.item_id, 10 ) ) {
+						newest = item;
+					}
+				});
+				siqo_pay_append_added_item( newest );
+				siqo_pay_apply_state( data.state );
+				jQuery( '[data-siqo-pay-product-search]' ).val( '' );
+				jQuery( '[data-siqo-pay-add-results]' ).attr( 'hidden', true ).empty();
+			}
+		);
+	});
+}
+
+jQuery(function () {
+	siqo_pay_bind_tools();
+});
 
 
 
@@ -3133,7 +3683,7 @@ function siqo_pay_quote_coupons() {
 	jQuery('.fo_pay_total').addClass('is-loading');
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		dataType: 'json',
 		data: {
 			action: 'SIQO_pay_coupon_quote',
@@ -3244,7 +3794,15 @@ function siqo_pay_parse_money(value) {
 }
 
 function siqo_pay_panel_total() {
-	var text = jQuery.trim(String(jQuery('.fo_pay_total').first().text() || ''));
+	var $total = jQuery('.fo_pay_total').first();
+	var base   = $total.data('siqo-base-total');
+	if ( 'number' === typeof base && ! isNaN( base ) ) {
+		return base;
+	}
+	if ( 'string' === typeof base && '' !== base && ! isNaN( Number( base ) ) ) {
+		return Number( base );
+	}
+	var text = jQuery.trim(String($total.text() || ''));
 	if (!text) {
 		return NaN;
 	}
@@ -3260,6 +3818,15 @@ function siqo_pay_money(value) {
 	var symbol = jQuery('.fo_woo_symb').text() || '';
 	var amount = Math.abs(value) < 0.005 ? '0.00' : value.toFixed(2);
 	return amount + symbol;
+}
+
+/**
+ * C'è già un pagamento parziale? In quel caso il pulsante "Registra incasso"
+ * non deve incassare di nuovo tutto il conto.
+ */
+function siqo_pay_has_partial() {
+	var state = window.siqoPayState;
+	return !!( state && Number( state.paid ) > 0.001 && ! state.closed );
 }
 
 function siqo_tender_parse_amount(value) {
@@ -3364,12 +3931,16 @@ function SIQO_pay_tenders_refresh() {
 	});
 
 	var $residual = $block.find('[data-siqo-tenders-residual]').first();
-	var $button = jQuery('.fo_pay_table_button');
+	var $button = jQuery('.FO_flash_tab_order_pay_container .fo_pay_table_button');
 	$residual.removeClass('is-square is-off');
 
 	if (isNaN(total)) {
 		$residual.text('');
+		if (siqo_pay_has_partial()) {
+		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+	} else {
 		$button.prop('disabled', false).removeAttr('title');
+	}
 		return;
 	}
 
@@ -3383,7 +3954,11 @@ function SIQO_pay_tenders_refresh() {
 
 	if (empty && Math.abs(total) < 0.005) {
 		$residual.addClass('is-square').text('Quadra');
+		if (siqo_pay_has_partial()) {
+		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+	} else {
 		$button.prop('disabled', false).removeAttr('title');
+	}
 		return;
 	}
 
@@ -3395,7 +3970,11 @@ function SIQO_pay_tenders_refresh() {
 
 	if (siqo_pay_tenders_square(total, sum)) {
 		$residual.addClass('is-square').text('Quadra');
+		if (siqo_pay_has_partial()) {
+		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+	} else {
 		$button.prop('disabled', false).removeAttr('title');
+	}
 		return;
 	}
 
@@ -3664,7 +4243,7 @@ function siqo_change_order_status( order_id = '', status = '' ){
 		if (status == '') {status = 'completed'}
 		jQuery.ajax({
 		    type: 'POST',
-		    url: siqo_ajax_view_orders_vars.ajaxurl,
+		    url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		    data: {
 		        action: 'SIQO_ajax_change_order_status',
 		        nonce: jQuery('#_siqononce_insert_post_ajax_nonce').val(),
@@ -3837,7 +4416,7 @@ function SIQO_catering_save( def_confirm = false ){
 	// jQuery('.FO_table_grid [fo_tableid="'+jQuery('input[name="table_ID"]').val()+'"] .FOloadingTable').show();
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: {
 		    action: 'SIQO_insert_post_ajax',
 		    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -3869,7 +4448,7 @@ function SIQO_catering_delete( input_id, def_confirm = false ){
 
 	jQuery.ajax({
 		type: 'POST',
-		url: siqo_ajax_view_orders_vars.ajaxurl,
+		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: {
 		    action: 'SIQO_trash_post_ajax',
 		    nonce: siqo_ajax_view_orders_vars.nonce,
@@ -4592,6 +5171,12 @@ document.addEventListener('click', function (event) {
             var state = response.data.state;
             if (state) {
                 siqo_split_render(block, state);
+                if (typeof siqo_pay_apply_billing_summary === 'function') {
+                    siqo_pay_apply_billing_summary(state);
+                }
+            }
+            if (typeof siqo_pay_refresh_state === 'function') {
+                window.setTimeout(siqo_pay_refresh_state, 300);
             }
             amountEl.value = '';
             if (state && state.closed) {
@@ -4666,6 +5251,12 @@ document.addEventListener('click', function (event) {
                 return;
             }
             siqo_split_render(block, response.data.state);
+            if (typeof siqo_pay_apply_billing_summary === 'function') {
+                siqo_pay_apply_billing_summary(response.data.state);
+            }
+            if (typeof siqo_pay_refresh_state === 'function') {
+                window.setTimeout(siqo_pay_refresh_state, 300);
+            }
             assign.disabled = false;
             if (labelEl) { labelEl.value = ''; }
             if (statusEl) { statusEl.textContent = 'Conto creato.'; }

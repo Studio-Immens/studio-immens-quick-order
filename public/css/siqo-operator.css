@@ -5893,3 +5893,582 @@ body.siqo-story-open {
     padding: 0 8px;
     font-size: 9px;
 }
+
+/* ---------- drawer operazioni tavolo ---------- */
+.siqo-table-ops[hidden] {
+    display: none !important;
+}
+
+.siqo-table-ops {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.siqo-table-ops-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 23, 20, 0.42);
+    backdrop-filter: blur(2px);
+}
+
+.siqo-table-ops-panel {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(440px, 94vw);
+    height: 100%;
+    background: var(--siqo-cream);
+    box-shadow: -24px 0 60px -30px rgba(28, 23, 20, 0.55);
+    transform: translateX(100%);
+    transition: transform 0.24s ease;
+}
+
+.siqo-table-ops.is-open .siqo-table-ops-panel {
+    transform: translateX(0);
+}
+
+.siqo-table-ops-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 18px 14px;
+    border-bottom: 1px solid var(--siqo-line);
+    background: var(--siqo-white);
+}
+
+.siqo-table-ops-head h2 {
+    margin: 4px 0 0;
+    font-size: 24px;
+    line-height: 1.1;
+    color: var(--siqo-espresso);
+}
+
+.siqo-table-ops-head p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--siqo-terracotta);
+}
+
+.siqo-table-ops-close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 50%;
+    background: var(--siqo-white);
+    color: var(--siqo-espresso);
+    cursor: pointer;
+}
+
+.siqo-table-ops-close:hover {
+    background: var(--siqo-sand);
+}
+
+.siqo-table-ops-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px;
+    display: grid;
+    gap: 14px;
+}
+
+.siqo-ops-section {
+    padding: 14px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 14px;
+    background: var(--siqo-white);
+}
+
+.siqo-ops-section h3 {
+    margin: 0 0 10px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.siqo-ops-status-copy {
+    display: grid;
+    gap: 2px;
+}
+
+.siqo-ops-status-copy strong {
+    font-size: 16px;
+    color: var(--siqo-espresso);
+}
+
+.siqo-ops-status-copy span {
+    font-size: 12px;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-status-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.siqo-ops-status-actions .fo_button_fix {
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.siqo-table-ops .siqo-danger {
+    background: var(--siqo-red-soft);
+    border-color: #e5b3aa;
+    color: #a6462f;
+}
+
+.siqo-table-ops .siqo-table-move-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+
+.siqo-table-ops .siqo-table-move-row select,
+.siqo-table-ops .siqo-table-move-row input {
+    flex: 1 1 160px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 10px;
+    background: var(--siqo-cream);
+    color: var(--siqo-espresso);
+}
+
+.siqo-table-ops .siqo-table-move-row .fo_button_fix {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 16px;
+    border-radius: 10px;
+}
+
+.siqo-ops-empty {
+    margin: 0;
+    font-size: 12px;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-history {
+    display: grid;
+    gap: 6px;
+}
+
+.siqo-ops-history-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 10px;
+    background: var(--siqo-cream);
+    color: var(--siqo-espresso);
+    text-align: left;
+    cursor: pointer;
+}
+
+.siqo-ops-history-row:hover {
+    border-color: var(--siqo-terracotta);
+    background: var(--siqo-white);
+}
+
+.siqo-ops-history-id {
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.siqo-ops-history-meta {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-history-total {
+    font-size: 12px;
+}
+
+/* Il vecchio storico orizzontale vive solo nel drawer. */
+.FO_flash_tab_order_container .fo_column_story {
+    display: none !important;
+}
+
+/* ---------- paga: tab, aggiunta articolo, modifica riga ---------- */
+.FO_flash_tab_order_pay_container .siqo-pay-tabs {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    margin: 0 0 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 999px;
+    background: var(--siqo-cream);
+    width: fit-content;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tab {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: transparent;
+    color: var(--siqo-muted);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-tab.is-active {
+    background: var(--siqo-espresso);
+    color: var(--siqo-white);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-pane {
+    display: none;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-pane.is-active {
+    display: block;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-label {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-input {
+    position: relative;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-input input {
+    width: 100%;
+    min-height: 42px;
+    padding: 10px 38px 10px 12px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-cream);
+    color: var(--siqo-espresso);
+    
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-input .dashicons {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-check {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 10px;
+    background: var(--siqo-white);
+    color: var(--siqo-espresso);
+    font-size: 12px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    margin-top: 4px;
+    max-height: 280px;
+    overflow-y: auto;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-white);
+    box-shadow: var(--siqo-shadow);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--siqo-line);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-result:last-child {
+    border-bottom: 0;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-result:hover {
+    background: var(--siqo-cream);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-result img {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-name {
+    flex: 1 1 auto;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-price {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--siqo-terracotta);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-add-empty {
+    margin: 0;
+    padding: 10px;
+    font-size: 12px;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-edit,
+.FO_flash_tab_order_pay_container .siqo-pay-line-remove {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 9px;
+    background: var(--siqo-white);
+    color: var(--siqo-muted);
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    grid-column: 4;
+    grid-row: 1 / 3;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-actions .siqo-pay-line-edit,
+.FO_flash_tab_order_pay_container .siqo-pay-line-actions .siqo-pay-line-remove {
+    width: 30px;
+    height: 30px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-line-edit:hover,
+.FO_flash_tab_order_pay_container .siqo-pay-line-remove:hover {
+    color: var(--siqo-terracotta);
+    border-color: var(--siqo-terracotta);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-row.is-locked .siqo-pay-line-edit,
+.FO_flash_tab_order_pay_container .siqo-pay-row.is-locked .siqo-pay-line-remove {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-row.is-locked {
+    opacity: 0.78;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-price-edit {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-price-edit input {
+    width: 84px;
+    min-height: 34px;
+    padding: 4px 8px;
+    border: 1px solid var(--siqo-terracotta);
+    border-radius: 8px;
+    text-align: right;
+    background: var(--siqo-white);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-price-edit button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 8px;
+    background: var(--siqo-white);
+    cursor: pointer;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-summary-cell {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-cream);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-summary-cell span {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-summary-cell strong {
+    font-size: 16px;
+    color: var(--siqo-espresso);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-summary-cell.is-emphasis {
+    border-color: #e0b9ae;
+    background: var(--siqo-red-soft);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold {
+    margin: 0 0 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-white);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--siqo-espresso);
+    cursor: pointer;
+    list-style: none;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold > summary::-webkit-details-marker {
+    display: none;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold > summary small {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold .fo_pay_body,
+.FO_flash_tab_order_pay_container .siqo-pay-fold .siqo-pay-discounts {
+    padding: 0 12px 12px;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_side {
+    display: flex;
+    flex-direction: column;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_side > .siqo-pay-summary {
+    order: 0;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_side > .siqo-pay-tenders {
+    order: 1;
+    margin-bottom: 10px;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_side > .siqo-pay-fold {
+    order: 2;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-footer-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-footer-meta strong {
+    color: var(--siqo-espresso);
+}
+
+@media (max-width: 1080px) {
+    .FO_flash_tab_order_pay_container .siqo-pay-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .siqo-table-ops-panel {
+        width: 100vw;
+    }
+
+    .FO_flash_tab_order_pay_container .siqo-pay-tabs {
+        width: 100%;
+    }
+
+    .FO_flash_tab_order_pay_container .siqo-pay-tab {
+        flex: 1 1 0;
+        text-align: center;
+    }
+
+    .FO_flash_tab_order_pay_container .siqo-pay-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .FO_flash_tab_order_pay_container .siqo-pay-summary-cell.is-emphasis {
+        grid-column: 1 / -1;
+    }
+
+    .FO_flash_tab_order_pay_container .siqo-pay-footer-meta {
+        flex-wrap: wrap;
+    }
+}
+
