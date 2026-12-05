@@ -4,6 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-siqo-station-timer.php';
+
 // phpcs:disable WordPress.DB.DirectDatabaseQuery -- Station orders read custom order meta tables.
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only station filter.
 

@@ -159,6 +159,39 @@ $page_url = admin_url( 'admin.php?page=si-quick-order_settings' );
 					<p><?php esc_html_e( 'I reparti sono le stazioni che ricevono le comande: cucina, bar, pizzeria e altre postazioni.', 'studio-immens-quick-order' ); ?></p>
 					<a class="button" href="<?php echo esc_url( admin_url( 'edit-tags.php?taxonomy=siqo_station&post_type=product' ) ); ?>"><?php esc_html_e( 'Gestisci reparti', 'studio-immens-quick-order' ); ?></a>
 				</div>
+				<?php
+				$siqo_timer = class_exists( 'SIQO_Station_Timer' )
+					? SIQO_Station_Timer::settings()
+					: array(
+						'enabled' => false,
+						'warn'    => 10,
+						'late'    => 20,
+					);
+				?>
+				<div class="siqo-admin-section">
+					<h2><?php esc_html_e( 'Timer reparti', 'studio-immens-quick-order' ); ?></h2>
+					<p><?php esc_html_e( 'Mostra da quanto tempo un ordine attende o è in preparazione. Puoi spegnerlo: non tutti i locali lo usano.', 'studio-immens-quick-order' ); ?></p>
+					<form method="post">
+						<?php wp_nonce_field( 'siqo_management_settings', '_siqo_management_nonce' ); ?>
+						<input type="hidden" name="siqo_management_action" value="save">
+						<input type="hidden" name="siqo_management_section" value="catalog">
+						<label>
+							<input type="checkbox" name="siqo_station_timer_enabled" value="yes" <?php checked( $siqo_timer['enabled'] ); ?>>
+							<?php esc_html_e( 'Abilita il timer nei reparti', 'studio-immens-quick-order' ); ?>
+						</label>
+						<label>
+							<?php esc_html_e( 'Attenzione dopo', 'studio-immens-quick-order' ); ?>
+							<input type="number" name="siqo_station_timer_warn" min="1" max="240" value="<?php echo esc_attr( $siqo_timer['warn'] ); ?>">
+							<?php esc_html_e( 'minuti', 'studio-immens-quick-order' ); ?>
+						</label>
+						<label>
+							<?php esc_html_e( 'In ritardo dopo', 'studio-immens-quick-order' ); ?>
+							<input type="number" name="siqo_station_timer_late" min="1" max="480" value="<?php echo esc_attr( $siqo_timer['late'] ); ?>">
+							<?php esc_html_e( 'minuti', 'studio-immens-quick-order' ); ?>
+						</label>
+						<?php submit_button( __( 'Salva timer', 'studio-immens-quick-order' ) ); ?>
+					</form>
+				</div>
 
 			<?php elseif ( 'inventory' === $section ) : ?>
 				<div class="siqo-admin-section">
