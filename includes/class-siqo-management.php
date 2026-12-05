@@ -878,6 +878,10 @@ JS;
 				)
 			);
 			foreach ( $orders as $order ) {
+				// Gli ordini sorgente di un conto già pagato non sono ricavi.
+				if ( $order->get_meta( '_siqo_paid_by_order' ) ) {
+					continue;
+				}
 				$stats['orders_today']++;
 				$stats['revenue_today'] += (float) $order->get_total();
 			}
@@ -926,6 +930,9 @@ JS;
 		);
 		$out = array();
 		foreach ( $orders as $order ) {
+			if ( $order->get_meta( '_siqo_paid_by_order' ) ) {
+				continue;
+			}
 			$table = $order->get_meta( 'Table_cpt' );
 			if ( ! $table ) {
 				$table = $order->get_meta( 'Table' );

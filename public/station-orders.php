@@ -249,11 +249,86 @@ add_action( 'siqo_table_paid', 'siqo_station_auto_approve_paid_order', 15, 3 );
 add_action( 'woocommerce_payment_complete', 'siqo_station_auto_approve_paid_order', 15, 1 );
 add_action( 'siqo_table_paid', 'siqo_station_close_paid_table_session', 20, 3 );
 add_action( 'woocommerce_payment_complete', 'siqo_station_close_paid_table_session', 20, 1 );
+add_action( 'siqo_table_paid', 'siqo_station_close_source_orders', 30, 3 );
 add_action( 'woocommerce_order_status_cancelled', 'siqo_station_release_cancelled_order', 20, 2 );
 add_action( 'woocommerce_order_status_refunded', 'siqo_station_release_cancelled_order', 20, 2 );
 // `woocommerce_order_status_trashed` non esiste: entrambi i data store (CPT e HPOS) usano `woocommerce_trash_order`.
 add_action( 'woocommerce_before_trash_order', 'siqo_station_release_cancelled_order', 20, 2 );
 add_action( 'woocommerce_trash_order', 'siqo_station_release_cancelled_order', 20, 1 );
+
+/**
+ * Chiude gli ordini sorgente quando il conto del tavolo viene incassato.
+ *
+ * Il pagamento crea un ordine consolidato; senza questo passaggio gli
+ * ordini originali restano `pending` per sempre. Li colleghiamo al conto
+ * pagato e li portiamo a `completed`, spegnendo il fiscale: il documento
+ * è uno solo, quello del conto.
+ *
+ * @param int    $paid_order_id Ordine consolidato pagato.
+ * @param int    $table_id      Tavolo.
+ * @param string $table_name    Nome tavolo.
+ * @return void
+ */
+function siqo_station_close_source_orders( $paid_order_id, $table_id, $table_name ) {
+	$paid_order_id = absint( $paid_order_id );
+	if ( $paid_order_id <= 0 ) {
+		return;
+	}
+
+	$paid = wc_get_order( $paid_order_id );
+	if ( ! $paid ) {
+		return;
+	}
+
+	$source_ids = array();
+	foreach ( $paid->get_meta_data() as $meta ) {
+		$key = (string) $meta->key;
+		if ( false === strpos( $key, '}order-' ) || ! is_scalar( $meta->value ) ) {
+			continue;
+		}
+
+		$source_id = absint( $meta->value );
+		if ( $source_id > 0 && $source_id !== $paid_order_id ) {
+			$source_ids[ $source_id ] = true;
+		}
+	}
+
+	foreach ( array_keys( $source_ids ) as $source_id ) {
+		$source = wc_get_order( $source_id );
+		if ( ! $source ) {
+			continue;
+		}
+		if ( $source->get_meta( '_siqo_paid_by_order' ) ) {
+			continue;
+		}
+		if ( in_array( (string) $source->get_status(), array( 'cancelled', 'refunded', 'failed', 'trash' ), true ) ) {
+			continue;
+		}
+
+		// Il documento fiscale è quello del conto, non dei singoli giri.
+		if ( class_exists( 'SIQO_Fiscal_Router' ) && method_exists( 'SIQO_Fiscal_Router', 'set_emit_flag' ) ) {
+			SIQO_Fiscal_Router::set_emit_flag( $source_id, false );
+		}
+
+		$source->update_meta_data( '_siqo_paid_by_order', $paid_order_id );
+		if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) {
+			$source->update_meta_data( '_siqo_paid_external', 1 );
+		}
+
+		$source->add_order_note(
+			sprintf(
+				/* translators: %d: paid order id. */
+				__( 'Chiuso dal conto #%d.', 'studio-immens-quick-order' ),
+				$paid_order_id
+			)
+		);
+		$source->save_meta_data();
+
+		if ( 'completed' !== (string) $source->get_status() ) {
+			$source->update_status( 'completed', __( 'Chiuso dal conto del tavolo.', 'studio-immens-quick-order' ) );
+		}
+	}
+}
 
 add_action( 'init', 'siqo_station_register_taxonomy', 0 );
 function siqo_station_register_taxonomy() {
