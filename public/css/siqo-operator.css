@@ -3336,7 +3336,7 @@ body.siqo-table-open .FO_flash_tab_order_container {
 
 .FO_flash_tab_order_pay_container .siqo-pay-warning {
     grid-column: 1 / -1;
-    margin: 0;
+    margin: 10px 0 0;
     padding: 10px 12px;
     border: 1px solid rgba(166, 70, 47, 0.32);
     border-radius: 12px;
@@ -6407,6 +6407,10 @@ body.siqo-story-open {
 .FO_flash_tab_order_pay_container .siqo-pay-fold .fo_pay_body,
 .FO_flash_tab_order_pay_container .siqo-pay-fold .siqo-pay-discounts {
     padding: 0 12px 12px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-fold[hidden] {
+    display: none !important;
 }
 
 .FO_flash_tab_order_pay_container .fo_pay_side {

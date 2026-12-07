@@ -6484,6 +6484,7 @@ function SIQO_pay_this_order_tab(){
 		</button>
 
 		<div class="fo_pay_scroll">
+		<p class="siqo-pay-warning" data-siqo-pay-warning hidden></p>
 		<div class="fo_pay_header">
 			<div class="fo_pay_header_copy">
 				<span class="fo_pay_kicker"><?php esc_html_e('Pagamento tavolo','studio-immens-quick-order');?></span>
@@ -6540,7 +6541,7 @@ function SIQO_pay_this_order_tab(){
 				</div>
 			</div>
 
-			<details class="siqo-pay-fold" data-siqo-pay-customer open>
+			<details class="siqo-pay-fold" data-siqo-pay-customer hidden>
 				<summary>
 					<span><?php esc_html_e( 'Cliente', 'studio-immens-quick-order' ); ?></span>
 					<small><?php esc_html_e( 'Opzionale', 'studio-immens-quick-order' ); ?></small>
@@ -6766,7 +6767,6 @@ function SIQO_pay_this_order_tab(){
 					<div class="spinner-button-big" style="font-size:15px!important;" onclick="SIQO_order_discount_list(this,'.fo_target_discount');"><?php esc_html_e('AGGIUNGI','studio-immens-quick-order');?></div>
 				</div> -->
 */ ?>
-		<p class="siqo-pay-warning" data-siqo-pay-warning hidden></p>
 		</div>
 
 		<div class="fo_pay_footer">
