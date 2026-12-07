@@ -4343,3 +4343,12 @@ msgstr "Questa settimana"
 
 msgid "Questo mese"
 msgstr "Questo mese"
+
+msgid "Pagina prenotazioni"
+msgstr "Pagina prenotazioni"
+
+msgid "Prenota un tavolo"
+msgstr "Prenota un tavolo"
+
+msgid "Non popolato"
+msgstr "Non popolato"

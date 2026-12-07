@@ -4355,3 +4355,12 @@ msgstr "This week"
 
 msgid "Questo mese"
 msgstr "This month"
+
+msgid "Pagina prenotazioni"
+msgstr "Booking page"
+
+msgid "Prenota un tavolo"
+msgstr "Book a table"
+
+msgid "Non popolato"
+msgstr "Not populated"

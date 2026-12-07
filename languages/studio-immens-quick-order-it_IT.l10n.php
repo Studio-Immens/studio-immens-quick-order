@@ -1279,5 +1279,8 @@ return array (
     'Ieri' => 'Ieri',
     'Questa settimana' => 'Questa settimana',
     'Questo mese' => 'Questo mese',
+    'Pagina prenotazioni' => 'Pagina prenotazioni',
+    'Prenota un tavolo' => 'Prenota un tavolo',
+    'Non popolato' => 'Non popolato',
   ),
 );
