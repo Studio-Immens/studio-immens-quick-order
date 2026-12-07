@@ -4538,3 +4538,36 @@ msgstr "The change would leave a bill below the amount already collected."
 
 msgid "Il conto è già completamente pagato."
 msgstr "The bill is already fully paid."
+
+msgid "Coperto"
+msgstr "Cover charge"
+
+msgid "Persone"
+msgstr "People"
+
+msgid "Prezzo a persona"
+msgstr "Price per person"
+
+msgid "Applica"
+msgstr "Apply"
+
+msgid "Non applicato"
+msgstr "Not applied"
+
+msgid "Coperto (%d persone)"
+msgstr "Cover charge (%d people)"
+
+msgid "Coperto aggiornato."
+msgstr "Cover charge updated."
+
+msgid "Il prezzo del coperto non può essere negativo."
+msgstr "The cover charge price cannot be negative."
+
+msgid "Il coperto non può scendere sotto l’importo già incassato."
+msgstr "The cover charge cannot drop below the amount already collected."
+
+msgid "Ordine del tavolo non trovato."
+msgstr "Table order not found."
+
+msgid "Nessun ordine attivo per questo tavolo."
+msgstr "No active order for this table."

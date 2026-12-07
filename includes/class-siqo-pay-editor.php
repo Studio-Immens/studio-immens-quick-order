@@ -89,7 +89,10 @@ class SIQO_Pay_Editor {
 			}
 
 			foreach ( $order->get_fees() as $fee_id => $fee ) {
-				$check_id = 1;
+				$check_id = (int) $fee->get_meta( self::META_CHECK );
+				if ( $check_id <= 0 ) {
+					$check_id = 1;
+				}
 				$check    = isset( $checks[ $check_id ] ) ? $checks[ $check_id ] : null;
 				$total    = (float) $fee->get_total();
 				$occ_key  = $order_id . ':0';
@@ -126,6 +129,7 @@ class SIQO_Pay_Editor {
 			'total'     => (float) $billing['total'],
 			'paid'      => (float) $billing['paid'],
 			'remaining' => (float) $billing['remaining'],
+			'cover'     => SIQO_Table_Billing::cover_info( $table_id ),
 			'closed'    => (bool) $billing['closed'],
 			'can_edit'  => ! $billing['closed'] && ! empty( $items ),
 		);

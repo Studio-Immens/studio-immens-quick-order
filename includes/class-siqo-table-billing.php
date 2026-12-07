@@ -187,6 +187,97 @@ class SIQO_Table_Billing {
 	}
 
 	/**
+	 * Coperto applicato al tavolo (numero persone, prezzo, totale).
+	 *
+	 * @param int $table_id ID tavolo.
+	 * @return array
+	 */
+	public static function cover_info( $table_id ) {
+		$info = array( 'covers' => 0, 'price' => 0.0, 'total' => 0.0, 'fee_id' => 0 );
+		foreach ( self::table_orders( $table_id ) as $order_id ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order ) {
+				continue;
+			}
+			foreach ( $order->get_fees() as $fee ) {
+				if ( ! $fee->get_meta( '_siqo_cover_charge' ) ) {
+					continue;
+				}
+				$info['covers'] += (int) $fee->get_meta( '_siqo_cover_covers' );
+				$info['price']   = (float) $fee->get_meta( '_siqo_cover_price' );
+				$info['total']  += (float) $fee->get_total();
+				$info['fee_id']  = (int) $fee->get_id();
+			}
+		}
+		$info['total'] = round( $info['total'], 2 );
+		return $info;
+	}
+
+	/**
+	 * Applica o rimuove il coperto. Covers = 0 rimuove.
+	 *
+	 * @param int   $table_id ID tavolo.
+	 * @param int   $covers   Numero persone.
+	 * @param float $price    Prezzo a persona.
+	 * @return array|WP_Error
+	 */
+	public static function set_cover( $table_id, $covers, $price ) {
+		$table_id = absint( $table_id );
+		$covers   = max( 0, absint( $covers ) );
+		$price    = round( (float) str_replace( ',', '.', (string) $price ), 2 );
+
+		if ( $table_id <= 0 || 'siqo_tables' !== get_post_type( $table_id ) ) {
+			return new WP_Error( 'siqo_cover_table', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
+		}
+		if ( $price < 0 ) {
+			return new WP_Error( 'siqo_cover_price', __( 'Il prezzo del coperto non può essere negativo.', 'studio-immens-quick-order' ) );
+		}
+		$state = self::state( $table_id );
+		if ( $state['closed'] ) {
+			return new WP_Error( 'siqo_cover_closed', __( 'Il conto è già completamente pagato.', 'studio-immens-quick-order' ) );
+		}
+		$orders = self::table_orders( $table_id );
+		if ( empty( $orders ) ) {
+			return new WP_Error( 'siqo_cover_order', __( 'Nessun ordine attivo per questo tavolo.', 'studio-immens-quick-order' ) );
+		}
+
+		$current = self::cover_info( $table_id );
+		$new_total = round( $covers * $price, 2 );
+		$max_total = round( (float) $state['total'] - (float) $current['total'] + $new_total, 2 );
+		if ( $max_total + 0.001 < (float) $state['paid'] ) {
+			return new WP_Error( 'siqo_cover_paid', __( 'Il coperto non può scendere sotto l’importo già incassato.', 'studio-immens-quick-order' ) );
+		}
+
+		$primary = wc_get_order( $orders[0] );
+		if ( ! $primary ) {
+			return new WP_Error( 'siqo_cover_order', __( 'Ordine del tavolo non trovato.', 'studio-immens-quick-order' ) );
+		}
+
+		foreach ( $primary->get_fees() as $fee ) {
+			if ( $fee->get_meta( '_siqo_cover_charge' ) ) {
+				$primary->remove_item( $fee->get_id() );
+			}
+		}
+
+		if ( $covers > 0 && $new_total > 0 ) {
+			$fee = new WC_Order_Item_Fee();
+			$fee->set_name( sprintf( /* translators: %d: number of covers. */ __( 'Coperto (%d persone)', 'studio-immens-quick-order' ), $covers ) );
+			$fee->set_amount( $new_total );
+			$fee->set_total( $new_total );
+			$fee->set_tax_status( 'none' );
+			$fee->add_meta_data( '_siqo_cover_charge', 1, true );
+			$fee->add_meta_data( '_siqo_cover_covers', $covers, true );
+			$fee->add_meta_data( '_siqo_cover_price', $price, true );
+			$primary->add_item( $fee );
+		}
+
+		$primary->calculate_totals();
+		$primary->save();
+
+		return self::cover_info( $table_id );
+	}
+
+	/**
 	 * Conti virtuali del tavolo, derivati dalle righe assegnate.
 	 *
 	 * Ogni riga ha `_siqo_check`; le righe senza conto finiscono nel conto 1.
@@ -258,7 +349,10 @@ class SIQO_Table_Billing {
 			}
 
 			foreach ( $order->get_fees() as $fee_id => $fee ) {
-				$check_id = 1;
+				$check_id = (int) $fee->get_meta( '_siqo_check' );
+				if ( $check_id <= 0 ) {
+					$check_id = 1;
+				}
 				$total    = (float) $fee->get_total();
 				$sum     += $total;
 
@@ -615,6 +709,11 @@ class SIQO_Table_Billing {
 			foreach ( $order->get_items() as $item_id => $item ) {
 				if ( in_array( (int) $item_id, $item_ids, true ) ) {
 					$found[] = $item;
+				}
+			}
+			foreach ( $order->get_fees() as $fee_id => $fee ) {
+				if ( in_array( (int) $fee_id, $item_ids, true ) ) {
+					$found[] = $fee;
 				}
 			}
 		}

@@ -6515,6 +6515,26 @@ function SIQO_pay_this_order_tab(){
 					<select class="siqo-pay-add-check" data-siqo-pay-add-check hidden aria-label="<?php esc_attr_e( 'Conto di destinazione', 'studio-immens-quick-order' ); ?>"></select>
 					<div class="siqo-pay-add-results" data-siqo-pay-add-results hidden></div>
 				</div>
+				<div class="siqo-cover-editor" data-siqo-cover-editor>
+					<div class="siqo-cover-editor-head">
+						<span class="siqo-cover-editor-title"><?php esc_html_e( 'Coperto', 'studio-immens-quick-order' ); ?></span>
+						<span class="siqo-cover-editor-total" data-siqo-cover-total>—</span>
+					</div>
+					<div class="siqo-cover-editor-row">
+						<label class="siqo-cover-field">
+							<span><?php esc_html_e( 'Persone', 'studio-immens-quick-order' ); ?></span>
+							<input type="number" min="0" step="1" value="0" data-siqo-cover-covers>
+						</label>
+						<label class="siqo-cover-field">
+							<span><?php esc_html_e( 'Prezzo a persona', 'studio-immens-quick-order' ); ?></span>
+							<input type="text" inputmode="decimal" placeholder="0,00" data-siqo-cover-price>
+						</label>
+						<button type="button" class="siqo-cover-apply" data-siqo-cover-apply disabled>
+							<?php esc_html_e( 'Applica', 'studio-immens-quick-order' ); ?>
+						</button>
+					</div>
+					<p class="siqo-cover-hint" data-siqo-cover-hint hidden></p>
+				</div>
 				<div class="fo_flex fo_list_items">
 				</div>
 			</div>

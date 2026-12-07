@@ -1065,6 +1065,28 @@ function siqo_table_split_items_ajax() {
 	);
 }
 
+add_action( 'wp_ajax_siqo_table_cover', 'siqo_table_cover_ajax' );
+function siqo_table_cover_ajax() {
+	siqo_pay_editor_guard();
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$covers   = isset( $_POST['covers'] ) ? absint( wp_unslash( $_POST['covers'] ) ) : 0;
+	$price    = isset( $_POST['price'] ) ? sanitize_text_field( wp_unslash( $_POST['price'] ) ) : '0';
+
+	$result = SIQO_Table_Billing::set_cover( $table_id, $covers, $price );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success(
+		array(
+			'message' => __( 'Coperto aggiornato.', 'studio-immens-quick-order' ),
+			'cover'   => $result,
+			'state'   => SIQO_Table_Billing::state( $table_id ),
+		)
+	);
+}
+
 add_action( 'wp_ajax_siqo_pay_state', 'siqo_pay_editor_state_ajax' );
 add_action( 'wp_ajax_siqo_pay_price', 'siqo_pay_editor_price_ajax' );
 add_action( 'wp_ajax_siqo_pay_remove', 'siqo_pay_editor_remove_ajax' );

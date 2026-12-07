@@ -4526,3 +4526,36 @@ msgstr "La modifica lascerebbe un conto sotto l’importo già incassato."
 
 msgid "Il conto è già completamente pagato."
 msgstr "Il conto è già completamente pagato."
+
+msgid "Coperto"
+msgstr "Coperto"
+
+msgid "Persone"
+msgstr "Persone"
+
+msgid "Prezzo a persona"
+msgstr "Prezzo a persona"
+
+msgid "Applica"
+msgstr "Applica"
+
+msgid "Non applicato"
+msgstr "Non applicato"
+
+msgid "Coperto (%d persone)"
+msgstr "Coperto (%d persone)"
+
+msgid "Coperto aggiornato."
+msgstr "Coperto aggiornato."
+
+msgid "Il prezzo del coperto non può essere negativo."
+msgstr "Il prezzo del coperto non può essere negativo."
+
+msgid "Il coperto non può scendere sotto l’importo già incassato."
+msgstr "Il coperto non può scendere sotto l’importo già incassato."
+
+msgid "Ordine del tavolo non trovato."
+msgstr "Ordine del tavolo non trovato."
+
+msgid "Nessun ordine attivo per questo tavolo."
+msgstr "Nessun ordine attivo per questo tavolo."

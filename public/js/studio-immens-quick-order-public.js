@@ -3380,6 +3380,7 @@ function siqo_pay_apply_state( state ) {
 	jQuery( '[data-siqo-pay-footer-remaining]' ).text( siqo_pay_money( state.remaining ) );
 	jQuery( '.fo_pay_count' ).text( ( state.items || [] ).length );
 	jQuery( '.siqo-pay-add' ).toggle( !! state.can_edit );
+	siqo_pay_sync_cover( state );
 
 	var $checkSelect = jQuery( '[data-siqo-pay-add-check]' );
 	var checks       = state.checks || [];
@@ -3466,6 +3467,74 @@ function siqo_pay_apply_billing_summary( state ) {
 			.text( 'Pagamenti parziali registrati: incassa il residuo dalla scheda “Dividi conto”.' )
 			.removeAttr( 'hidden' );
 	}
+}
+
+/**
+ * Allinea il controllo coperto allo stato del server.
+ */
+function siqo_pay_sync_cover( state ) {
+	var $editor = jQuery( '[data-siqo-cover-editor]' );
+	if ( ! $editor.length || ! state ) {
+		return;
+	}
+	var cover = state.cover || {};
+	var covers = parseInt( cover.covers, 10 ) || 0;
+	var price  = Number( cover.price ) || 0;
+	var total  = Number( cover.total ) || 0;
+
+	$editor.find( '[data-siqo-cover-covers]' ).val( covers > 0 ? covers : '' );
+	$editor.find( '[data-siqo-cover-price]' ).val( covers > 0 ? siqo_pay_money( price ).replace( /\s*€\s*/, '' ) : '' );
+	$editor.toggleClass( 'is-locked', ! state.can_edit );
+	$editor.find( 'input, button' ).prop( 'disabled', ! state.can_edit );
+
+	var $total = $editor.find( '[data-siqo-cover-total]' );
+	if ( covers > 0 && total > 0 ) {
+		$total.text( covers + ' × ' + siqo_pay_money( price ) + ' = ' + siqo_pay_money( total ) );
+	} else {
+		$total.text( 'Non applicato' );
+	}
+	siqo_pay_update_cover_preview();
+}
+
+/**
+ * Anteprima totale coperto mentre si scrive.
+ */
+function siqo_pay_update_cover_preview() {
+	var $editor = jQuery( '[data-siqo-cover-editor]' );
+	var covers  = parseInt( $editor.find( '[data-siqo-cover-covers]' ).val(), 10 ) || 0;
+	var price   = siqo_pay_parse_money( $editor.find( '[data-siqo-cover-price]' ).val() );
+	var $apply  = $editor.find( '[data-siqo-cover-apply]' );
+	$apply.prop( 'disabled', $editor.hasClass( 'is-locked' ) );
+	if ( covers > 0 && price > 0 ) {
+		$apply.text( 'Applica ' + siqo_pay_money( covers * price ) );
+	} else {
+		$apply.text( covers === 0 ? 'Rimuovi' : 'Applica' );
+	}
+}
+
+/**
+ * Salva il coperto sul conto.
+ */
+function siqo_pay_save_cover() {
+	var ctx = siqo_pay_context();
+	if ( ! ctx || ! ctx.tableId ) {
+		return;
+	}
+	var $editor = jQuery( '[data-siqo-cover-editor]' );
+	var covers  = parseInt( $editor.find( '[data-siqo-cover-covers]' ).val(), 10 ) || 0;
+	var price   = siqo_pay_parse_money( $editor.find( '[data-siqo-cover-price]' ).val() );
+
+	if ( covers > 0 && price <= 0 ) {
+		SIQO_alert( '', 'Inserisci il prezzo del coperto.' );
+		return;
+	}
+
+	siqo_pay_request( 'siqo_table_cover', { table_id: ctx.tableId, covers: covers, price: price }, function ( data ) {
+		if ( data.state ) {
+			siqo_pay_apply_state( data.state );
+		}
+		siqo_pay_refresh_state();
+	});
 }
 
 /**
@@ -3617,6 +3686,13 @@ function siqo_pay_bind_tools() {
 		return;
 	}
 	$pay.data( 'siqoToolsBound', true );
+
+	$pay.on( 'input', '[data-siqo-cover-covers], [data-siqo-cover-price]', function () {
+		siqo_pay_update_cover_preview();
+	});
+	$pay.on( 'click', '[data-siqo-cover-apply]', function () {
+		siqo_pay_save_cover();
+	});
 
 	$pay.on( 'click', '.siqo-pay-tab', function () {
 		var target = jQuery(this).attr( 'data-siqo-pay-tab' );
@@ -5306,7 +5382,7 @@ function siqo_split_render(block, state) {
                 row.className = 'siqo-split-item';
 
                 var label = document.createElement('label');
-                if (item.kind === 'product') {
+                if (item.kind === 'product' || item.kind === 'fee') {
                     var checkbox = document.createElement('input');
                     checkbox.type = 'checkbox';
                     checkbox.setAttribute('data-siqo-item-id', item.item_id);
@@ -5323,7 +5399,7 @@ function siqo_split_render(block, state) {
                 badge.textContent = check.label;
                 row.appendChild(badge);
 
-                if (item.kind === 'product' && item.item_id) {
+                if ((item.kind === 'product' || item.kind === 'fee') && item.item_id) {
                     var moveSelect = document.createElement('select');
                     moveSelect.className = 'siqo-split-item-move';
                     moveSelect.disabled = closed;

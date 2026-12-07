@@ -6173,6 +6173,98 @@ body.siqo-story-open {
     margin: 0 0 10px;
 }
 
+.FO_flash_tab_order_pay_container .siqo-cover-editor {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-editor-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-editor-title {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-editor-total {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--siqo-espresso);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-editor-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: end;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-field {
+    display: grid;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-field input {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 8px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--siqo-espresso);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-apply {
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--siqo-terracotta);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-apply:disabled {
+    background: #cbb9ad;
+    cursor: not-allowed;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-editor.is-locked {
+    opacity: 0.55;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-hint {
+    margin: 6px 0 0;
+    font-size: 11px;
+    color: var(--siqo-terracotta);
+}
+
+@media (max-width: 640px) {
+    .FO_flash_tab_order_pay_container .siqo-cover-editor-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .FO_flash_tab_order_pay_container .siqo-cover-apply {
+        grid-column: 1 / -1;
+    }
+}
+
 .FO_flash_tab_order_pay_container .siqo-pay-add-label {
     font-size: 10px;
     font-weight: 800;
