@@ -6489,7 +6489,7 @@ function SIQO_pay_this_order_tab(){
 			<div class="fo_pay_header_copy">
 				<span class="fo_pay_kicker"><?php esc_html_e('Pagamento tavolo','studio-immens-quick-order');?></span>
 				<h2><?php esc_html_e('Chiudi il conto','studio-immens-quick-order');?></h2>
-				<p><?php esc_html_e('Controlla gli articoli, associa un cliente se serve e completa il pagamento.','studio-immens-quick-order');?></p>
+				<p><?php esc_html_e('Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.','studio-immens-quick-order');?></p>
 			</div>
 		</div>
 
@@ -6713,12 +6713,6 @@ function SIQO_pay_this_order_tab(){
 					<span><?php esc_html_e( 'Aggiungi strumento', 'studio-immens-quick-order' ); ?></span>
 				</button>
 
-				<?php if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) : ?>
-					<div class="siqo-pay-external-note">
-						<strong><?php esc_html_e( 'Incasso esterno', 'studio-immens-quick-order' ); ?></strong>
-						<span><?php esc_html_e( 'Lo scontrino fiscale viene emesso dall’RT del ristorante.', 'studio-immens-quick-order' ); ?></span>
-					</div>
-				<?php endif; ?>
 				<?php if ( $siqo_fiscal_switch ) : ?>
 					<div class="siqo-pay-fiscal" data-siqo-pay-fiscal>
 						<label class="siqo-pay-fiscal-toggle">

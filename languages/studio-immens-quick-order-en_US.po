@@ -4517,3 +4517,6 @@ msgstr "There are separate bills: collect each bill from the “Split bill” ta
 
 msgid "Senza dividere"
 msgstr "Without splitting"
+
+msgid "Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante."
+msgstr "Check the items, split the bill by customer and complete the payment. The fiscal receipt is issued by the restaurant RT."

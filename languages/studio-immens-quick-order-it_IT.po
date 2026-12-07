@@ -4505,3 +4505,6 @@ msgstr "Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi c
 
 msgid "Senza dividere"
 msgstr "Senza dividere"
+
+msgid "Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante."
+msgstr "Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante."

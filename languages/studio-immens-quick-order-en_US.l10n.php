@@ -1327,5 +1327,6 @@ return array (
     'Inserisci un nome per il conto.' => 'Enter a name for the bill.',
     'Conto non valido.' => 'Invalid bill.',
     'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'There are separate bills: collect each bill from the “Split bill” tab.',
+    'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.' => 'Check the items, split the bill by customer and complete the payment. The fiscal receipt is issued by the restaurant RT.',
   ),
 );

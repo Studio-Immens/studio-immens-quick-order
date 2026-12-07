@@ -1328,5 +1328,6 @@ return array (
     'Inserisci un nome per il conto.' => 'Inserisci un nome per il conto.',
     'Conto non valido.' => 'Conto non valido.',
     'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.',
+    'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.' => 'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.',
   ),
 );
