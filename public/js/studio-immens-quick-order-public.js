@@ -5391,6 +5391,9 @@ function siqo_split_render(block, state) {
         var rendered = 0;
         checks.forEach(function (check) {
             (check.items || []).forEach(function (item) {
+                if (Math.abs(Number(item.total)) < 0.005 && !String(item.name || '').trim()) {
+                    return;
+                }
                 rendered += 1;
                 var row = document.createElement('div');
                 row.className = 'siqo-split-item';
