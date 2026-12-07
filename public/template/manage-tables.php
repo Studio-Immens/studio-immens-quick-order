@@ -257,6 +257,30 @@ function SIQO_manage_table( $embedded = false ){
                 get_the_title( $merged_into )
             );
         }
+        $merged_children = get_posts(
+            array(
+                'post_type'      => 'siqo_tables',
+                'post_status'    => 'publish',
+                'posts_per_page' => 20,
+                'fields'         => 'ids',
+                'meta_key'       => '_siqo_merged_into',
+                'meta_value'     => $tavolo->ID,
+            )
+        );
+        $merged_group_label = '';
+        if ( ! empty( $merged_children ) ) {
+            $merged_names = array();
+            foreach ( $merged_children as $merged_child_id ) {
+                $merged_names[] = get_the_title( $merged_child_id );
+            }
+            $merged_group_label = sprintf(
+                /* translators: %s: secondary table names. */
+                __( 'Gruppo con %s', 'studio-immens-quick-order' ),
+                implode( ', ', $merged_names )
+            );
+        } elseif ( $merged_into ) {
+            $merged_group_label = __( 'Conto condiviso', 'studio-immens-quick-order' );
+        }
             // $tab_info = FO_get_table_by_table_id_status_last($tavolo->ID);
             // SIQO_debug( $tab_info);
             ?>
@@ -277,6 +301,9 @@ function SIQO_manage_table( $embedded = false ){
                     <strong> <?php echo esc_attr($zona->name);?> </strong>
                 <?php } } ?>
                 <p class="fo_status_string"> <?php echo esc_attr($status_string);?> </p>
+                <?php if ( $merged_group_label ) : ?>
+                    <span class="fo_merged_group"><?php echo esc_html( $merged_group_label ); ?></span>
+                <?php endif; ?>
                 <?php if ( $session_active ) : ?>
                     <span class="fo_session_state is-open" title="<?php esc_attr_e( 'Tavolo aperto agli ordini dei clienti', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ordini QR aperti', 'studio-immens-quick-order' ); ?></span>
                 <?php endif; ?>

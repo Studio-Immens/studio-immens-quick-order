@@ -5554,6 +5554,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
     echo '<input type="hidden" id="_siqononce_flash_tab_order" name="_siqononce_flash_tab_order" value="'.esc_attr($nonce).'" />';
 	?>
 	<div class="FO_flash_tab_order_container fo_tab_show" style="display:none;">
+		<div class="siqo-merged-banner" data-siqo-merged-banner hidden></div>
 		<!-- <div class="Advanced_Card_Close"onclick="SIQO_tab_Card_hide()"><?php esc_html_e('CHIUDI','studio-immens-quick-order');?></div> -->
 		<div class="FOloadingCardPublic tab_fix_load" style="display:none;">
 			<span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>

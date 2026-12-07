@@ -1282,5 +1282,8 @@ return array (
     'Pagina prenotazioni' => 'Pagina prenotazioni',
     'Prenota un tavolo' => 'Prenota un tavolo',
     'Non popolato' => 'Non popolato',
+    'Gruppo con %s' => 'Gruppo con %s',
+    'Conto condiviso' => 'Conto condiviso',
+    'Dettaglio prodotti non disponibile.' => 'Dettaglio prodotti non disponibile.',
   ),
 );

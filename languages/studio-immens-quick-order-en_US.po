@@ -4364,3 +4364,12 @@ msgstr "Book a table"
 
 msgid "Non popolato"
 msgstr "Not populated"
+
+msgid "Gruppo con %s"
+msgstr "Group with %s"
+
+msgid "Conto condiviso"
+msgstr "Shared bill"
+
+msgid "Dettaglio prodotti non disponibile."
+msgstr "Product details unavailable."

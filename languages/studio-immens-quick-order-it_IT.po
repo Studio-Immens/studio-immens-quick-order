@@ -4352,3 +4352,12 @@ msgstr "Prenota un tavolo"
 
 msgid "Non popolato"
 msgstr "Non popolato"
+
+msgid "Gruppo con %s"
+msgstr "Gruppo con %s"
+
+msgid "Conto condiviso"
+msgstr "Conto condiviso"
+
+msgid "Dettaglio prodotti non disponibile."
+msgstr "Dettaglio prodotti non disponibile."

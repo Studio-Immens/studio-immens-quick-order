@@ -2208,6 +2208,21 @@ function SIQO_tab_Card_show( target ){
 	SIQO_toggle_header_footer();
 	SIQO_set_theme_chrome( false );
 
+	/*
+	 * Tavolo unito: si apre sempre il tavolo principale.
+	 * Cosi' l'operatore puo' cliccare uno qualunque dei due tavoli e vede
+	 * lo stesso conto condiviso, senza dover capire quale sia il primario.
+	 */
+	var mergedFromId = 0;
+	var mergedInto   = parseInt( jQuery(target).attr('data-merged-into') || 0, 10 );
+	if ( mergedInto ) {
+		var $mergedPrimary = jQuery('.fo_table_cell[fo_tableid="' + mergedInto + '"]' ).first();
+		if ( $mergedPrimary.length ) {
+			mergedFromId = String( jQuery(target).attr('fo_tableid') || '' );
+			target = $mergedPrimary[0];
+		}
+	}
+
 	jQuery('.fo_story').hide();
 	jQuery('.fo_story').removeClass('fo_tab_prod_story');
 
@@ -2268,6 +2283,17 @@ function SIQO_tab_Card_show( target ){
 	jQuery('.fo_session_button').attr('fotableid', jQuery(target).attr('fo_tableid') );
 
 	jQuery('.fo_tab_table_name').text( jQuery(target).attr('fotable') );
+
+	var $mergedBanner = jQuery('[data-siqo-merged-banner]');
+	if ( mergedFromId ) {
+		var mergedFromName = jQuery('.fo_table_cell[fo_tableid="' + mergedFromId + '"]').attr('data-table-name') || '';
+		var primaryName    = jQuery(target).attr('fotable') || '';
+		$mergedBanner
+			.text( 'Tavolo ' + mergedFromName + ' è unito a ' + primaryName + ': stai gestendo il conto condiviso di ' + primaryName + '.' )
+			.removeAttr('hidden');
+	} else {
+		$mergedBanner.attr('hidden', 'hidden').text('');
+	}
 	/*
 	 * NON copiare lo stile della card sul nome tavolo del footer.
 	 *
@@ -2365,12 +2391,29 @@ function SIQO_table_ops_open( button ) {
 		var total = parseFloat( jQuery(this).attr( 'fo_order_total' ) ) || 0;
 		historyTotal += total;
 		var text  = jQuery.trim( jQuery(this).text() ) || ( 'Ordine #' + orderId );
-		var $button = jQuery( '<div class="siqo-ops-history-row"></div>' );
+		var orderItems = siqo_ops_order_items( tableId, orderId );
+		var $block = jQuery( '<div class="siqo-ops-history-block"></div>' );
+		var $button = jQuery( '<button type="button" class="siqo-ops-history-row" aria-expanded="false"></button>' );
 		$button.attr( 'data-siqo-ops-order', orderId );
 		$button.append( jQuery( '<span class="siqo-ops-history-id"></span>' ).text( '#' + orderId ) );
 		$button.append( jQuery( '<span class="siqo-ops-history-meta"></span>' ).text( text.replace( /#\d+/g, '' ).trim() ) );
 		$button.append( jQuery( '<strong class="siqo-ops-history-total"></strong>' ).text( siqo_pay_money( total ) ) );
-		$history.append( $button );
+		$button.append( '<span class="siqo-ops-history-caret dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span>' );
+
+		var $items = jQuery( '<div class="siqo-ops-history-items" hidden></div>' );
+		if ( orderItems.length ) {
+			orderItems.forEach(function ( item ) {
+				var $line = jQuery( '<div class="siqo-ops-history-item"></div>' );
+				$line.append( jQuery( '<span></span>' ).text( item.name + ' ×' + item.qty ) );
+				$line.append( jQuery( '<strong></strong>' ).text( siqo_pay_money( item.total ) ) );
+				$items.append( $line );
+			});
+		} else {
+			$items.append( '<p class="siqo-ops-empty">Dettaglio prodotti non disponibile.</p>' );
+		}
+
+		$block.append( $button ).append( $items );
+		$history.append( $block );
 	});
 	if ( ! rows ) {
 		$history.append( '<p class="siqo-ops-empty">Nessun ordine registrato per questo tavolo.</p>' );
@@ -2398,6 +2441,40 @@ function SIQO_table_ops_close() {
 	$drawer.removeClass( 'is-open' ).attr( 'hidden', 'hidden' );
 	jQuery( 'body' ).removeClass( 'siqo-ops-open' );
 }
+
+/**
+ * Righe prodotto di un ordine dello storico, lette dal DOM del pannello.
+ *
+ * @param {string} tableId ID tavolo.
+ * @param {string} orderId ID ordine.
+ * @return {Array}
+ */
+function siqo_ops_order_items( tableId, orderId ) {
+	var out = [];
+	jQuery( '.fo_tab_prod[fotableid="' + tableId + '"][fo_index_story="' + orderId + '"]' ).each(function () {
+		var $row = jQuery(this);
+		var name = jQuery.trim( $row.find( '.FO_prod_name_manage' ).first().text() );
+		var qty  = parseFloat( $row.find( 'input[fo_tab_target="qty"]' ).val() ) || 1;
+		var unit = parseFloat( $row.find( 'input[fo_tab_target="price"]' ).val() ) || 0;
+		if ( name ) {
+			out.push( { name: name, qty: qty, total: unit * qty } );
+		}
+	});
+	return out;
+}
+
+jQuery( document ).on( 'click', '.siqo-ops-history-row', function ( event ) {
+	event.preventDefault();
+	var $button = jQuery(this);
+	var $items  = $button.siblings( '.siqo-ops-history-items' );
+	if ( $items.is( '[hidden]' ) ) {
+		$items.removeAttr( 'hidden' );
+		$button.attr( 'aria-expanded', 'true' ).addClass( 'is-open' );
+	} else {
+		$items.attr( 'hidden', 'hidden' );
+		$button.attr( 'aria-expanded', 'false' ).removeClass( 'is-open' );
+	}
+});
 
 jQuery( document ).on( 'click', '[data-siqo-ops-close]', function ( event ) {
 	event.preventDefault();
