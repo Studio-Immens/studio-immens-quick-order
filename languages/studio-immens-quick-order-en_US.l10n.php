@@ -1328,5 +1328,10 @@ return array (
     'Conto non valido.' => 'Invalid bill.',
     'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'There are separate bills: collect each bill from the “Split bill” tab.',
     'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.' => 'Check the items, split the bill by customer and complete the payment. The fiscal receipt is issued by the restaurant RT.',
+    'La divisione lascerebbe il conto sotto l’importo già incassato.' => 'The split would leave the bill below the amount already collected.',
+    'Non puoi aggiungere importi a un conto già pagato.' => 'You cannot add amounts to an already paid bill.',
+    'Uno dei conti di destinazione non esiste.' => 'One of the destination bills does not exist.',
+    'Non puoi spostare righe su un conto già pagato.' => 'You cannot move items to an already paid bill.',
+    'La modifica lascerebbe un conto sotto l’importo già incassato.' => 'The change would leave a bill below the amount already collected.',
   ),
 );

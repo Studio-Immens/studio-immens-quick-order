@@ -4508,3 +4508,21 @@ msgstr "Senza dividere"
 
 msgid "Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante."
 msgstr "Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante."
+
+msgid "La divisione lascerebbe il conto sotto l’importo già incassato."
+msgstr "La divisione lascerebbe il conto sotto l’importo già incassato."
+
+msgid "Non puoi aggiungere importi a un conto già pagato."
+msgstr "Non puoi aggiungere importi a un conto già pagato."
+
+msgid "Uno dei conti di destinazione non esiste."
+msgstr "Uno dei conti di destinazione non esiste."
+
+msgid "Non puoi spostare righe su un conto già pagato."
+msgstr "Non puoi spostare righe su un conto già pagato."
+
+msgid "La modifica lascerebbe un conto sotto l’importo già incassato."
+msgstr "La modifica lascerebbe un conto sotto l’importo già incassato."
+
+msgid "Il conto è già completamente pagato."
+msgstr "Il conto è già completamente pagato."

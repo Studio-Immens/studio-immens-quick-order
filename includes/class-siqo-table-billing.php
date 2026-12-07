@@ -444,13 +444,14 @@ class SIQO_Table_Billing {
 		if ( $table_id <= 0 || 'siqo_tables' !== get_post_type( $table_id ) ) {
 			return new WP_Error( 'siqo_check_table', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
 		}
-		if ( self::paid_total( $table_id ) > 0 ) {
-			return new WP_Error( 'siqo_check_paid', __( 'Non puoi creare conti dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
+		$state = self::state( $table_id );
+		if ( $state['closed'] ) {
+			return new WP_Error( 'siqo_check_closed', __( 'Il conto è già completamente pagato.', 'studio-immens-quick-order' ) );
 		}
 
 		$labels  = get_post_meta( $table_id, '_siqo_checks', true );
 		$labels  = is_array( $labels ) ? $labels : array();
-		$checks  = self::checks( $table_id );
+		$checks  = $state['checks'];
 		$max     = 1;
 		foreach ( $checks as $check ) {
 			$max = max( $max, (int) $check['id'] );
@@ -488,8 +489,9 @@ class SIQO_Table_Billing {
 		if ( $table_id <= 0 || $check_id <= 0 ) {
 			return new WP_Error( 'siqo_check_invalid', __( 'Conto non valido.', 'studio-immens-quick-order' ) );
 		}
-		if ( self::paid_total( $table_id ) > 0 ) {
-			return new WP_Error( 'siqo_check_paid', __( 'Non puoi modificare i conti dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
+		$state = self::state( $table_id );
+		if ( $state['closed'] ) {
+			return new WP_Error( 'siqo_check_closed', __( 'Il conto è già completamente pagato.', 'studio-immens-quick-order' ) );
 		}
 
 		$customers = self::check_customers( $table_id );
@@ -516,9 +518,6 @@ class SIQO_Table_Billing {
 
 		if ( $table_id <= 0 || $from_check <= 0 || empty( $targets ) || count( $targets ) !== count( $amounts ) ) {
 			return new WP_Error( 'siqo_allocate_invalid', __( 'Dati di divisione non validi.', 'studio-immens-quick-order' ) );
-		}
-		if ( self::paid_total( $table_id ) > 0 ) {
-			return new WP_Error( 'siqo_allocate_paid', __( 'Non puoi dividere dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
 		}
 		if ( in_array( $from_check, $targets, true ) ) {
 			return new WP_Error( 'siqo_allocate_source', __( 'Il conto sorgente non può essere anche destinazione.', 'studio-immens-quick-order' ) );
@@ -548,6 +547,23 @@ class SIQO_Table_Billing {
 		}
 		if ( $total > (float) $source['total'] + 0.01 ) {
 			return new WP_Error( 'siqo_allocate_over', __( 'L’importo supera il totale del conto sorgente.', 'studio-immens-quick-order' ) );
+		}
+		if ( (float) $source['total'] - $total + 0.001 < (float) $source['paid'] ) {
+			return new WP_Error( 'siqo_allocate_paid', __( 'La divisione lascerebbe il conto sotto l’importo già incassato.', 'studio-immens-quick-order' ) );
+		}
+
+		$by_id = array();
+		foreach ( $state['checks'] as $state_check ) {
+			$by_id[ (int) $state_check['id'] ] = $state_check;
+		}
+		foreach ( $targets as $target ) {
+			if ( ! isset( $by_id[ $target ] ) ) {
+				return new WP_Error( 'siqo_allocate_target', __( 'Uno dei conti di destinazione non esiste.', 'studio-immens-quick-order' ) );
+			}
+			$target_check = $by_id[ $target ];
+			if ( (float) $target_check['total'] > 0 && (float) $target_check['paid'] + 0.001 >= (float) $target_check['total'] ) {
+				return new WP_Error( 'siqo_allocate_target_paid', __( 'Non puoi aggiungere importi a un conto già pagato.', 'studio-immens-quick-order' ) );
+			}
 		}
 
 		$allocations = self::check_allocations( $table_id );
@@ -580,9 +596,6 @@ class SIQO_Table_Billing {
 		if ( empty( $item_ids ) ) {
 			return new WP_Error( 'siqo_split_empty', __( 'Seleziona almeno una riga da spostare.', 'studio-immens-quick-order' ) );
 		}
-		if ( self::paid_total( $table_id ) > 0 ) {
-			return new WP_Error( 'siqo_split_paid', __( 'Non puoi dividere il conto dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
-		}
 
 		$state = self::state( $table_id );
 		$max   = 1;
@@ -608,6 +621,39 @@ class SIQO_Table_Billing {
 
 		if ( empty( $found ) ) {
 			return new WP_Error( 'siqo_split_missing', __( 'Le righe selezionate non appartengono a questo tavolo.', 'studio-immens-quick-order' ) );
+		}
+
+		$checks_by_id = array();
+		foreach ( $state['checks'] as $state_check ) {
+			$checks_by_id[ (int) $state_check['id'] ] = $state_check;
+		}
+
+		if ( $check_id > 0 && isset( $checks_by_id[ $check_id ] ) ) {
+			$target_check = $checks_by_id[ $check_id ];
+			if ( (float) $target_check['total'] > 0 && (float) $target_check['paid'] + 0.001 >= (float) $target_check['total'] ) {
+				return new WP_Error( 'siqo_split_target_paid', __( 'Non puoi spostare righe su un conto già pagato.', 'studio-immens-quick-order' ) );
+			}
+		}
+
+		$moved = array();
+		foreach ( $found as $item ) {
+			$source_check = (int) $item->get_meta( '_siqo_check' );
+			if ( $source_check <= 0 ) {
+				$source_check = 1;
+			}
+			if ( ! isset( $moved[ $source_check ] ) ) {
+				$moved[ $source_check ] = 0.0;
+			}
+			$moved[ $source_check ] += (float) $item->get_total();
+		}
+		foreach ( $moved as $source_check => $amount ) {
+			if ( ! isset( $checks_by_id[ $source_check ] ) ) {
+				continue;
+			}
+			$check = $checks_by_id[ $source_check ];
+			if ( (float) $check['total'] - $amount + 0.001 < (float) $check['paid'] ) {
+				return new WP_Error( 'siqo_split_paid', __( 'La modifica lascerebbe un conto sotto l’importo già incassato.', 'studio-immens-quick-order' ) );
+			}
 		}
 
 		foreach ( $found as $item ) {

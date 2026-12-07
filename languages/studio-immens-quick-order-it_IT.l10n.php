@@ -1329,5 +1329,10 @@ return array (
     'Conto non valido.' => 'Conto non valido.',
     'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.',
     'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.' => 'Controlla gli articoli, dividi il conto per cliente e completa il pagamento. Lo scontrino fiscale viene emesso dall’RT del ristorante.',
+    'La divisione lascerebbe il conto sotto l’importo già incassato.' => 'La divisione lascerebbe il conto sotto l’importo già incassato.',
+    'Non puoi aggiungere importi a un conto già pagato.' => 'Non puoi aggiungere importi a un conto già pagato.',
+    'Uno dei conti di destinazione non esiste.' => 'Uno dei conti di destinazione non esiste.',
+    'Non puoi spostare righe su un conto già pagato.' => 'Non puoi spostare righe su un conto già pagato.',
+    'La modifica lascerebbe un conto sotto l’importo già incassato.' => 'La modifica lascerebbe un conto sotto l’importo già incassato.',
   ),
 );
