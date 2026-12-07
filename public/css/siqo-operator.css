@@ -6544,4 +6544,47 @@ body.siqo-story-open {
     font-variant-numeric: tabular-nums;
 }
 
+/* ---------- paga: colonne che crescono e chiudi sempre visibile ---------- */
+.FO_flash_tab_order_pay_container .fo_pay_scroll {
+    grid-template-rows: auto auto !important;
+    align-content: start !important;
+    align-items: start !important;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_column {
+    height: auto !important;
+    max-height: none !important;
+    align-self: start !important;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_header_copy {
+    padding-right: 132px;
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_close_float {
+    position: absolute !important;
+    top: 18px;
+    right: 20px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: rgba(28, 23, 20, 0.92);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+
+.FO_flash_tab_order_pay_container .fo_pay_close_float:hover,
+.FO_flash_tab_order_pay_container .fo_pay_close_float:focus-visible {
+    background: #a6462f;
+}
+
+
 

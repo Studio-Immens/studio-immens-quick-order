@@ -6412,6 +6412,11 @@ function SIQO_pay_this_order_tab(){
 			<span style="animation: fospin 1s infinite;font-size:120px;width:120px;height:120px;" class="dashicons dashicons-update"></span>
 		</div>
 
+		<button type="button" class="fo_pay_close fo_pay_close_float" onclick="SIQO_pay_tab_Card_hide()">
+			<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
+			<span><?php esc_html_e('Chiudi','studio-immens-quick-order');?></span>
+		</button>
+
 		<div class="fo_pay_scroll">
 		<div class="fo_pay_header">
 			<div class="fo_pay_header_copy">
@@ -6419,10 +6424,6 @@ function SIQO_pay_this_order_tab(){
 				<h2><?php esc_html_e('Chiudi il conto','studio-immens-quick-order');?></h2>
 				<p><?php esc_html_e('Controlla gli articoli, associa un cliente se serve e completa il pagamento.','studio-immens-quick-order');?></p>
 			</div>
-			<button type="button" class="fo_pay_close" onclick="SIQO_pay_tab_Card_hide()">
-				<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
-				<span><?php esc_html_e('Chiudi','studio-immens-quick-order');?></span>
-			</button>
 		</div>
 
 		<div class="fo_pay_column fo_pay_ajax_container">
