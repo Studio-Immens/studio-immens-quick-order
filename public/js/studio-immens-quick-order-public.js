@@ -2289,7 +2289,7 @@ function SIQO_tab_Card_show( target ){
 		var mergedFromName = jQuery('.fo_table_cell[fo_tableid="' + mergedFromId + '"]').attr('data-table-name') || '';
 		var primaryName    = jQuery(target).attr('fotable') || '';
 		$mergedBanner
-			.text( 'Tavolo ' + mergedFromName + ' è unito a ' + primaryName + ': stai gestendo il conto condiviso di ' + primaryName + '.' )
+			.text( mergedFromName + ' è unito a ' + primaryName + ': stai gestendo il conto condiviso di ' + primaryName + '.' )
 			.removeAttr('hidden');
 	} else {
 		$mergedBanner.attr('hidden', 'hidden').text('');
