@@ -2378,6 +2378,26 @@ function SIQO_table_ops_open( button ) {
 		$mergeSelect.closest( '.siqo-table-move' ).replaceWith( '<p class="siqo-ops-empty">Nessun altro tavolo occupato da unire.</p>' );
 	}
 
+	/* Separa tavoli: visibile solo se il tavolo e' unito o e' il principale. */
+	var $unmergeSection = $drawer.find( '[data-siqo-ops-unmerge]' );
+	var mergedIntoId    = parseInt( $card.attr( 'data-merged-into' ) || 0, 10 );
+	var $childCards     = jQuery( '.fo_table_cell[data-merged-into="' + tableId + '"]' );
+	if ( mergedIntoId ) {
+		var primaryName = jQuery( '.fo_table_cell[fo_tableid="' + mergedIntoId + '"]' ).attr( 'data-table-name' ) || ( 'Tavolo ' + mergedIntoId );
+		$unmergeSection.find( '[data-siqo-ops-unmerge-text]' ).text( 'Questo tavolo è unito a ' + primaryName + '. Separando, questo tavolo torna libero; gli ordini restano su ' + primaryName + '.' );
+		$unmergeSection.removeAttr( 'hidden' );
+	} else if ( $childCards.length ) {
+		var childNames = [];
+		$childCards.each(function () {
+			childNames.push( jQuery(this).attr( 'data-table-name' ) || '' );
+		});
+		$unmergeSection.find( '[data-siqo-ops-unmerge-text]' ).text( 'Questo tavolo è unito a ' + childNames.join( ', ' ) + '. Separando, tornano liberi; gli ordini restano su questo tavolo.' );
+		$unmergeSection.removeAttr( 'hidden' );
+	} else {
+		$unmergeSection.attr( 'hidden', 'hidden' );
+		$unmergeSection.find( '[data-siqo-ops-unmerge-status]' ).text( '' );
+	}
+
 	/* Storico: righe già presenti nel pannello, senza nuove chiamate. */
 	var $history = $drawer.find( '[data-siqo-ops-history]' ).empty();
 	var rows = 0;
@@ -2475,6 +2495,40 @@ jQuery( document ).on( 'click', '.siqo-ops-history-row', function ( event ) {
 		$button.attr( 'aria-expanded', 'false' ).removeClass( 'is-open' );
 	}
 });
+
+jQuery( document ).on( 'click', '[data-siqo-ops-unmerge-submit]', function ( event ) {
+	event.preventDefault();
+	var tableId = jQuery( 'input[name="table_ID"]' ).val() || '';
+	if ( ! tableId ) {
+		return;
+	}
+	SIQO_confirm( "siqo_table_unmerge('" + tableId + "')", 'Separare i tavoli? Gli ordini restano sul tavolo principale.' );
+});
+
+window.siqo_table_unmerge = function ( tableId ) {
+	var $section = jQuery( '[data-siqo-ops-unmerge]' );
+	var nonce    = $section.attr( 'data-nonce' ) || '';
+	var vars     = window.siqo_ajax_view_orders_vars || {};
+	var ajaxUrl  = vars.ajaxurl || '';
+	ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( ajaxUrl ) : ajaxUrl;
+
+	if ( ! tableId || ! nonce || ! ajaxUrl ) {
+		return;
+	}
+
+	jQuery.post(
+		ajaxUrl,
+		{ action: 'siqo_table_unmerge', nonce: nonce, table_id: tableId },
+		function ( response ) {
+			if ( ! response || ! response.success ) {
+				var message = response && response.data && response.data.message ? response.data.message : 'Errore durante la separazione.';
+				window.alert( message );
+				return;
+			}
+			window.location.reload();
+		}
+	);
+};
 
 jQuery( document ).on( 'click', '[data-siqo-ops-close]', function ( event ) {
 	event.preventDefault();

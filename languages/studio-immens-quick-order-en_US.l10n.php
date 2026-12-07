@@ -1284,5 +1284,10 @@ return array (
     'Gruppo con %s' => 'Group with %s',
     'Conto condiviso' => 'Shared bill',
     'Dettaglio prodotti non disponibile.' => 'Product details unavailable.',
+    'Separa tavoli' => 'Separate tables',
+    'Separa' => 'Separate',
+    'Tavoli separati. Gli ordini restano sul tavolo principale.' => 'Tables separated. Orders remain on the main table.',
+    'Questo tavolo non è unito a nessun altro tavolo.' => 'This table is not merged with any other table.',
+    'Tavoli separati: gli ordini restano sul tavolo principale.' => 'Tables separated: orders remain on the main table.',
   ),
 );

@@ -6224,6 +6224,15 @@ JS
 
 			<?php echo wp_kses( siqo_table_ops_move_merge_html(), siqo_allowed_html() ); ?>
 
+			<section class="siqo-ops-section" data-siqo-ops-unmerge hidden data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_unmerge' ) ); ?>">
+				<h3><?php esc_html_e( 'Separa tavoli', 'studio-immens-quick-order' ); ?></h3>
+				<p class="siqo-ops-empty" data-siqo-ops-unmerge-text></p>
+				<div class="siqo-table-move-row">
+					<button type="button" class="fo_button_fix siqo-danger" data-siqo-ops-unmerge-submit><?php esc_html_e( 'Separa', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<p class="fo_pay_hint" data-siqo-ops-unmerge-status></p>
+			</section>
+
 			<section class="siqo-ops-section">
 				<h3><?php esc_html_e( 'Storico del tavolo', 'studio-immens-quick-order' ); ?></h3>
 				<div class="siqo-ops-history" data-siqo-ops-history></div>

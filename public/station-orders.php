@@ -885,6 +885,30 @@ function siqo_table_merge_ajax() {
 	);
 }
 
+add_action( 'wp_ajax_siqo_table_unmerge', 'siqo_table_unmerge_ajax' );
+function siqo_table_unmerge_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_unmerge', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$result   = SIQO_Table_Ops::unmerge( $table_id );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success(
+		array(
+			'message' => __( 'Tavoli separati. Gli ordini restano sul tavolo principale.', 'studio-immens-quick-order' ),
+			'primary' => (int) $result['primary'],
+			'freed'   => array_map( 'absint', (array) $result['freed'] ),
+		)
+	);
+}
+
 add_action( 'wp_ajax_siqo_table_payment_state', 'siqo_table_payment_state_ajax' );
 function siqo_table_payment_state_ajax() {
 	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {

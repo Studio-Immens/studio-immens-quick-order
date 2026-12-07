@@ -4373,3 +4373,18 @@ msgstr "Shared bill"
 
 msgid "Dettaglio prodotti non disponibile."
 msgstr "Product details unavailable."
+
+msgid "Separa tavoli"
+msgstr "Separate tables"
+
+msgid "Separa"
+msgstr "Separate"
+
+msgid "Tavoli separati. Gli ordini restano sul tavolo principale."
+msgstr "Tables separated. Orders remain on the main table."
+
+msgid "Questo tavolo non è unito a nessun altro tavolo."
+msgstr "This table is not merged with any other table."
+
+msgid "Tavoli separati: gli ordini restano sul tavolo principale."
+msgstr "Tables separated: orders remain on the main table."

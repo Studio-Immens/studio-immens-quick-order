@@ -1285,5 +1285,10 @@ return array (
     'Gruppo con %s' => 'Gruppo con %s',
     'Conto condiviso' => 'Conto condiviso',
     'Dettaglio prodotti non disponibile.' => 'Dettaglio prodotti non disponibile.',
+    'Separa tavoli' => 'Separa tavoli',
+    'Separa' => 'Separa',
+    'Tavoli separati. Gli ordini restano sul tavolo principale.' => 'Tavoli separati. Gli ordini restano sul tavolo principale.',
+    'Questo tavolo non è unito a nessun altro tavolo.' => 'Questo tavolo non è unito a nessun altro tavolo.',
+    'Tavoli separati: gli ordini restano sul tavolo principale.' => 'Tavoli separati: gli ordini restano sul tavolo principale.',
   ),
 );

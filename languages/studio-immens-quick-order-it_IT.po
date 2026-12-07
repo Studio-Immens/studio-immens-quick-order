@@ -4361,3 +4361,18 @@ msgstr "Conto condiviso"
 
 msgid "Dettaglio prodotti non disponibile."
 msgstr "Dettaglio prodotti non disponibile."
+
+msgid "Separa tavoli"
+msgstr "Separa tavoli"
+
+msgid "Separa"
+msgstr "Separa"
+
+msgid "Tavoli separati. Gli ordini restano sul tavolo principale."
+msgstr "Tavoli separati. Gli ordini restano sul tavolo principale."
+
+msgid "Questo tavolo non è unito a nessun altro tavolo."
+msgstr "Questo tavolo non è unito a nessun altro tavolo."
+
+msgid "Tavoli separati: gli ordini restano sul tavolo principale."
+msgstr "Tavoli separati: gli ordini restano sul tavolo principale."

@@ -247,6 +247,76 @@ class SIQO_Table_Ops {
 	}
 
 	/**
+	 * Separa un tavolo unito.
+	 *
+	 * Funziona sia dal tavolo secondario sia dal principale. Gli ordini
+	 * restano sul tavolo principale: l'unione non conserva la provenienza
+	 * delle singole righe, quindi separare non puo' dividerle.
+	 *
+	 * @param int $table_id Tavolo da separare.
+	 * @return array|WP_Error
+	 */
+	public static function unmerge( $table_id ) {
+		$table_id = absint( $table_id );
+
+		if ( ! self::is_table( $table_id ) ) {
+			return new WP_Error( 'siqo_table_invalid', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
+		}
+
+		$primary = (int) get_post_meta( $table_id, '_siqo_merged_into', true );
+		$freed   = array();
+
+		if ( $primary ) {
+			$freed[] = $table_id;
+		} else {
+			$children = get_posts(
+				array(
+					'post_type'      => 'siqo_tables',
+					'post_status'    => 'any',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'meta_key'       => '_siqo_merged_into',
+					'meta_value'     => $table_id,
+				)
+			);
+			if ( empty( $children ) ) {
+				return new WP_Error( 'siqo_table_not_merged', __( 'Questo tavolo non è unito a nessun altro tavolo.', 'studio-immens-quick-order' ) );
+			}
+			$primary = $table_id;
+			$freed   = array_map( 'absint', $children );
+		}
+
+		foreach ( $freed as $freed_id ) {
+			delete_post_meta( $freed_id, '_siqo_merged_into' );
+			delete_post_meta( $freed_id, '_siqo_merged_at' );
+
+			if ( function_exists( 'SIQO_update_meta' ) ) {
+				SIQO_update_meta( 'status_table_' . $freed_id, 0, 'table_status' );
+			}
+			if ( class_exists( 'SIQO_Table_Sessions' ) ) {
+				SIQO_Table_Sessions::close( $freed_id, 'closed' );
+			}
+			$row = self::legacy_row( $freed_id );
+			if ( $row ) {
+				SIQOP_update_table( (int) $row->id, array( 'siqo_table_status' => 10 ) );
+			}
+
+			do_action( 'siqo_table_unmerged', $freed_id, $primary );
+		}
+
+		$primary_orders = self::orders_for_table( $primary, self::legacy_row( $primary ) );
+		foreach ( $primary_orders as $order_id ) {
+			$order = wc_get_order( $order_id );
+			if ( $order ) {
+				$order->add_order_note( __( 'Tavoli separati: gli ordini restano sul tavolo principale.', 'studio-immens-quick-order' ) );
+				$order->save();
+			}
+		}
+
+		return array( 'primary' => $primary, 'freed' => $freed );
+	}
+
+	/**
 	 * @param int $table_id ID del tavolo.
 	 * @return bool
 	 */
