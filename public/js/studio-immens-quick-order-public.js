@@ -3405,6 +3405,9 @@ function siqo_pay_apply_state( state ) {
 	var items = state.items || [];
 	jQuery( '.FO_flash_tab_order_pay_container .fo_list_items .siqo-pay-row' ).each(function () {
 		var $row = jQuery(this);
+		if ( $row.hasClass( 'siqo-pay-cover-row' ) ) {
+			return;
+		}
 		var oid  = String( $row.attr( 'data-siqo-order-id' ) );
 		var pid  = String( $row.attr( 'data-siqo-product-id' ) );
 		var occ  = String( $row.attr( 'data-siqo-occurrence' ) );
@@ -3493,6 +3496,17 @@ function siqo_pay_sync_cover( state ) {
 	} else {
 		$total.text( 'Non applicato' );
 	}
+
+	var $list = jQuery( '.FO_flash_tab_order_pay_container .fo_list_items' );
+	$list.find( '.siqo-pay-cover-row' ).remove();
+	if ( covers > 0 && total > 0 ) {
+		var $row = jQuery( '<div class="siqo-pay-row siqo-pay-cover-row"></div>' );
+		$row.append( jQuery( '<div class="siqo-pay-cover-main"></div>' )
+			.append( jQuery( '<span class="FO_prod_name_manage"></span>' ).text( 'Coperto · ' + covers + ( covers === 1 ? ' persona' : ' persone' ) ) ) );
+		$row.append( jQuery( '<span class="siqo-pay-cover-amount"></span>' ).text( siqo_pay_money( total ) ) );
+		$list.append( $row );
+	}
+
 	siqo_pay_update_cover_preview();
 }
 

@@ -6250,6 +6250,33 @@ body.siqo-story-open {
     opacity: 0.55;
 }
 
+.FO_flash_tab_order_pay_container .siqo-pay-cover-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 6px;
+    padding: 8px 10px;
+    border: 1px dashed var(--siqo-line);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.5);
+    font-size: 13px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-cover-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--siqo-espresso);
+    font-weight: 600;
+}
+
+.FO_flash_tab_order_pay_container .siqo-pay-cover-amount {
+    font-weight: 700;
+    color: var(--siqo-espresso);
+    white-space: nowrap;
+}
+
 .FO_flash_tab_order_pay_container .siqo-cover-hint {
     margin: 6px 0 0;
     font-size: 11px;
