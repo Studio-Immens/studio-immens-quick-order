@@ -4143,3 +4143,203 @@ msgstr "visualizza la sezione per scegliere la modalità di consegna ( ritiro o 
 
 msgid "visualizza la sezione per scegliere la modalità di consegna (ritiro o consegna), la data e l'ora, nella pagina (checkout)"
 msgstr "visualizza la sezione per scegliere la modalità di consegna (ritiro o consegna), la data e l'ora, nella pagina (checkout)"
+
+msgid "Personale"
+msgstr "Personale"
+
+msgid "%d ordine"
+msgid_plural "%d ordini"
+msgstr[0] "%d ordine"
+msgstr[1] "%d ordini"
+
+msgid "Oggi"
+msgstr "Oggi"
+
+msgid "Dashboard"
+msgstr "Dashboard"
+
+msgid "Agenda"
+msgstr "Agenda"
+
+msgid "Fornitori"
+msgstr "Fornitori"
+
+msgid "Acquisti"
+msgstr "Acquisti"
+
+msgid "Burocrazia"
+msgstr "Burocrazia"
+
+msgid "Apri agenda"
+msgstr "Apri agenda"
+
+msgid "Il tuo back office"
+msgstr "Il tuo back office"
+
+msgid "Panoramica"
+msgstr "Panoramica"
+
+msgid "Scadenze 30 giorni"
+msgstr "Scadenze 30 giorni"
+
+msgid "Ordini aperti"
+msgstr "Ordini aperti"
+
+msgid "Consegne 7 giorni"
+msgstr "Consegne 7 giorni"
+
+msgid "Scorte basse"
+msgstr "Scorte basse"
+
+msgid "Spesa del mese"
+msgstr "Spesa del mese"
+
+msgid "Mese precedente"
+msgstr "Mese precedente"
+
+msgid "Vedi documenti"
+msgstr "Vedi documenti"
+
+msgid "Vedi acquisti"
+msgstr "Vedi acquisti"
+
+msgid "Vedi consegne"
+msgstr "Vedi consegne"
+
+msgid "Articoli sotto soglia"
+msgstr "Articoli sotto soglia"
+
+msgid "Nessuna attività per oggi."
+msgstr "Nessuna attività per oggi."
+
+msgid "Tutte le attività"
+msgstr "Tutte le attività"
+
+msgid "Torna alla gestione"
+msgstr "Torna alla gestione"
+
+msgid "Prenotazioni oggi"
+msgstr "Prenotazioni oggi"
+
+msgid "Staff in servizio"
+msgstr "Staff in servizio"
+
+msgid "Differenza cassa oggi"
+msgstr "Differenza cassa oggi"
+
+msgid "Apri cassa"
+msgstr "Apri cassa"
+
+msgid "Vedi turni"
+msgstr "Vedi turni"
+
+msgid "%d coperti"
+msgstr "%d coperti"
+
+msgid "Persona"
+msgstr "Persona"
+
+msgid "Stato"
+msgstr "Stato"
+
+msgid "Oggi"
+msgstr "Oggi"
+
+msgid "Settimana"
+msgstr "Settimana"
+
+msgid "Entrata"
+msgstr "Entrata"
+
+msgid "Uscita"
+msgstr "Uscita"
+
+msgid "In servizio"
+msgstr "In servizio"
+
+msgid "Fuori servizio"
+msgstr "Fuori servizio"
+
+msgid "Timbra entrata"
+msgstr "Timbra entrata"
+
+msgid "Timbra uscita"
+msgstr "Timbra uscita"
+
+msgid "Ultime timbrature"
+msgstr "Ultime timbrature"
+
+msgid "Team"
+msgstr "Team"
+
+msgid "Turni e timbrature"
+msgstr "Turni e timbrature"
+
+msgid "Timbrature semplici per il servizio. Nessuna funzione payroll."
+msgstr "Timbrature semplici per il servizio. Nessuna funzione payroll."
+
+msgid "Dal"
+msgstr "Dal"
+
+msgid "Al"
+msgstr "Al"
+
+msgid "Aggiorna"
+msgstr "Aggiorna"
+
+msgid "Ordini"
+msgstr "Ordini"
+
+msgid "Incasso"
+msgstr "Incasso"
+
+msgid "Ticket medio"
+msgstr "Ticket medio"
+
+msgid "Valore magazzino"
+msgstr "Valore magazzino"
+
+msgid "Prodotti più venduti"
+msgstr "Prodotti più venduti"
+
+msgid "Prodotto"
+msgstr "Prodotto"
+
+msgid "Q.tà"
+msgstr "Q.tà"
+
+msgid "Totale"
+msgstr "Totale"
+
+msgid "Sintesi operativa"
+msgstr "Sintesi operativa"
+
+msgid "Pezzi venduti"
+msgstr "Pezzi venduti"
+
+msgid "Ordini con tavolo"
+msgstr "Ordini con tavolo"
+
+msgid "Ingredienti sotto scorta"
+msgstr "Ingredienti sotto scorta"
+
+msgid "Nessun dato nel periodo."
+msgstr "Nessun dato nel periodo."
+
+msgid "Nessun pagamento registrato nel periodo."
+msgstr "Nessun pagamento registrato nel periodo."
+
+msgid "Strumenti di pagamento"
+msgstr "Strumenti di pagamento"
+
+msgid "Pagamenti"
+msgstr "Pagamenti"
+
+msgid "Ieri"
+msgstr "Ieri"
+
+msgid "Questa settimana"
+msgstr "Questa settimana"
+
+msgid "Questo mese"
+msgstr "Questo mese"

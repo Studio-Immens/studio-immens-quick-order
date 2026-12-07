@@ -277,11 +277,24 @@ function SIQO_manage_table( $embedded = false ){
                     <strong> <?php echo esc_attr($zona->name);?> </strong>
                 <?php } } ?>
                 <p class="fo_status_string"> <?php echo esc_attr($status_string);?> </p>
-                <span class="fo_session_state<?php echo $session_active ? ' is-open' : ''; ?>" title="<?php esc_attr_e( 'Tavolo aperto agli ordini dei clienti', 'studio-immens-quick-order' ); ?>"><?php echo esc_html( $session_label ); ?></span>
+                <?php if ( $session_active ) : ?>
+                    <span class="fo_session_state is-open" title="<?php esc_attr_e( 'Tavolo aperto agli ordini dei clienti', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ordini QR aperti', 'studio-immens-quick-order' ); ?></span>
+                <?php endif; ?>
 
                 <?php $date = new DateTime($tavolo->last_update); ?>
 
                 <span class="fo_tab_abs_data" title="<?php esc_html_e( 'Ora e data dell\'ultima modifica', 'studio-immens-quick-order' );?>"><?php echo esc_attr(date_format($date, 'H:i:s d/m')); ?></span>
+                <?php
+                if ( '0' !== (string) $status && class_exists( 'SIQO_Table_Billing' ) ) :
+                    $siqo_card_total  = SIQO_Table_Billing::table_total( $tavolo->ID );
+                    $siqo_card_orders = count( SIQO_Table_Billing::table_orders( $tavolo->ID ) );
+                    if ( $siqo_card_total > 0 ) :
+                        ?>
+                        <span class="fo_table_card_total"><?php echo wp_kses_post( wc_price( $siqo_card_total ) ); ?> · <?php echo esc_html( sprintf( _n( '%d ordine', '%d ordini', $siqo_card_orders, 'studio-immens-quick-order' ), $siqo_card_orders ) ); ?></span>
+                        <?php
+                    endif;
+                endif;
+                ?>
             </div>
         <?php } ?>
         <span class="siqo-plan-anchor" hidden></span>

@@ -2048,10 +2048,56 @@ body.siqo-customer-mode .wp-site-blocks {
     gap: 10px;
 }
 
+.siqo-cashier .siqo-cashier-date {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.siqo-cashier .siqo-cashier-date .siqo-btn {
+    width: auto;
+    min-height: 40px;
+}
+
 .siqo-cashier .siqo-form label {
     display: grid;
     gap: 4px;
     font-size: 12px;
     font-weight: 700;
     color: var(--siqo-espresso);
+}
+
+.siqo-report-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px;
+}
+
+.siqo-report-presets .siqo-btn {
+    width: auto;
+    min-height: 34px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.siqo-report-presets .siqo-btn.is-active {
+    background: var(--siqo-espresso);
+    border-color: var(--siqo-espresso);
+    color: #fff;
+}
+
+.fo_table_card_total {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(28, 23, 20, 0.06);
+    color: var(--siqo-espresso, #1c1714);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.2;
 }

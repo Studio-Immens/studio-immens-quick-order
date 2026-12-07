@@ -237,6 +237,7 @@ class SIQO_Cashier {
 						<input type="date" name="date" value="<?php echo esc_attr( $date ); ?>">
 					</label>
 					<button type="submit" class="siqo-btn"><?php esc_html_e( 'Mostra', 'studio-immens-quick-order' ); ?></button>
+					<a class="siqo-btn" href="<?php echo esc_url( add_query_arg( array( 'view' => 'cashier', 'date' => current_time( 'Y-m-d' ) ), SIQO_Management::page_url() ) ); ?>"><?php esc_html_e( 'Oggi', 'studio-immens-quick-order' ); ?></a>
 				</form>
 				<a class="siqo-btn" href="<?php echo esc_url( $export ); ?>"><?php esc_html_e( 'Esporta CSV', 'studio-immens-quick-order' ); ?></a>
 			</div>

@@ -381,7 +381,7 @@ class SIQO_Management {
 			'sala'     => array(
 				'label'   => esc_html__( 'Sala', 'studio-immens-quick-order' ),
 				'icon'    => 'store',
-				'modules' => array( 'dashboard', 'tables', 'stations', 'reservations' ),
+				'modules' => array( 'dashboard', 'tables', 'stations', 'reservations', 'cashier' ),
 			),
 			'catalogo' => array(
 				'label'   => esc_html__( 'Catalogo', 'studio-immens-quick-order' ),
@@ -396,7 +396,7 @@ class SIQO_Management {
 			'sistema'  => array(
 				'label'   => esc_html__( 'Sistema', 'studio-immens-quick-order' ),
 				'icon'    => 'admin-generic',
-				'modules' => array( 'cashier', 'reports', 'receipts', 'printers', 'fiscal', 'back-office' ),
+				'modules' => array( 'reports', 'receipts', 'printers', 'fiscal', 'back-office' ),
 			),
 		);
 
