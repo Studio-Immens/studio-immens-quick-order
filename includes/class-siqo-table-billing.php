@@ -198,8 +198,27 @@ class SIQO_Table_Billing {
 		$table_id = absint( $table_id );
 		$labels   = get_post_meta( $table_id, '_siqo_checks', true );
 		$labels   = is_array( $labels ) ? $labels : array();
+		$customers = get_post_meta( $table_id, '_siqo_check_customers', true );
+		$customers = is_array( $customers ) ? $customers : array();
+		$allocations = get_post_meta( $table_id, '_siqo_check_allocations', true );
+		$allocations = is_array( $allocations ) ? $allocations : array();
 		$checks   = array();
 		$sum      = 0.0;
+
+		foreach ( $labels as $label_check_id => $label_check_name ) {
+			$label_check_id = absint( $label_check_id );
+			if ( $label_check_id <= 0 ) {
+				continue;
+			}
+			$checks[ $label_check_id ] = array(
+				'id'        => $label_check_id,
+				'label'     => (string) $label_check_name,
+				'total'     => 0.0,
+				'paid'      => 0.0,
+				'remaining' => 0.0,
+				'items'     => array(),
+			);
+		}
 
 		foreach ( self::checks_orders( $table_id ) as $order_id ) {
 			$order = wc_get_order( $order_id );
@@ -293,6 +312,38 @@ class SIQO_Table_Billing {
 			);
 		}
 
+		/*
+		 * Quote/importi assegnati ai conti: sono trasferimenti dal conto
+		 * sorgente (di solito il conto tavolo) e non cambiano il totale.
+		 */
+		foreach ( $allocations as $alloc_check_id => $alloc_amount ) {
+			$alloc_check_id = absint( $alloc_check_id );
+			$alloc_amount   = round( (float) $alloc_amount, 2 );
+			if ( $alloc_check_id <= 0 || 0.0 === $alloc_amount ) {
+				continue;
+			}
+			if ( ! isset( $checks[ $alloc_check_id ] ) ) {
+				$checks[ $alloc_check_id ] = array(
+					'id'        => $alloc_check_id,
+					'label'     => isset( $labels[ $alloc_check_id ] ) ? (string) $labels[ $alloc_check_id ] : sprintf( __( 'Conto %d', 'studio-immens-quick-order' ), $alloc_check_id ),
+					'total'     => 0.0,
+					'paid'      => 0.0,
+					'remaining' => 0.0,
+					'items'     => array(),
+				);
+			}
+			$checks[ $alloc_check_id ]['total'] += $alloc_amount;
+			$checks[ $alloc_check_id ]['items'][] = array(
+				'item_id'  => 0,
+				'order_id' => 0,
+				'name'     => __( 'Quota conto', 'studio-immens-quick-order' ),
+				'qty'      => 1,
+				'total'    => $alloc_amount,
+				'check_id' => $alloc_check_id,
+				'kind'     => 'allocation',
+			);
+		}
+
 		foreach ( self::payments( $table_id ) as $payment ) {
 			$check_id = (int) $payment->check_id;
 			if ( $check_id <= 0 ) {
@@ -318,12 +369,195 @@ class SIQO_Table_Billing {
 			$check['total']     = round( (float) $check['total'], 2 );
 			$check['paid']      = round( (float) $check['paid'], 2 );
 			$check['remaining'] = max( 0, round( $check['total'] - $check['paid'], 2 ) );
+			$check['customer']  = isset( $customers[ (int) $check['id'] ] ) && is_array( $customers[ (int) $check['id'] ] ) ? $customers[ (int) $check['id'] ] : array();
 		}
 		unset( $check );
 
 		ksort( $checks );
 
 		return array_values( $checks );
+	}
+
+	/**
+	 * Clienti associati ai conti virtuali.
+	 *
+	 * @param int $table_id ID tavolo.
+	 * @return array
+	 */
+	public static function check_customers( $table_id ) {
+		$customers = get_post_meta( absint( $table_id ), '_siqo_check_customers', true );
+		return is_array( $customers ) ? $customers : array();
+	}
+
+	/**
+	 * Quote/importi assegnati ai conti.
+	 *
+	 * @param int $table_id ID tavolo.
+	 * @return array
+	 */
+	public static function check_allocations( $table_id ) {
+		$allocations = get_post_meta( absint( $table_id ), '_siqo_check_allocations', true );
+		return is_array( $allocations ) ? $allocations : array();
+	}
+
+	/**
+	 * Normalizza i dati cliente di un conto.
+	 *
+	 * @param array $customer Dati.
+	 * @return array
+	 */
+	private static function normalize_customer( $customer ) {
+		$customer = is_array( $customer ) ? $customer : array();
+		$user_id  = isset( $customer['user_id'] ) ? absint( $customer['user_id'] ) : 0;
+		$name     = isset( $customer['name'] ) ? sanitize_text_field( $customer['name'] ) : '';
+		$email    = isset( $customer['email'] ) ? sanitize_email( $customer['email'] ) : '';
+		$phone    = isset( $customer['phone'] ) ? sanitize_text_field( $customer['phone'] ) : '';
+
+		if ( $user_id ) {
+			$user = get_userdata( $user_id );
+			if ( $user ) {
+				$name  = $user->display_name;
+				$email = $email ? $email : $user->user_email;
+				$phone = $phone ? $phone : (string) get_user_meta( $user_id, 'billing_phone', true );
+			}
+		}
+
+		return array(
+			'user_id' => $user_id,
+			'name'    => $name,
+			'email'   => $email,
+			'phone'   => $phone,
+			'guest'   => ! $user_id,
+		);
+	}
+
+	/**
+	 * Crea un conto virtuale vuoto.
+	 *
+	 * @param int    $table_id ID tavolo.
+	 * @param string $label    Nome conto.
+	 * @param array  $customer Cliente.
+	 * @return array|WP_Error
+	 */
+	public static function create_check( $table_id, $label = '', $customer = array() ) {
+		$table_id = absint( $table_id );
+		if ( $table_id <= 0 || 'siqo_tables' !== get_post_type( $table_id ) ) {
+			return new WP_Error( 'siqo_check_table', __( 'Tavolo non valido.', 'studio-immens-quick-order' ) );
+		}
+		if ( self::paid_total( $table_id ) > 0 ) {
+			return new WP_Error( 'siqo_check_paid', __( 'Non puoi creare conti dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
+		}
+
+		$labels  = get_post_meta( $table_id, '_siqo_checks', true );
+		$labels  = is_array( $labels ) ? $labels : array();
+		$checks  = self::checks( $table_id );
+		$max     = 1;
+		foreach ( $checks as $check ) {
+			$max = max( $max, (int) $check['id'] );
+		}
+		$check_id = $max + 1;
+		$label    = trim( sanitize_text_field( (string) $label ) );
+		if ( '' === $label ) {
+			$label = sprintf( __( 'Cliente %d', 'studio-immens-quick-order' ), $check_id );
+		}
+		$labels[ $check_id ] = $label;
+		update_post_meta( $table_id, '_siqo_checks', $labels );
+
+		$customers = self::check_customers( $table_id );
+		$customer  = self::normalize_customer( $customer );
+		if ( empty( $customer['name'] ) ) {
+			$customer['name'] = $label;
+		}
+		$customers[ $check_id ] = $customer;
+		update_post_meta( $table_id, '_siqo_check_customers', $customers );
+
+		return self::state( $table_id );
+	}
+
+	/**
+	 * Aggiorna il cliente di un conto.
+	 *
+	 * @param int   $table_id ID tavolo.
+	 * @param int   $check_id Conto.
+	 * @param array $customer Cliente.
+	 * @return array|WP_Error
+	 */
+	public static function set_check_customer( $table_id, $check_id, $customer ) {
+		$table_id = absint( $table_id );
+		$check_id = absint( $check_id );
+		if ( $table_id <= 0 || $check_id <= 0 ) {
+			return new WP_Error( 'siqo_check_invalid', __( 'Conto non valido.', 'studio-immens-quick-order' ) );
+		}
+		if ( self::paid_total( $table_id ) > 0 ) {
+			return new WP_Error( 'siqo_check_paid', __( 'Non puoi modificare i conti dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
+		}
+
+		$customers = self::check_customers( $table_id );
+		$customers[ $check_id ] = self::normalize_customer( $customer );
+		update_post_meta( $table_id, '_siqo_check_customers', $customers );
+
+		return self::state( $table_id );
+	}
+
+	/**
+	 * Sposta un importo da un conto sorgente verso altri conti.
+	 *
+	 * @param int   $table_id    ID tavolo.
+	 * @param int   $from_check  Conto sorgente.
+	 * @param array $targets     Conti destinazione.
+	 * @param array $amounts     Importi, stesso ordine di targets.
+	 * @return array|WP_Error
+	 */
+	public static function allocate( $table_id, $from_check, $targets, $amounts ) {
+		$table_id   = absint( $table_id );
+		$from_check = absint( $from_check );
+		$targets    = array_values( array_filter( array_map( 'absint', (array) $targets ) ) );
+		$amounts    = array_values( array_map( 'floatval', (array) $amounts ) );
+
+		if ( $table_id <= 0 || $from_check <= 0 || empty( $targets ) || count( $targets ) !== count( $amounts ) ) {
+			return new WP_Error( 'siqo_allocate_invalid', __( 'Dati di divisione non validi.', 'studio-immens-quick-order' ) );
+		}
+		if ( self::paid_total( $table_id ) > 0 ) {
+			return new WP_Error( 'siqo_allocate_paid', __( 'Non puoi dividere dopo aver registrato pagamenti.', 'studio-immens-quick-order' ) );
+		}
+		if ( in_array( $from_check, $targets, true ) ) {
+			return new WP_Error( 'siqo_allocate_source', __( 'Il conto sorgente non può essere anche destinazione.', 'studio-immens-quick-order' ) );
+		}
+
+		$state  = self::state( $table_id );
+		$source = null;
+		foreach ( $state['checks'] as $check ) {
+			if ( (int) $check['id'] === $from_check ) {
+				$source = $check;
+				break;
+			}
+		}
+		if ( ! $source ) {
+			return new WP_Error( 'siqo_allocate_source_missing', __( 'Conto sorgente non trovato.', 'studio-immens-quick-order' ) );
+		}
+
+		$total = 0.0;
+		foreach ( $amounts as $amount ) {
+			if ( $amount < 0 ) {
+				return new WP_Error( 'siqo_allocate_negative', __( 'Gli importi non possono essere negativi.', 'studio-immens-quick-order' ) );
+			}
+			$total += $amount;
+		}
+		if ( $total <= 0 ) {
+			return new WP_Error( 'siqo_allocate_empty', __( 'Inserisci almeno un importo.', 'studio-immens-quick-order' ) );
+		}
+		if ( $total > (float) $source['total'] + 0.01 ) {
+			return new WP_Error( 'siqo_allocate_over', __( 'L’importo supera il totale del conto sorgente.', 'studio-immens-quick-order' ) );
+		}
+
+		$allocations = self::check_allocations( $table_id );
+		$allocations[ $from_check ] = round( ( isset( $allocations[ $from_check ] ) ? (float) $allocations[ $from_check ] : 0 ) - $total, 2 );
+		foreach ( $targets as $index => $target ) {
+			$allocations[ $target ] = round( ( isset( $allocations[ $target ] ) ? (float) $allocations[ $target ] : 0 ) + (float) $amounts[ $index ], 2 );
+		}
+		update_post_meta( $table_id, '_siqo_check_allocations', $allocations );
+
+		return self::state( $table_id );
 	}
 
 	/**
@@ -335,7 +569,7 @@ class SIQO_Table_Billing {
 	 * @param int          $check_id Conto esistente, 0 per crearne uno nuovo.
 	 * @return array|WP_Error
 	 */
-	public static function assign_items( $table_id, $item_ids, $label = '', $check_id = 0 ) {
+	public static function assign_items( $table_id, $item_ids, $label = '', $check_id = 0, $customer = array() ) {
 		$table_id = absint( $table_id );
 		$item_ids = array_values( array_filter( array_map( 'absint', (array) $item_ids ) ) );
 		$check_id = absint( $check_id );
@@ -383,8 +617,18 @@ class SIQO_Table_Billing {
 
 		$labels = get_post_meta( $table_id, '_siqo_checks', true );
 		$labels = is_array( $labels ) ? $labels : array();
-		$labels[ $check_id ] = $label ? sanitize_text_field( $label ) : sprintf( /* translators: %d: check number. */ __( 'Conto %d', 'studio-immens-quick-order' ), $check_id );
+		if ( '' !== trim( (string) $label ) ) {
+			$labels[ $check_id ] = sanitize_text_field( $label );
+		} elseif ( ! isset( $labels[ $check_id ] ) ) {
+			$labels[ $check_id ] = sprintf( /* translators: %d: check number. */ __( 'Conto %d', 'studio-immens-quick-order' ), $check_id );
+		}
 		update_post_meta( $table_id, '_siqo_checks', $labels );
+
+		if ( ! empty( $customer ) ) {
+			$customers = self::check_customers( $table_id );
+			$customers[ $check_id ] = self::normalize_customer( $customer );
+			update_post_meta( $table_id, '_siqo_check_customers', $customers );
+		}
 
 		return self::state( $table_id );
 	}
@@ -541,6 +785,115 @@ class SIQO_Table_Billing {
 	}
 
 	/**
+	 * Crea gli ordini WooCommerce per singolo conto.
+	 *
+	 * @param int   $table_id ID tavolo.
+	 * @param array $state    Stato del conto.
+	 * @return int[]
+	 */
+	private static function create_child_orders( $table_id, $state ) {
+		$child_ids = array();
+
+		foreach ( $state['checks'] as $check ) {
+			$total = (float) $check['total'];
+			if ( $total <= 0 ) {
+				continue;
+			}
+
+			$customer = isset( $check['customer'] ) && is_array( $check['customer'] ) ? $check['customer'] : array();
+			$name     = isset( $customer['name'] ) ? (string) $customer['name'] : (string) $check['label'];
+			$email    = isset( $customer['email'] ) ? (string) $customer['email'] : '';
+			$phone    = isset( $customer['phone'] ) ? (string) $customer['phone'] : '';
+			$user_id  = isset( $customer['user_id'] ) ? absint( $customer['user_id'] ) : 0;
+
+			$child = wc_create_order();
+			if ( $user_id ) {
+				$child->set_customer_id( $user_id );
+			}
+			$child->set_address(
+				array(
+					'first_name' => $name,
+					'last_name'  => '',
+					'email'      => $email,
+					'phone'      => $phone,
+				),
+				'billing'
+			);
+
+			foreach ( (array) $check['items'] as $line ) {
+				$kind = isset( $line['kind'] ) ? $line['kind'] : 'product';
+				$line_total = isset( $line['total'] ) ? (float) $line['total'] : 0.0;
+
+				if ( 'product' === $kind ) {
+					$source_order = ! empty( $line['order_id'] ) ? wc_get_order( (int) $line['order_id'] ) : null;
+					$source_item  = $source_order ? $source_order->get_item( (int) $line['item_id'] ) : null;
+					$product      = $source_item ? $source_item->get_product() : null;
+					if ( $product ) {
+						$child->add_product(
+							$product,
+							max( 1, (float) $line['qty'] ),
+							array( 'total' => $line_total )
+						);
+					}
+					continue;
+				}
+
+				if ( 'fee' === $kind || 'allocation' === $kind || 'adjustment' === $kind ) {
+					$fee = new WC_Order_Item_Fee();
+					$fee->set_name( 'allocation' === $kind ? __( 'Quota conto', 'studio-immens-quick-order' ) : (string) $line['name'] );
+					$fee->set_total( $line_total );
+					$child->add_item( $fee );
+				}
+			}
+
+			if ( 0 === count( $child->get_items() ) ) {
+				$fee = new WC_Order_Item_Fee();
+				$fee->set_name( __( 'Quota conto', 'studio-immens-quick-order' ) );
+				$fee->set_total( $total );
+				$child->add_item( $fee );
+			}
+
+			$child->set_payment_method( 'cod' );
+			$child->set_payment_method_title( __( 'Conto chiuso', 'studio-immens-quick-order' ) );
+			$child->update_meta_data( '_siqo_check_id', (int) $check['id'] );
+			$child->update_meta_data( '_siqo_table_id', $table_id );
+			$child->update_meta_data( '_siqo_check_customer', $customer );
+			$child->update_meta_data( '_siqo_paid_ledger', 1 );
+			if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) {
+				$child->update_meta_data( '_siqo_paid_external', 1 );
+			}
+			$child->calculate_totals();
+
+			$diff = round( $total - (float) $child->get_total(), 2 );
+			if ( abs( $diff ) > 0.01 ) {
+				$fee = new WC_Order_Item_Fee();
+				$fee->set_name( __( 'Arrotondamento conto', 'studio-immens-quick-order' ) );
+				$fee->set_total( $diff );
+				$child->add_item( $fee );
+				$child->calculate_totals();
+			}
+
+			$child->save();
+			$child_id = $child->get_id();
+			if ( class_exists( 'SIQO_Fiscal_Router' ) && method_exists( 'SIQO_Fiscal_Router', 'set_emit_flag' ) ) {
+				SIQO_Fiscal_Router::set_emit_flag( $child_id, false );
+			}
+			$child->add_order_note(
+				sprintf(
+					/* translators: 1: check label, 2: table name. */
+					__( 'Conto “%1$s” del tavolo %2$s.', 'studio-immens-quick-order' ),
+					$check['label'],
+					get_the_title( $table_id )
+				)
+			);
+			$child->update_status( 'completed', __( 'Conto chiuso con pagamenti parziali.', 'studio-immens-quick-order' ) );
+			$child_ids[] = $child_id;
+		}
+
+		return $child_ids;
+	}
+
+	/**
 	 * Chiude il tavolo: ordini pagati, sessione chiusa, stato libero.
 	 *
 	 * @param int $table_id ID tavolo.
@@ -549,6 +902,18 @@ class SIQO_Table_Billing {
 	public static function close_table( $table_id ) {
 		$table_id = absint( $table_id );
 		$orders   = self::table_orders( $table_id );
+
+		$state       = self::state( $table_id );
+		$allocations = self::check_allocations( $table_id );
+		$is_split    = count( $state['checks'] ) > 1 || ! empty( $allocations );
+		$child_ids   = get_post_meta( $table_id, '_siqo_child_orders', true );
+		$child_ids   = is_array( $child_ids ) ? array_map( 'absint', $child_ids ) : array();
+		if ( $is_split && empty( $child_ids ) ) {
+			$child_ids = self::create_child_orders( $table_id, $state );
+			if ( ! empty( $child_ids ) ) {
+				update_post_meta( $table_id, '_siqo_child_orders', $child_ids );
+			}
+		}
 
 		foreach ( $orders as $order_id ) {
 			$order = wc_get_order( $order_id );
@@ -561,6 +926,9 @@ class SIQO_Table_Billing {
 			}
 
 			$order->update_meta_data( '_siqo_paid_ledger', 1 );
+			if ( $is_split ) {
+				$order->update_meta_data( '_siqo_paid_by_order', 1 );
+			}
 			if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) {
 				$order->update_meta_data( '_siqo_paid_external', 1 );
 			}

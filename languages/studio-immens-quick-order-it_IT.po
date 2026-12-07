@@ -4376,3 +4376,126 @@ msgstr "Questo tavolo non è unito a nessun altro tavolo."
 
 msgid "Tavoli separati: gli ordini restano sul tavolo principale."
 msgstr "Tavoli separati: gli ordini restano sul tavolo principale."
+
+msgid "Nuovo conto"
+msgstr "Nuovo conto"
+
+msgid "Nome conto (es. Marco)"
+msgstr "Nome conto (es. Marco)"
+
+msgid "Nome conto"
+msgstr "Nome conto"
+
+msgid "Cliente esistente"
+msgstr "Cliente esistente"
+
+msgid "Cliente fittizio"
+msgstr "Cliente fittizio"
+
+msgid "Nome cliente fittizio"
+msgstr "Nome cliente fittizio"
+
+msgid "Crea conto"
+msgstr "Crea conto"
+
+msgid "Per lista: Marco, Giulia, Luca"
+msgstr "Per lista: Marco, Giulia, Luca"
+
+msgid "Lista nomi conti"
+msgstr "Lista nomi conti"
+
+msgid "Crea conti"
+msgstr "Crea conti"
+
+msgid "Cliente del conto selezionato"
+msgstr "Cliente del conto selezionato"
+
+msgid "Cliente esistente del conto"
+msgstr "Cliente esistente del conto"
+
+msgid "Nome cliente fittizio del conto"
+msgstr "Nome cliente fittizio del conto"
+
+msgid "Salva cliente"
+msgstr "Salva cliente"
+
+msgid "Senza dividere"
+msgstr "Senza dividere"
+
+msgid "Dividi il resto"
+msgstr "Dividi il resto"
+
+msgid "Conto da dividere"
+msgstr "Conto da dividere"
+
+msgid "Modalità divisione"
+msgstr "Modalità divisione"
+
+msgid "Parti uguali"
+msgstr "Parti uguali"
+
+msgid "Percentuali"
+msgstr "Percentuali"
+
+msgid "Importi"
+msgstr "Importi"
+
+msgid "Es. 50,50 oppure 30,20"
+msgstr "Es. 50,50 oppure 30,20"
+
+msgid "Percentuali o importi"
+msgstr "Percentuali o importi"
+
+msgid "Dividi"
+msgstr "Dividi"
+
+msgid "Assegna righe selezionate"
+msgstr "Assegna righe selezionate"
+
+msgid "Assegna"
+msgstr "Assegna"
+
+msgid "Quota conto"
+msgstr "Quota conto"
+
+msgid "Conto creato."
+msgstr "Conto creato."
+
+msgid "Importi divisi."
+msgstr "Importi divisi."
+
+msgid "Cliente del conto aggiornato."
+msgstr "Cliente del conto aggiornato."
+
+msgid "Non puoi creare conti dopo aver registrato pagamenti."
+msgstr "Non puoi creare conti dopo aver registrato pagamenti."
+
+msgid "Non puoi modificare i conti dopo aver registrato pagamenti."
+msgstr "Non puoi modificare i conti dopo aver registrato pagamenti."
+
+msgid "Non puoi dividere dopo aver registrato pagamenti."
+msgstr "Non puoi dividere dopo aver registrato pagamenti."
+
+msgid "Dati di divisione non validi."
+msgstr "Dati di divisione non validi."
+
+msgid "Il conto sorgente non può essere anche destinazione."
+msgstr "Il conto sorgente non può essere anche destinazione."
+
+msgid "Conto sorgente non trovato."
+msgstr "Conto sorgente non trovato."
+
+msgid "Gli importi non possono essere negativi."
+msgstr "Gli importi non possono essere negativi."
+
+msgid "Inserisci almeno un importo."
+msgstr "Inserisci almeno un importo."
+
+msgid "L’importo supera il totale del conto sorgente."
+msgstr "L’importo supera il totale del conto sorgente."
+
+msgid "Inserisci un nome per il conto."
+msgstr "Inserisci un nome per il conto."
+
+msgid "Conto non valido."
+msgstr "Conto non valido."

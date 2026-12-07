@@ -954,6 +954,85 @@ function siqo_table_payment_add_ajax() {
 	);
 }
 
+add_action( 'wp_ajax_siqo_table_check_create', 'siqo_table_check_create_ajax' );
+function siqo_table_check_create_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$label    = isset( $_POST['label'] ) ? sanitize_text_field( wp_unslash( $_POST['label'] ) ) : '';
+	$bulk     = isset( $_POST['bulk_labels'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bulk_labels'] ) ) : '';
+	$customer = isset( $_POST['customer'] ) ? json_decode( wp_unslash( $_POST['customer'] ), true ) : array();
+	$labels   = array();
+
+	if ( '' !== trim( $bulk ) ) {
+		$labels = array_filter( array_map( 'trim', preg_split( '/[\r\n,;]+/', $bulk ) ) );
+	} else {
+		$labels = array( $label );
+	}
+
+	$state = null;
+	foreach ( $labels as $item_label ) {
+		$state = SIQO_Table_Billing::create_check( $table_id, $item_label, $customer );
+		if ( is_wp_error( $state ) ) {
+			wp_send_json_error( array( 'message' => $state->get_error_message() ), 400 );
+		}
+	}
+
+	if ( null === $state ) {
+		wp_send_json_error( array( 'message' => __( 'Inserisci un nome per il conto.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	wp_send_json_success( array( 'message' => __( 'Conto creato.', 'studio-immens-quick-order' ), 'state' => $state ) );
+}
+
+add_action( 'wp_ajax_siqo_table_check_customer', 'siqo_table_check_customer_ajax' );
+function siqo_table_check_customer_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$check_id = isset( $_POST['check_id'] ) ? absint( wp_unslash( $_POST['check_id'] ) ) : 0;
+	$customer = isset( $_POST['customer'] ) ? json_decode( wp_unslash( $_POST['customer'] ), true ) : array();
+
+	$result = SIQO_Table_Billing::set_check_customer( $table_id, $check_id, $customer );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success( array( 'message' => __( 'Cliente del conto aggiornato.', 'studio-immens-quick-order' ), 'state' => $result ) );
+}
+
+add_action( 'wp_ajax_siqo_table_check_allocate', 'siqo_table_check_allocate_ajax' );
+function siqo_table_check_allocate_ajax() {
+	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {
+		wp_send_json_error( array( 'message' => __( 'Sessione scaduta. Ricarica la pagina.', 'studio-immens-quick-order' ) ), 403 );
+	}
+	if ( ! siqo_station_user_can_access() ) {
+		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
+	}
+
+	$table_id   = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$from_check = isset( $_POST['from_check'] ) ? absint( wp_unslash( $_POST['from_check'] ) ) : 0;
+	$targets    = isset( $_POST['targets'] ) ? json_decode( wp_unslash( $_POST['targets'] ), true ) : array();
+	$amounts    = isset( $_POST['amounts'] ) ? json_decode( wp_unslash( $_POST['amounts'] ), true ) : array();
+
+	$result = SIQO_Table_Billing::allocate( $table_id, $from_check, $targets, $amounts );
+	if ( is_wp_error( $result ) ) {
+		wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+	}
+
+	wp_send_json_success( array( 'message' => __( 'Importi divisi.', 'studio-immens-quick-order' ), 'state' => $result ) );
+}
+
 add_action( 'wp_ajax_siqo_table_split_items', 'siqo_table_split_items_ajax' );
 function siqo_table_split_items_ajax() {
 	if ( ! check_ajax_referer( 'siqo_table_payment', 'nonce', false ) ) {

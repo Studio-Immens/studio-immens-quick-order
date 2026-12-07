@@ -5167,7 +5167,7 @@ function siqo_split_money(value) {
 function siqo_split_check_label(state, checkId) {
     var id = Number(checkId || 0);
     if (!id) {
-        return 'Tutto il conto';
+        return 'Senza dividere';
     }
     var checks = state && state.checks ? state.checks : [];
     for (var i = 0; i < checks.length; i += 1) {
@@ -5205,10 +5205,11 @@ function siqo_split_render(block, state) {
     if (totalEl) { totalEl.textContent = siqo_split_money(state.total); }
     if (paidEl) { paidEl.textContent = siqo_split_money(state.paid); }
     if (remainingEl) { remainingEl.textContent = siqo_split_money(state.remaining); }
+    block.__siqoState = state;
 
     if (checkEl) {
         var previous = checkEl.value;
-        checkEl.innerHTML = '<option value="0">Tutto il conto</option>';
+        checkEl.innerHTML = '<option value="0">Senza dividere</option>';
         var firstOpen = null;
         checks.forEach(function (check) {
             var option = document.createElement('option');
@@ -5248,6 +5249,48 @@ function siqo_split_render(block, state) {
         }
     }
 
+    var cardsEl = block.querySelector('[data-siqo-split-cards]');
+    if (cardsEl) {
+        cardsEl.innerHTML = '';
+        checks.forEach(function (check) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'siqo-split-card' + (Number(check.id) === Number(checkEl ? checkEl.value : 0) ? ' is-active' : '');
+            card.setAttribute('data-siqo-split-card', check.id);
+
+            var name = document.createElement('strong');
+            name.textContent = check.label;
+            card.appendChild(name);
+
+            var customer = check.customer && check.customer.name ? check.customer.name : '';
+            if (customer && customer !== check.label) {
+                var customerEl = document.createElement('span');
+                customerEl.className = 'siqo-split-card-customer';
+                customerEl.textContent = customer;
+                card.appendChild(customerEl);
+            }
+
+            var totals = document.createElement('span');
+            totals.className = 'siqo-split-card-totals';
+            totals.textContent = siqo_split_money(check.total) + ' · ' + (Number(check.remaining) > 0 ? 'restano ' + siqo_split_money(check.remaining) : 'pagato');
+            card.appendChild(totals);
+
+            card.addEventListener('click', function () {
+                if (checkEl) {
+                    checkEl.value = check.id;
+                    checkEl.dispatchEvent(new Event('change'));
+                }
+                cardsEl.querySelectorAll('.siqo-split-card').forEach(function (node) {
+                    node.classList.toggle('is-active', Number(node.getAttribute('data-siqo-split-card')) === Number(check.id));
+                });
+                siqo_split_fill_customer(block, check);
+            });
+            cardsEl.appendChild(card);
+        });
+    }
+
+    siqo_split_render_rest(block, state);
+
     if (itemsEl) {
         itemsEl.innerHTML = '';
         var rendered = 0;
@@ -5274,6 +5317,23 @@ function siqo_split_render(block, state) {
                 badge.className = 'siqo-split-item-check';
                 badge.textContent = check.label;
                 row.appendChild(badge);
+
+                if (item.kind === 'product' && item.item_id) {
+                    var moveSelect = document.createElement('select');
+                    moveSelect.className = 'siqo-split-item-move';
+                    moveSelect.disabled = closed;
+                    checks.forEach(function (targetCheck) {
+                        var opt = document.createElement('option');
+                        opt.value = targetCheck.id;
+                        opt.textContent = targetCheck.label;
+                        opt.selected = Number(targetCheck.id) === Number(check.id);
+                        moveSelect.appendChild(opt);
+                    });
+                    moveSelect.addEventListener('change', function () {
+                        siqo_split_move_item(block, item.item_id, moveSelect.value);
+                    });
+                    row.appendChild(moveSelect);
+                }
 
                 var total = document.createElement('span');
                 total.className = 'siqo-split-item-total';
@@ -5314,6 +5374,198 @@ function siqo_split_render(block, state) {
     if (button) { button.disabled = closed; }
     if (assignButton) { assignButton.disabled = closed; }
 }
+
+function siqo_split_fill_customer(block, check) {
+    if (!block || !check) {
+        return;
+    }
+    var select = block.querySelector('[data-siqo-check-customer-select]');
+    var name   = block.querySelector('[data-siqo-check-customer-name]');
+    var customer = check.customer || {};
+    if (select) {
+        select.value = customer.user_id ? String(customer.user_id) : '0';
+    }
+    if (name) {
+        name.value = customer.guest ? (customer.name || '') : '';
+    }
+}
+
+function siqo_split_render_rest(block, state) {
+    var source    = block.querySelector('[data-siqo-rest-source]');
+    var targetsEl = block.querySelector('[data-siqo-rest-targets]');
+    if (!source || !targetsEl) {
+        return;
+    }
+    var checks = state.checks || [];
+    var previous = source.value;
+    source.innerHTML = '';
+    checks.forEach(function (check) {
+        if (Number(check.total) <= 0) {
+            return;
+        }
+        var option = document.createElement('option');
+        option.value = check.id;
+        option.textContent = check.label + ' · ' + siqo_split_money(check.total);
+        source.appendChild(option);
+    });
+    if (previous && source.querySelector('option[value="' + previous + '"]')) {
+        source.value = previous;
+    } else if (source.options.length) {
+        source.value = source.options[0].value;
+    }
+
+    targetsEl.innerHTML = '';
+    checks.forEach(function (check) {
+        if (String(check.id) === String(source.value)) {
+            return;
+        }
+        var label = document.createElement('label');
+        label.className = 'siqo-split-target';
+        var checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = check.id;
+        checkbox.setAttribute('data-siqo-rest-target', check.id);
+        label.appendChild(checkbox);
+        var text = document.createElement('span');
+        text.textContent = check.label + ' · ' + siqo_split_money(check.remaining);
+        label.appendChild(text);
+        targetsEl.appendChild(label);
+    });
+
+    source.onchange = function () {
+        siqo_split_render_rest(block, block.__siqoState || state);
+    };
+}
+
+function siqo_split_post(block, action, data, done) {
+    var nonce   = block ? block.getAttribute('data-nonce') : '';
+    var vars    = window.siqo_ajax_view_orders_vars || {};
+    var ajaxUrl = vars.ajaxurl || '';
+    ajaxUrl = typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url(ajaxUrl) : ajaxUrl;
+    var tableId = jQuery('input[name="table_ID"]').val() || '';
+
+    if (!nonce || !ajaxUrl || !tableId) {
+        return;
+    }
+
+    jQuery.post(ajaxUrl, jQuery.extend({ action: action, nonce: nonce, table_id: tableId }, data))
+        .done(function (response) {
+            if (!response || !response.success || !response.data) {
+                var message = response && response.data && response.data.message ? response.data.message : 'Operazione non riuscita.';
+                window.alert(message);
+                return;
+            }
+            if (response.data.state) {
+                siqo_split_render(block, response.data.state);
+            }
+            if (typeof done === 'function') {
+                done(response.data);
+            }
+        })
+        .fail(function (xhr) {
+            var message = xhr && xhr.responseJSON && xhr.responseJSON.data && xhr.responseJSON.data.message
+                ? xhr.responseJSON.data.message
+                : 'Errore di comunicazione.';
+            window.alert(message);
+        });
+}
+
+function siqo_split_move_item(block, itemId, checkId) {
+    siqo_split_post(block, 'siqo_table_split_items', {
+        item_ids: JSON.stringify([itemId]),
+        check_id: checkId
+    });
+}
+
+jQuery(document)
+    .off('click.siqoCheckCreate', '[data-siqo-check-create]')
+    .on('click.siqoCheckCreate', '[data-siqo-check-create]', function () {
+        var block = this.closest('[data-siqo-table-split]');
+        var label = (block.querySelector('[data-siqo-check-label]') || {}).value || '';
+        var user  = (block.querySelector('[data-siqo-check-customer]') || {}).value || '0';
+        var guest = (block.querySelector('[data-siqo-check-guest]') || {}).value || '';
+        var customer = { user_id: parseInt(user, 10) || 0, name: guest };
+        siqo_split_post(block, 'siqo_table_check_create', {
+            label: label,
+            customer: JSON.stringify(customer)
+        }, function (data) {
+            var status = block.querySelector('[data-siqo-check-create-status]');
+            if (status) { status.textContent = data.message || 'Conto creato.'; }
+            if (block.querySelector('[data-siqo-check-label]')) { block.querySelector('[data-siqo-check-label]').value = ''; }
+            if (block.querySelector('[data-siqo-check-guest]')) { block.querySelector('[data-siqo-check-guest]').value = ''; }
+        });
+    })
+    .off('click.siqoCheckBulk', '[data-siqo-check-bulk-create]')
+    .on('click.siqoCheckBulk', '[data-siqo-check-bulk-create]', function () {
+        var block = this.closest('[data-siqo-table-split]');
+        var bulk  = (block.querySelector('[data-siqo-check-bulk]') || {}).value || '';
+        siqo_split_post(block, 'siqo_table_check_create', { bulk_labels: bulk }, function (data) {
+            var status = block.querySelector('[data-siqo-check-create-status]');
+            if (status) { status.textContent = data.message || 'Conti creati.'; }
+            if (block.querySelector('[data-siqo-check-bulk]')) { block.querySelector('[data-siqo-check-bulk]').value = ''; }
+        });
+    })
+    .off('click.siqoCheckCustomer', '[data-siqo-check-customer-save]')
+    .on('click.siqoCheckCustomer', '[data-siqo-check-customer-save]', function () {
+        var block = this.closest('[data-siqo-table-split]');
+        var checkId = parseInt((block.querySelector('[data-siqo-split-check]') || {}).value || 0, 10);
+        if (!checkId) {
+            window.alert('Seleziona un conto.');
+            return;
+        }
+        var user  = (block.querySelector('[data-siqo-check-customer-select]') || {}).value || '0';
+        var guest = (block.querySelector('[data-siqo-check-customer-name]') || {}).value || '';
+        siqo_split_post(block, 'siqo_table_check_customer', {
+            check_id: checkId,
+            customer: JSON.stringify({ user_id: parseInt(user, 10) || 0, name: guest })
+        }, function (data) {
+            var status = block.querySelector('[data-siqo-check-customer-status]');
+            if (status) { status.textContent = data.message || 'Cliente aggiornato.'; }
+        });
+    })
+    .off('click.siqoRestApply', '[data-siqo-rest-apply]')
+    .on('click.siqoRestApply', '[data-siqo-rest-apply]', function () {
+        var block  = this.closest('[data-siqo-table-split]');
+        var state  = block.__siqoState || {};
+        var source = parseInt((block.querySelector('[data-siqo-rest-source]') || {}).value || 0, 10);
+        var mode   = (block.querySelector('[data-siqo-rest-mode]') || {}).value || 'equal';
+        var raw    = (block.querySelector('[data-siqo-rest-values]') || {}).value || '';
+        var targets = [];
+        block.querySelectorAll('[data-siqo-rest-target]:checked').forEach(function (node) {
+            targets.push(parseInt(node.value, 10));
+        });
+        var sourceCheck = null;
+        (state.checks || []).forEach(function (check) {
+            if (Number(check.id) === source) { sourceCheck = check; }
+        });
+        if (!sourceCheck || !targets.length) {
+            window.alert('Scegli il conto da dividere e almeno una destinazione.');
+            return;
+        }
+        var total = Number(sourceCheck.total) || 0;
+        var amounts = [];
+        var values = raw.split(',').map(function (v) { return parseFloat(String(v).replace(',', '.')); }).filter(function (v) { return !isNaN(v); });
+        if (mode === 'equal') {
+            amounts = targets.map(function () { return Math.round((total / targets.length) * 100) / 100; });
+        } else if (mode === 'percent') {
+            if (values.length !== targets.length) { window.alert('Inserisci una percentuale per ogni conto.'); return; }
+            var sum = values.reduce(function (a, b) { return a + b; }, 0);
+            if (Math.abs(sum - 100) > 0.01) { window.alert('Le percentuali devono sommare 100.'); return; }
+            amounts = values.map(function (v) { return Math.round((total * v / 100) * 100) / 100; });
+        } else {
+            if (values.length !== targets.length) { window.alert('Inserisci un importo per ogni conto.'); return; }
+            amounts = values;
+        }
+        siqo_split_post(block, 'siqo_table_check_allocate', {
+            from_check: source,
+            targets: JSON.stringify(targets),
+            amounts: JSON.stringify(amounts)
+        }, function (data) {
+            var status = block.querySelector('[data-siqo-rest-status]');
+            if (status) { status.textContent = data.message || 'Importi divisi.'; }
+        });
+    });
+
 
 function siqo_split_refresh(block) {
     if (!block) {

@@ -6586,5 +6586,130 @@ body.siqo-story-open {
     background: #a6462f;
 }
 
+/* ---------- conti del tavolo ---------- */
+.siqo-split-cards {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 2px 2px 8px;
+    margin: 0 0 10px;
+    scrollbar-width: thin;
+}
+
+.siqo-split-card {
+    flex: 0 0 auto;
+    min-width: 150px;
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-cream);
+    color: var(--siqo-espresso);
+    text-align: left;
+    cursor: pointer;
+}
+
+.siqo-split-card:hover,
+.siqo-split-card.is-active {
+    border-color: var(--siqo-terracotta);
+    background: var(--siqo-white);
+    box-shadow: 0 10px 24px -22px rgba(28, 23, 20, 0.6);
+}
+
+.siqo-split-card strong {
+    font-size: 13px;
+}
+
+.siqo-split-card-customer {
+    font-size: 11px;
+    color: var(--siqo-muted);
+}
+
+.siqo-split-card-totals {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--siqo-terracotta);
+    font-variant-numeric: tabular-nums;
+}
+
+.siqo-split-create,
+.siqo-split-customer,
+.siqo-split-rest {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    margin: 0 0 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 12px;
+    background: var(--siqo-white);
+}
+
+.siqo-split-create h4,
+.siqo-split-rest h4 {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.siqo-split-create-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.siqo-split-create-row input,
+.siqo-split-create-row select {
+    flex: 1 1 140px;
+    min-height: 38px;
+    padding: 6px 9px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 9px;
+    background: var(--siqo-cream);
+    color: var(--siqo-espresso);
+    font-size: 12px;
+}
+
+.siqo-split-create-row .fo_button_fix {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 12px;
+    border-radius: 9px;
+}
+
+.siqo-split-rest-targets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.siqo-split-target {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 999px;
+    background: var(--siqo-cream);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.siqo-split-item-move {
+    min-height: 30px;
+    max-width: 130px;
+    padding: 3px 6px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 8px;
+    background: var(--siqo-white);
+    font-size: 11px;
+}
+
+
 
 

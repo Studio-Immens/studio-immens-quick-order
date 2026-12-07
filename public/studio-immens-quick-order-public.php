@@ -5482,9 +5482,47 @@ function siqo_table_split_html() {
 			<span><?php esc_html_e( 'Pagato', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-paid>-</strong></span>
 			<span><?php esc_html_e( 'Residuo', 'studio-immens-quick-order' ); ?> <strong data-siqo-split-remaining>-</strong></span>
 		</div>
+
+		<div class="siqo-split-cards" data-siqo-split-cards></div>
+
+		<div class="siqo-split-create">
+			<h4><?php esc_html_e( 'Nuovo conto', 'studio-immens-quick-order' ); ?></h4>
+			<div class="siqo-split-create-row">
+				<input type="text" data-siqo-check-label placeholder="<?php esc_attr_e( 'Nome conto (es. Marco)', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome conto', 'studio-immens-quick-order' ); ?>">
+				<select data-siqo-check-customer aria-label="<?php esc_attr_e( 'Cliente esistente', 'studio-immens-quick-order' ); ?>">
+					<option value="0"><?php esc_html_e( 'Cliente fittizio', 'studio-immens-quick-order' ); ?></option>
+					<?php foreach ( get_users( array( 'number' => 300, 'orderby' => 'display_name', 'order' => 'ASC' ) ) as $siqo_check_user ) : ?>
+						<option value="<?php echo esc_attr( $siqo_check_user->ID ); ?>"><?php echo esc_html( $siqo_check_user->display_name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<input type="text" data-siqo-check-guest placeholder="<?php esc_attr_e( 'Nome cliente fittizio', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome cliente fittizio', 'studio-immens-quick-order' ); ?>">
+				<button type="button" class="fo_button_fix" data-siqo-check-create><?php esc_html_e( 'Crea conto', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<div class="siqo-split-create-row">
+				<input type="text" data-siqo-check-bulk placeholder="<?php esc_attr_e( 'Per lista: Marco, Giulia, Luca', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Lista nomi conti', 'studio-immens-quick-order' ); ?>">
+				<button type="button" class="fo_button_fix" data-siqo-check-bulk-create><?php esc_html_e( 'Crea conti', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<p class="fo_pay_hint" data-siqo-check-create-status></p>
+		</div>
+
+		<div class="siqo-split-customer">
+			<strong><?php esc_html_e( 'Cliente del conto selezionato', 'studio-immens-quick-order' ); ?></strong>
+			<div class="siqo-split-create-row">
+				<select data-siqo-check-customer-select aria-label="<?php esc_attr_e( 'Cliente esistente del conto', 'studio-immens-quick-order' ); ?>">
+					<option value="0"><?php esc_html_e( 'Cliente fittizio', 'studio-immens-quick-order' ); ?></option>
+					<?php foreach ( get_users( array( 'number' => 300, 'orderby' => 'display_name', 'order' => 'ASC' ) ) as $siqo_check_user ) : ?>
+						<option value="<?php echo esc_attr( $siqo_check_user->ID ); ?>"><?php echo esc_html( $siqo_check_user->display_name ); ?></option>
+					<?php endforeach; ?>
+				</select>
+				<input type="text" data-siqo-check-customer-name placeholder="<?php esc_attr_e( 'Nome cliente fittizio', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome cliente fittizio del conto', 'studio-immens-quick-order' ); ?>">
+				<button type="button" class="fo_button_fix" data-siqo-check-customer-save><?php esc_html_e( 'Salva cliente', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<p class="fo_pay_hint" data-siqo-check-customer-status></p>
+		</div>
+
 		<div class="siqo-table-move-row">
 			<select data-siqo-split-check aria-label="<?php esc_attr_e( 'Conto da incassare', 'studio-immens-quick-order' ); ?>">
-				<option value="0"><?php esc_html_e( 'Tutto il conto', 'studio-immens-quick-order' ); ?></option>
+				<option value="0"><?php esc_html_e( 'Senza dividere', 'studio-immens-quick-order' ); ?></option>
 			</select>
 			<input type="text" data-siqo-split-amount inputmode="decimal" autocomplete="off" placeholder="<?php esc_attr_e( 'Importo', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Importo da incassare', 'studio-immens-quick-order' ); ?>">
 			<select data-siqo-split-method aria-label="<?php esc_attr_e( 'Strumento di pagamento', 'studio-immens-quick-order' ); ?>">
@@ -5496,15 +5534,32 @@ function siqo_table_split_html() {
 		</div>
 		<p class="fo_pay_hint" data-siqo-split-status></p>
 		<ul class="siqo-split-list" data-siqo-split-list></ul>
+
+		<div class="siqo-split-rest">
+			<h4><?php esc_html_e( 'Dividi il resto', 'studio-immens-quick-order' ); ?></h4>
+			<div class="siqo-split-create-row">
+				<select data-siqo-rest-source aria-label="<?php esc_attr_e( 'Conto da dividere', 'studio-immens-quick-order' ); ?>"></select>
+				<select data-siqo-rest-mode aria-label="<?php esc_attr_e( 'Modalità divisione', 'studio-immens-quick-order' ); ?>">
+					<option value="equal"><?php esc_html_e( 'Parti uguali', 'studio-immens-quick-order' ); ?></option>
+					<option value="percent"><?php esc_html_e( 'Percentuali', 'studio-immens-quick-order' ); ?></option>
+					<option value="amount"><?php esc_html_e( 'Importi', 'studio-immens-quick-order' ); ?></option>
+				</select>
+				<input type="text" data-siqo-rest-values placeholder="<?php esc_attr_e( 'Es. 50,50 oppure 30,20', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Percentuali o importi', 'studio-immens-quick-order' ); ?>">
+				<button type="button" class="fo_button_fix" data-siqo-rest-apply><?php esc_html_e( 'Dividi', 'studio-immens-quick-order' ); ?></button>
+			</div>
+			<div class="siqo-split-rest-targets" data-siqo-rest-targets></div>
+			<p class="fo_pay_hint" data-siqo-rest-status></p>
+		</div>
+
 		<div class="siqo-split-assign">
 			<div class="siqo-split-assign-head">
-				<strong><?php esc_html_e( 'Dividi per righe', 'studio-immens-quick-order' ); ?></strong>
+				<strong><?php esc_html_e( 'Assegna righe selezionate', 'studio-immens-quick-order' ); ?></strong>
 				<span class="siqo-split-assign-hint"><?php esc_html_e( 'Seleziona le righe e assegna un nome al conto.', 'studio-immens-quick-order' ); ?></span>
 			</div>
 			<div class="siqo-split-items" data-siqo-split-items></div>
 			<div class="siqo-table-move-row">
 				<input type="text" data-siqo-split-label autocomplete="off" placeholder="<?php esc_attr_e( 'Nome conto (es. Marco)', 'studio-immens-quick-order' ); ?>" aria-label="<?php esc_attr_e( 'Nome del nuovo conto', 'studio-immens-quick-order' ); ?>">
-				<button type="button" class="fo_button_fix" data-siqo-split-assign><?php esc_html_e( 'Crea conto', 'studio-immens-quick-order' ); ?></button>
+				<button type="button" class="fo_button_fix" data-siqo-split-assign><?php esc_html_e( 'Assegna', 'studio-immens-quick-order' ); ?></button>
 			</div>
 			<p class="fo_pay_hint" data-siqo-split-assign-status></p>
 		</div>

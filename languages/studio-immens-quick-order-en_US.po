@@ -4388,3 +4388,126 @@ msgstr "This table is not merged with any other table."
 
 msgid "Tavoli separati: gli ordini restano sul tavolo principale."
 msgstr "Tables separated: orders remain on the main table."
+
+msgid "Nuovo conto"
+msgstr "New bill"
+
+msgid "Nome conto (es. Marco)"
+msgstr "Bill name (e.g. Marco)"
+
+msgid "Nome conto"
+msgstr "Bill name"
+
+msgid "Cliente esistente"
+msgstr "Existing customer"
+
+msgid "Cliente fittizio"
+msgstr "Guest customer"
+
+msgid "Nome cliente fittizio"
+msgstr "Guest name"
+
+msgid "Crea conto"
+msgstr "Create bill"
+
+msgid "Per lista: Marco, Giulia, Luca"
+msgstr "By list: Marco, Giulia, Luca"
+
+msgid "Lista nomi conti"
+msgstr "Bill names list"
+
+msgid "Crea conti"
+msgstr "Create bills"
+
+msgid "Cliente del conto selezionato"
+msgstr "Customer of the selected bill"
+
+msgid "Cliente esistente del conto"
+msgstr "Existing customer of the bill"
+
+msgid "Nome cliente fittizio del conto"
+msgstr "Guest name of the bill"
+
+msgid "Salva cliente"
+msgstr "Save customer"
+
+msgid "Senza dividere"
+msgstr "Without splitting"
+
+msgid "Dividi il resto"
+msgstr "Split the remainder"
+
+msgid "Conto da dividere"
+msgstr "Bill to split"
+
+msgid "Modalità divisione"
+msgstr "Split mode"
+
+msgid "Parti uguali"
+msgstr "Equal parts"
+
+msgid "Percentuali"
+msgstr "Percentages"
+
+msgid "Importi"
+msgstr "Amounts"
+
+msgid "Es. 50,50 oppure 30,20"
+msgstr "E.g. 50,50 or 30,20"
+
+msgid "Percentuali o importi"
+msgstr "Percentages or amounts"
+
+msgid "Dividi"
+msgstr "Split"
+
+msgid "Assegna righe selezionate"
+msgstr "Assign selected rows"
+
+msgid "Assegna"
+msgstr "Assign"
+
+msgid "Quota conto"
+msgstr "Bill share"
+
+msgid "Conto creato."
+msgstr "Bill created."
+
+msgid "Importi divisi."
+msgstr "Amounts split."
+
+msgid "Cliente del conto aggiornato."
+msgstr "Bill customer updated."
+
+msgid "Non puoi creare conti dopo aver registrato pagamenti."
+msgstr "You cannot create bills after recording payments."
+
+msgid "Non puoi modificare i conti dopo aver registrato pagamenti."
+msgstr "You cannot edit bills after recording payments."
+
+msgid "Non puoi dividere dopo aver registrato pagamenti."
+msgstr "You cannot split after recording payments."
+
+msgid "Dati di divisione non validi."
+msgstr "Invalid split data."
+
+msgid "Il conto sorgente non può essere anche destinazione."
+msgstr "The source bill cannot also be a target."
+
+msgid "Conto sorgente non trovato."
+msgstr "Source bill not found."
+
+msgid "Gli importi non possono essere negativi."
+msgstr "Amounts cannot be negative."
+
+msgid "Inserisci almeno un importo."
+msgstr "Enter at least one amount."
+
+msgid "L’importo supera il totale del conto sorgente."
+msgstr "The amount exceeds the source bill total."
+
+msgid "Inserisci un nome per il conto."
+msgstr "Enter a name for the bill."
+
+msgid "Conto non valido."
+msgstr "Invalid bill."
