@@ -6716,7 +6716,7 @@ function SIQO_pay_this_order_tab(){
 				<?php if ( function_exists( 'siqo_payment_is_external' ) && siqo_payment_is_external() ) : ?>
 					<div class="siqo-pay-external-note">
 						<strong><?php esc_html_e( 'Incasso esterno', 'studio-immens-quick-order' ); ?></strong>
-						<p class="fo_pay_hint"><?php esc_html_e( 'Lo scontrino fiscale viene emesso dall’RT del ristorante. Quick Order registra solo l’incasso per la gestione.', 'studio-immens-quick-order' ); ?></p>
+						<span><?php esc_html_e( 'Lo scontrino fiscale viene emesso dall’RT del ristorante.', 'studio-immens-quick-order' ); ?></span>
 					</div>
 				<?php endif; ?>
 				<?php if ( $siqo_fiscal_switch ) : ?>
