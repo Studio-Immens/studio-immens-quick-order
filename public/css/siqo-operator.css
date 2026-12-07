@@ -3514,6 +3514,16 @@ body.siqo-table-open .FO_flash_tab_order_container {
     transform: translateY(-1px);
 }
 
+.FO_flash_tab_order_pay_container .fo_pay_footer .fo_pay_table_button:disabled,
+.FO_flash_tab_order_pay_container .fo_pay_footer .fo_pay_table_button.is-inactive {
+    background: #b9a79a !important;
+    color: rgba(255, 255, 255, 0.85) !important;
+    opacity: 0.62;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
 .FO_flash_tab_order_pay_container .fo_pay_table_button .dashicons {
     width: 18px;
     height: 18px;
