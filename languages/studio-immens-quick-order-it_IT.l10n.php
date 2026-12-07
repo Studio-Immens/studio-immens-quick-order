@@ -1327,5 +1327,6 @@ return array (
     'L’importo supera il totale del conto sorgente.' => 'L’importo supera il totale del conto sorgente.',
     'Inserisci un nome per il conto.' => 'Inserisci un nome per il conto.',
     'Conto non valido.' => 'Conto non valido.',
+    'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.',
   ),
 );

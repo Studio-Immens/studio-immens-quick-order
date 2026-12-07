@@ -4499,3 +4499,9 @@ msgstr "Inserisci un nome per il conto."
 
 msgid "Conto non valido."
 msgstr "Conto non valido."
+
+msgid "Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”."
+msgstr "Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”."
+
+msgid "Senza dividere"
+msgstr "Senza dividere"

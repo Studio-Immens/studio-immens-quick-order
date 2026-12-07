@@ -5197,6 +5197,17 @@ function SIQO_flash_tab_pay_ajax(){
 			400
 		);
 	}
+	if ( class_exists( 'SIQO_Table_Billing' ) ) {
+		$siqo_split_state = SIQO_Table_Billing::state( $table_id );
+		if ( count( $siqo_split_state['checks'] ) > 1 ) {
+			wp_send_json_error(
+				array(
+					'message' => __( 'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.', 'studio-immens-quick-order' ),
+				),
+				400
+			);
+		}
+	}
 
 	/*
 	 * La ripartizione dell'incasso si valida QUI, prima di creare l'ordine.

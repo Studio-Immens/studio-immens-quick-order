@@ -4086,6 +4086,10 @@ function siqo_pay_has_partial() {
 	return !!( state && Number( state.paid ) > 0.001 && ! state.closed );
 }
 
+function siqo_pay_full_pay_blocked() {
+	return siqo_pay_has_partial() || !! window.siqoPayHasSplit;
+}
+
 function siqo_tender_parse_amount(value) {
 	var text = String(value == null ? '' : value).trim();
 	if (text === '') {
@@ -4193,8 +4197,8 @@ function SIQO_pay_tenders_refresh() {
 
 	if (isNaN(total)) {
 		$residual.text('');
-		if (siqo_pay_has_partial()) {
-		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+		if (siqo_pay_full_pay_blocked()) {
+		$button.prop('disabled', true).attr('title', window.siqoPayHasSplit ? 'Ci sono conti separati: incassa i singoli conti.' : 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
 	} else {
 		$button.prop('disabled', false).removeAttr('title');
 	}
@@ -4211,8 +4215,8 @@ function SIQO_pay_tenders_refresh() {
 
 	if (empty && Math.abs(total) < 0.005) {
 		$residual.addClass('is-square').text('Quadra');
-		if (siqo_pay_has_partial()) {
-		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+		if (siqo_pay_full_pay_blocked()) {
+		$button.prop('disabled', true).attr('title', window.siqoPayHasSplit ? 'Ci sono conti separati: incassa i singoli conti.' : 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
 	} else {
 		$button.prop('disabled', false).removeAttr('title');
 	}
@@ -4227,8 +4231,8 @@ function SIQO_pay_tenders_refresh() {
 
 	if (siqo_pay_tenders_square(total, sum)) {
 		$residual.addClass('is-square').text('Quadra');
-		if (siqo_pay_has_partial()) {
-		$button.prop('disabled', true).attr('title', 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
+		if (siqo_pay_full_pay_blocked()) {
+		$button.prop('disabled', true).attr('title', window.siqoPayHasSplit ? 'Ci sono conti separati: incassa i singoli conti.' : 'Ci sono pagamenti parziali: incassa il residuo dalla scheda Dividi conto.');
 	} else {
 		$button.prop('disabled', false).removeAttr('title');
 	}
@@ -5201,6 +5205,7 @@ function siqo_split_render(block, state) {
     var assignButton = block.querySelector('[data-siqo-split-assign]');
     var closed = !!state.closed;
     var checks = state.checks || [];
+    window.siqoPayHasSplit = checks.length > 1;
 
     if (totalEl) { totalEl.textContent = siqo_split_money(state.total); }
     if (paidEl) { paidEl.textContent = siqo_split_money(state.paid); }
@@ -5373,6 +5378,10 @@ function siqo_split_render(block, state) {
     if (methodEl) { methodEl.disabled = closed; }
     if (button) { button.disabled = closed; }
     if (assignButton) { assignButton.disabled = closed; }
+
+    if (typeof SIQO_pay_tenders_refresh === 'function') {
+        SIQO_pay_tenders_refresh();
+    }
 }
 
 function siqo_split_fill_customer(block, check) {

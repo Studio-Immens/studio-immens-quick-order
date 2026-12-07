@@ -1326,5 +1326,6 @@ return array (
     'L’importo supera il totale del conto sorgente.' => 'The amount exceeds the source bill total.',
     'Inserisci un nome per il conto.' => 'Enter a name for the bill.',
     'Conto non valido.' => 'Invalid bill.',
+    'Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”.' => 'There are separate bills: collect each bill from the “Split bill” tab.',
   ),
 );

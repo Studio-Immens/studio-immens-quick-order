@@ -4511,3 +4511,9 @@ msgstr "Enter a name for the bill."
 
 msgid "Conto non valido."
 msgstr "Invalid bill."
+
+msgid "Ci sono conti separati: incassa i singoli conti dalla scheda “Dividi conto”."
+msgstr "There are separate bills: collect each bill from the “Split bill” tab."
+
+msgid "Senza dividere"
+msgstr "Without splitting"
