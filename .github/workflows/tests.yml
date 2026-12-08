@@ -125,3 +125,88 @@ jobs:
             echo "::endgroup::"
           done
           exit $fail
+
+  e2e:
+    name: E2E smoke (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, mysqli, xml, curl, zip, intl, gd
+          coverage: none
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /usr/local/bin/wp
+
+      - name: Install WordPress + WooCommerce + plugin
+        run: |
+          set -e
+          wp core download --path="$GITHUB_WORKSPACE/wp"
+          wp config create --path="$GITHUB_WORKSPACE/wp" --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp core install --path="$GITHUB_WORKSPACE/wp" --url=http://127.0.0.1:8080 --title="Quick Order E2E" --admin_user=admin --admin_password=password --admin_email=ci@example.com --skip-email
+          wp plugin install woocommerce --activate --path="$GITHUB_WORKSPACE/wp"
+          mkdir -p "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order"
+          rsync -a --exclude='.git' --exclude='node_modules' --exclude='wp' --exclude='test-results' "$GITHUB_WORKSPACE/" "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order/"
+          wp eval 'require_once ABSPATH . "wp-admin/includes/plugin.php"; $r = activate_plugin( "studio-immens-quick-order/studio-immens-quick-order.php" ); if ( is_wp_error( $r ) ) { fwrite( STDERR, $r->get_error_message() . "\n" ); exit( 1 ); }' --path="$GITHUB_WORKSPACE/wp"
+          wp option update permalink_structure '/%postname%/' --path="$GITHUB_WORKSPACE/wp"
+          wp rewrite flush --path="$GITHUB_WORKSPACE/wp"
+          wp eval-file tests/e2e/seed.php --path="$GITHUB_WORKSPACE/wp"
+
+      - name: Start WordPress
+        run: |
+          set -e
+          wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
+              echo "WordPress ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/wp-server.log
+          exit 1
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Install Playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run E2E
+        env:
+          E2E_BASE_URL: http://127.0.0.1:8080
+          E2E_USER: admin
+          E2E_PASS: password
+        run: npx playwright test -c tests/e2e/playwright.config.js
+
+      - name: Upload artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          if-no-files-found: ignore
