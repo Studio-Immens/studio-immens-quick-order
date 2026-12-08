@@ -174,7 +174,7 @@ jobs:
       - name: Start WordPress
         run: |
           set -e
-          wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 &
+          setsid wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 < /dev/null &
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
               echo "WordPress ready"
@@ -201,7 +201,15 @@ jobs:
           E2E_BASE_URL: http://127.0.0.1:8080
           E2E_USER: admin
           E2E_PASS: password
-        run: npx playwright test -c tests/e2e/playwright.config.js
+        run: |
+          if ! curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
+            setsid wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 < /dev/null &
+            for i in $(seq 1 30); do
+              curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php" && break
+              sleep 2
+            done
+          fi
+          npx playwright test -c tests/e2e/playwright.config.js
 
       - name: Upload artifacts on failure
         if: failure()
