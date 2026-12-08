@@ -1,9 +1,9 @@
-<?php
+﻿<?php
 /**
  * "Libera tavolo": archivia gli ordini aperti senza cancellarli.
  */
 $_SERVER['HTTP_HOST'] = 'localhost:10004';
-require dirname( __DIR__, 4 ) . '/wp-load.php';
+require __DIR__ . '/bootstrap.php';
 
 function a( $c, $m ) {
 	echo ( $c ? 'ok - ' : 'FAIL - ' ) . $m . "\n";

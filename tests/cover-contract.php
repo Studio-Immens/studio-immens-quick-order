@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 $_SERVER['HTTP_HOST']='localhost:10004';
-require dirname(__DIR__,4).'/wp-load.php';
+require __DIR__ . '/bootstrap.php';
 function a($c,$m){echo($c?'ok - ':'FAIL - ').$m."\n";if(!$c)exit(1);}
 global $wpdb;
 $t=wp_insert_post(['post_type'=>'siqo_tables','post_status'=>'publish','post_title'=>'ZZCV'.wp_generate_password(5,false)]);

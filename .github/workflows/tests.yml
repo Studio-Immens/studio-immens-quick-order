@@ -103,6 +103,8 @@ jobs:
           wp rewrite flush --path="$GITHUB_WORKSPACE/wp"
 
       - name: Run contract tests
+        env:
+          WP_ROOT: ${{ github.workspace }}/wp
         run: |
           set -e
           cd "$GITHUB_WORKSPACE"

@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 $_SERVER['HTTP_HOST'] = 'localhost:10004';
-require dirname( __DIR__, 4 ) . '/wp-load.php';
+require __DIR__ . '/bootstrap.php';
 
 function siqo_assert( $condition, $message ) {
 	if ( ! $condition ) {

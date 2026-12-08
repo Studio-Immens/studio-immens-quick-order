@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 $_SERVER['HTTP_HOST'] = 'localhost:10004';
-require dirname( __DIR__, 4 ) . '/wp-load.php';
+require __DIR__ . '/bootstrap.php';
 
 function siqo_assert( $condition, $message ) {
 	if ( ! $condition ) {
@@ -101,7 +101,7 @@ siqo_assert( 480 === $clamped['late'], 'late clamps to 480' );
 $now  = time();
 $html = SIQO_Station_Timer::markup( $now - 12 * 60, 0, 10, 20 );
 siqo_assert( false !== strpos( $html, 'data-station-timer' ), 'markup has the timer hook' );
-siqo_assert( false !== strpos( $html, '12′' ), 'markup shows minutes' );
+siqo_assert( false !== strpos( $html, '12â€²' ), 'markup shows minutes' );
 siqo_assert( false !== strpos( $html, 'is-warn' ), 'markup marks the warn band' );
 siqo_assert( false !== strpos( $html, 'aria-live="off"' ), 'markup keeps the live region quiet' );
 
@@ -109,10 +109,10 @@ $html = SIQO_Station_Timer::markup( $now - 25 * 60, 0, 10, 20 );
 siqo_assert( false !== strpos( $html, 'is-late' ), 'markup marks the late band' );
 
 $html = SIQO_Station_Timer::markup( $now - 65 * 60, 0, 10, 20 );
-siqo_assert( false !== strpos( $html, '1h 05′' ), 'markup formats hours' );
+siqo_assert( false !== strpos( $html, '1h 05â€²' ), 'markup formats hours' );
 
 $html = SIQO_Station_Timer::markup( $now - 12 * 60, $now - 2 * 60, 10, 20 );
-siqo_assert( false !== strpos( $html, '10′' ), 'markup freezes on end' );
+siqo_assert( false !== strpos( $html, '10â€²' ), 'markup freezes on end' );
 siqo_assert( false !== strpos( $html, 'is-warn' ), 'frozen timer keeps the warn band' );
 siqo_assert( false === strpos( $html, 'is-late' ), 'frozen timer keeps its threshold band' );
 

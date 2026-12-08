@@ -1,6 +1,6 @@
-<?php
+﻿<?php
 $_SERVER['HTTP_HOST'] = 'localhost:10004';
-require 'C:/Users/mauro/Local Sites/sviluppo-locale/app/public/wp-load.php';
+require __DIR__ . '/bootstrap.php';
 
 function u_assert( $c, $m ) { echo ( $c ? 'ok - ' : 'FAIL - ' ) . $m . "\n"; if ( ! $c ) { exit( 1 ); } }
 
