@@ -769,7 +769,7 @@ JS;
 		}
 
 		$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'dashboard';
-		$views = array( 'dashboard', 'tables', 'stations', 'cashier', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal' );
+		$views = array( 'dashboard', 'tables', 'stations', 'cashier', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal', 'delivery' );
 		if ( ! in_array( $view, $views, true ) ) {
 			$view = 'dashboard';
 		}
@@ -786,6 +786,7 @@ JS;
 			'users'        => array( 'SIQO_Users', 'manage_users' ),
 			'discounts'    => array( 'SIQO_Discounts', 'manage_discounts' ),
 			'fiscal'       => array( 'SIQO_Fiscal', 'manage_settings' ),
+			'delivery'     => array( 'SIQO_Delivery', 'manage_tables' ),
 		);
 		/*
 		 * Moduli configurabili anche senza licenza Pro (D11): l'anagrafica
