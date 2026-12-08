@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $_SERVER['HTTP_HOST'] = 'localhost:10004';
 require dirname( __DIR__, 4 ) . '/wp-load.php';
 
