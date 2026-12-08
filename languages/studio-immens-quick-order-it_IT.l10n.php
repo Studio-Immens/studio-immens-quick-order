@@ -1348,5 +1348,9 @@ return array (
     'Posti occupati' => 'Posti occupati',
     'Tocca le sedie occupate e applica il coperto.' => 'Tocca le sedie occupate e applica il coperto.',
     'Tocca le sedie occupate, poi applica.' => 'Tocca le sedie occupate, poi applica.',
+    'Sedie del tavolo' => 'Sedie del tavolo',
+    'Riduci sedie' => 'Riduci sedie',
+    'Aggiungi sedia' => 'Aggiungi sedia',
+    'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.' => 'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.',
   ),
 );

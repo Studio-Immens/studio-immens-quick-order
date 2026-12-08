@@ -1347,5 +1347,9 @@ return array (
     'Posti occupati' => 'Occupied seats',
     'Tocca le sedie occupate e applica il coperto.' => 'Tap the occupied seats and apply the cover charge.',
     'Tocca le sedie occupate, poi applica.' => 'Tap the occupied seats, then apply.',
+    'Sedie del tavolo' => 'Table seats',
+    'Riduci sedie' => 'Remove a seat',
+    'Aggiungi sedia' => 'Add a seat',
+    'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.' => 'There are %d covers applied: set at least the same number of seats or remove the cover charge.',
   ),
 );

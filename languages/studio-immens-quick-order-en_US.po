@@ -4580,3 +4580,15 @@ msgstr "Tap the occupied seats and apply the cover charge."
 
 msgid "Tocca le sedie occupate, poi applica."
 msgstr "Tap the occupied seats, then apply."
+
+msgid "Sedie del tavolo"
+msgstr "Table seats"
+
+msgid "Riduci sedie"
+msgstr "Remove a seat"
+
+msgid "Aggiungi sedia"
+msgstr "Add a seat"
+
+msgid "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."
+msgstr "There are %d covers applied: set at least the same number of seats or remove the cover charge."

@@ -306,17 +306,26 @@ function SIQO_manage_table( $embedded = false ){
                  * Sedie del tavolo: numero reale configurato nella pianta.
                  * Le sedie piene indicano i coperti applicati al conto, così
                  * l'operatore vede a colpo d'occhio quanti posti sono occupati.
+                 * Il piccolo stepper permette di correggere il numero di sedie
+                 * direttamente dalla griglia, senza aprire il tavolo.
                  */
                 $siqo_seats = (int) get_post_meta( $tavolo->ID, '_siqo_plan_seats', true );
-                if ( $siqo_seats > 0 ) :
-                    $siqo_cover_covers = (int) get_post_meta( $tavolo->ID, '_siqo_cover_covers', true );
-                    ?>
-                    <span class="fo_table_seats" title="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>" aria-label="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>">
-                        <?php for ( $siqo_seat = 1; $siqo_seat <= $siqo_seats; $siqo_seat++ ) : ?>
-                            <i<?php echo $siqo_seat <= $siqo_cover_covers ? ' class="is-filled"' : ''; ?>></i>
-                        <?php endfor; ?>
+                $siqo_cover_covers = (int) get_post_meta( $tavolo->ID, '_siqo_cover_covers', true );
+                ?>
+                <div class="fo_table_seats_row">
+                    <?php if ( $siqo_seats > 0 ) : ?>
+                        <span class="fo_table_seats" title="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>" aria-label="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>">
+                            <?php for ( $siqo_seat = 1; $siqo_seat <= $siqo_seats; $siqo_seat++ ) : ?>
+                                <i<?php echo $siqo_seat <= $siqo_cover_covers ? ' class="is-filled"' : ''; ?>></i>
+                            <?php endfor; ?>
+                        </span>
+                    <?php endif; ?>
+                    <span class="fo_table_seat_stepper" data-siqo-seats-edit="<?php echo esc_attr( $tavolo->ID ); ?>" data-seats="<?php echo esc_attr( $siqo_seats ); ?>" title="<?php esc_attr_e( 'Sedie del tavolo', 'studio-immens-quick-order' ); ?>">
+                        <button type="button" data-siqo-seats-dec onclick="event.stopPropagation();" aria-label="<?php esc_attr_e( 'Riduci sedie', 'studio-immens-quick-order' ); ?>">&minus;</button>
+                        <b data-siqo-seats-value><?php echo esc_html( $siqo_seats ); ?></b>
+                        <button type="button" data-siqo-seats-inc onclick="event.stopPropagation();" aria-label="<?php esc_attr_e( 'Aggiungi sedia', 'studio-immens-quick-order' ); ?>">+</button>
                     </span>
-                <?php endif; ?>
+                </div>
                 <?php if ( $merged_group_label ) : ?>
                     <span class="fo_merged_group"><?php echo esc_html( $merged_group_label ); ?></span>
                 <?php endif; ?>

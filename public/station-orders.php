@@ -1087,6 +1087,42 @@ function siqo_table_cover_ajax() {
 	);
 }
 
+add_action( 'wp_ajax_siqo_table_seats', 'siqo_table_seats_ajax' );
+function siqo_table_seats_ajax() {
+	siqo_pay_editor_guard();
+
+	$table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
+	$seats    = isset( $_POST['seats'] ) ? absint( wp_unslash( $_POST['seats'] ) ) : 0;
+	$seats    = min( 30, max( 0, $seats ) );
+
+	if ( $table_id <= 0 || 'siqo_tables' !== get_post_type( $table_id ) ) {
+		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
+	}
+
+	$covered = (int) get_post_meta( $table_id, '_siqo_cover_covers', true );
+	if ( $seats < $covered ) {
+		wp_send_json_error(
+			array(
+				'message' => sprintf(
+					/* translators: %d: applied covers. */
+					__( 'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.', 'studio-immens-quick-order' ),
+					$covered
+				),
+			),
+			400
+		);
+	}
+
+	update_post_meta( $table_id, '_siqo_plan_seats', $seats );
+
+	wp_send_json_success(
+		array(
+			'table_id' => $table_id,
+			'seats'    => $seats,
+		)
+	);
+}
+
 add_action( 'wp_ajax_siqo_pay_state', 'siqo_pay_editor_state_ajax' );
 add_action( 'wp_ajax_siqo_pay_price', 'siqo_pay_editor_price_ajax' );
 add_action( 'wp_ajax_siqo_pay_remove', 'siqo_pay_editor_remove_ajax' );

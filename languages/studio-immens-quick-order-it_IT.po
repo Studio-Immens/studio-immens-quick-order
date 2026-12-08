@@ -4568,3 +4568,15 @@ msgstr "Tocca le sedie occupate e applica il coperto."
 
 msgid "Tocca le sedie occupate, poi applica."
 msgstr "Tocca le sedie occupate, poi applica."
+
+msgid "Sedie del tavolo"
+msgstr "Sedie del tavolo"
+
+msgid "Riduci sedie"
+msgstr "Riduci sedie"
+
+msgid "Aggiungi sedia"
+msgstr "Aggiungi sedia"
+
+msgid "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."
+msgstr "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."

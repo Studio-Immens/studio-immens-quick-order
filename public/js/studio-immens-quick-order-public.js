@@ -2612,7 +2612,83 @@ function siqo_ops_cover_apply() {
 	});
 }
 
+/**
+ * Ridisegna sedie e stepper di una card dopo il salvataggio.
+ */
+function siqo_table_seats_apply( tableId, seats ) {
+	var $card = jQuery( '.fo_table_cell[fo_tableid="' + tableId + '"]' );
+	if ( ! $card.length ) {
+		return;
+	}
+	seats = parseInt( seats, 10 ) || 0;
+	var $row     = $card.find( '.fo_table_seats_row' );
+	var $stepper = $row.find( '[data-siqo-seats-edit]' );
+	var filled   = $row.find( '.fo_table_seats i.is-filled' ).length;
+
+	$stepper.attr( 'data-seats', seats );
+	$stepper.find( '[data-siqo-seats-value]' ).text( seats );
+	$card.attr( 'data-plan-seats', seats );
+
+	var $dots = $row.find( '.fo_table_seats' );
+	if ( seats <= 0 ) {
+		$dots.remove();
+		return;
+	}
+	if ( ! $dots.length ) {
+		$dots = jQuery( '<span class="fo_table_seats"></span>' );
+		$stepper.before( $dots );
+	}
+	filled = Math.min( filled, seats );
+	$dots.empty();
+	for ( var i = 1; i <= seats; i++ ) {
+		$dots.append( jQuery( '<i></i>' ).addClass( i <= filled ? 'is-filled' : '' ) );
+	}
+	$dots.attr(
+		'title',
+		seats + ( 1 === seats ? ' sedia' : ' sedie' )
+	).attr(
+		'aria-label',
+		seats + ( 1 === seats ? ' sedia' : ' sedie' )
+	);
+}
+
+/**
+ * Aggiunge o toglie una sedia dalla card della griglia.
+ */
+function siqo_table_seats_step( button, delta ) {
+	var $button = jQuery( button );
+	var $wrap   = $button.closest( '[data-siqo-seats-edit]' );
+	var tableId = $wrap.attr( 'data-siqo-seats-edit' );
+	var current = parseInt( $wrap.attr( 'data-seats' ), 10 ) || 0;
+	var next    = current + delta;
+
+	if ( ! tableId || next < 1 || next > 30 ) {
+		return;
+	}
+
+	$wrap.find( 'button' ).prop( 'disabled', true );
+	var request = siqo_pay_request( 'siqo_table_seats', { table_id: tableId, seats: next }, function ( data ) {
+		if ( data && data.seats !== undefined ) {
+			siqo_table_seats_apply( tableId, data.seats );
+		}
+	});
+	if ( request && request.always ) {
+		request.always(function () {
+			$wrap.find( 'button' ).prop( 'disabled', false );
+		});
+	} else {
+		$wrap.find( 'button' ).prop( 'disabled', false );
+	}
+}
+
 jQuery(function () {
+	jQuery( document ).on( 'click', '[data-siqo-seats-edit] [data-siqo-seats-dec], [data-siqo-seats-edit] [data-siqo-seats-inc]', function ( event ) {
+		event.preventDefault();
+		event.stopPropagation();
+		var $button = jQuery(this);
+		var delta   = $button.is( '[data-siqo-seats-inc]' ) ? 1 : -1;
+		siqo_table_seats_step( $button, delta );
+	});
 	jQuery( document ).on( 'click', '[data-siqo-ops-cover-seat]', function () {
 		var $seat   = jQuery(this);
 		var $section = $seat.closest( '[data-siqo-ops-cover]' );
@@ -3514,7 +3590,7 @@ function siqo_pay_request( action, data, done ) {
 	if ( ! ctx || ! ctx.ajax || ! ctx.nonce ) {
 		return;
 	}
-	jQuery.ajax({
+	return jQuery.ajax({
 		type: 'POST',
 		url: ctx.ajax,
 		dataType: 'json',
