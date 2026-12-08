@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $_SERVER['HTTP_HOST']='localhost:10004';
 require __DIR__ . '/bootstrap.php';
 function a($c,$m){echo($c?'ok - ':'FAIL - ').$m."\n";if(!$c)exit(1);}

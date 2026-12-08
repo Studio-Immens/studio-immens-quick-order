@@ -95,8 +95,15 @@ jobs:
             --admin_email=ci@example.com --skip-email
           wp plugin install woocommerce --activate --path="$GITHUB_WORKSPACE/wp"
 
-          ln -s "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order"
+          mkdir -p "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order"
+          rsync -a \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='wp' \
+            "$GITHUB_WORKSPACE/" \
+            "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order/"
           wp plugin activate studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp"
+          wp plugin is-active studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp" || (wp plugin list --path="$GITHUB_WORKSPACE/wp"; exit 1)
 
           wp option update permalink_structure '/%postname%/' --path="$GITHUB_WORKSPACE/wp"
           wp option update woocommerce_currency EUR --path="$GITHUB_WORKSPACE/wp"

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * "Libera tavolo": archivia gli ordini aperti senza cancellarli.
  */
