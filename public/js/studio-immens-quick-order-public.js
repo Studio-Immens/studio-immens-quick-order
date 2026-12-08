@@ -3563,6 +3563,13 @@ function siqo_pay_sync_cover( state ) {
 		$list.append( $row );
 	}
 
+	var $seatCard = jQuery( '.fo_table_cell[fo_tableid="' + ( state.table_id || jQuery( 'input[name="table_ID"]' ).val() || '' ) + '"]' );
+	if ( $seatCard.length ) {
+		$seatCard.find( '.fo_table_seats i' ).each(function ( index ) {
+			jQuery(this).toggleClass( 'is-filled', index < covers );
+		});
+	}
+
 	siqo_pay_update_cover_preview();
 }
 
