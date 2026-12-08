@@ -1,0 +1,117 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    name: Lint PHP / JS / BOM
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: PHP syntax
+        run: |
+          set -e
+          find . -name '*.php' -not -path './vendor/*' -print0 \
+            | xargs -0 -n1 -P4 php -l
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JS syntax
+        run: |
+          set -e
+          for f in public/js/*.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: No UTF-8 BOM before <?php
+        run: |
+          set -e
+          bad=$(grep -rl $'\xEF\xBB\xBF' --include='*.php' . || true)
+          if [ -n "$bad" ]; then
+            echo "File con BOM:"
+            echo "$bad"
+            exit 1
+          fi
+
+  contracts:
+    name: Contract tests (WordPress + WooCommerce)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, mysqli, xml, curl, zip, intl, gd
+          coverage: none
+
+      - name: Install WP-CLI
+        run: |
+          curl -fsSL -o /usr/local/bin/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /usr/local/bin/wp
+          wp --info
+
+      - name: Install WordPress + WooCommerce
+        run: |
+          set -e
+          wp core download --path="$GITHUB_WORKSPACE/wp"
+          wp config create \
+            --path="$GITHUB_WORKSPACE/wp" \
+            --dbname=wordpress --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp core install \
+            --path="$GITHUB_WORKSPACE/wp" \
+            --url=http://127.0.0.1:8080 \
+            --title="Quick Order CI" \
+            --admin_user=admin --admin_password=password \
+            --admin_email=ci@example.com --skip-email
+          wp plugin install woocommerce --activate --path="$GITHUB_WORKSPACE/wp"
+
+          ln -s "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order"
+          wp plugin activate studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp"
+
+          wp option update permalink_structure '/%postname%/' --path="$GITHUB_WORKSPACE/wp"
+          wp option update woocommerce_currency EUR --path="$GITHUB_WORKSPACE/wp"
+          wp rewrite flush --path="$GITHUB_WORKSPACE/wp"
+
+      - name: Run contract tests
+        run: |
+          set -e
+          cd "$GITHUB_WORKSPACE"
+          fail=0
+          for f in tests/*.php; do
+            echo "::group::$f"
+            if ! php "$f"; then
+              fail=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $fail
