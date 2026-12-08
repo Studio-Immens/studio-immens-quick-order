@@ -5166,7 +5166,8 @@ function SIQO_flash_tab_clear_all_tables(){
 				if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'completed' ), true ) ) {
 					continue;
 				}
-				$order->update_status( 'cancelled', __( 'Tavolo liberato manualmente.', 'studio-immens-quick-order' ) );
+				$order->set_status( 'cancelled', __( 'Tavolo liberato manualmente.', 'studio-immens-quick-order' ) );
+				$order->save();
 				$cancelled++;
 			}
 		}
