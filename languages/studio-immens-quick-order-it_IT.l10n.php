@@ -1352,5 +1352,10 @@ return array (
     'Riduci sedie' => 'Riduci sedie',
     'Aggiungi sedia' => 'Aggiungi sedia',
     'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.' => 'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.',
+    'Libera tutti' => 'Libera tutti',
+    'Libera tutti i tavoli' => 'Libera tutti i tavoli',
+    'Colonne' => 'Colonne',
+    'Numero di colonne della griglia' => 'Numero di colonne della griglia',
+    'Tavolo liberato manualmente.' => 'Tavolo liberato manualmente.',
   ),
 );

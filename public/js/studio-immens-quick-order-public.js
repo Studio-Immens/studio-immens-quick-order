@@ -2378,6 +2378,12 @@ function SIQO_table_ops_open( button ) {
 	$drawer.find( '[data-siqo-ops-status-label]' ).text( statusLabel || '—' );
 	$drawer.find( '[data-siqo-ops-session-label]' ).text( sessionActive ? 'Ordini QR aperti' : 'Ordini QR chiusi' );
 
+	var siqoSeats = parseInt( $card.attr( 'data-plan-seats' ), 10 ) || 0;
+	$drawer.find( '[data-siqo-ops-seats]' )
+		.attr( 'data-table-id', tableId )
+		.attr( 'data-seats', siqoSeats )
+		.find( '[data-siqo-ops-seats-value]' ).text( siqoSeats );
+
 	/* Non puoi unire un tavolo a se stesso. */
 	$drawer.find( '[data-siqo-merge-target] option' ).each(function () {
 		if ( String( this.value ) === String( tableId ) ) {
@@ -2622,11 +2628,8 @@ function siqo_table_seats_apply( tableId, seats ) {
 	}
 	seats = parseInt( seats, 10 ) || 0;
 	var $row     = $card.find( '.fo_table_seats_row' );
-	var $stepper = $row.find( '[data-siqo-seats-edit]' );
 	var filled   = $row.find( '.fo_table_seats i.is-filled' ).length;
 
-	$stepper.attr( 'data-seats', seats );
-	$stepper.find( '[data-siqo-seats-value]' ).text( seats );
 	$card.attr( 'data-plan-seats', seats );
 
 	var $dots = $row.find( '.fo_table_seats' );
@@ -2636,7 +2639,7 @@ function siqo_table_seats_apply( tableId, seats ) {
 	}
 	if ( ! $dots.length ) {
 		$dots = jQuery( '<span class="fo_table_seats"></span>' );
-		$stepper.before( $dots );
+		$row.prepend( $dots );
 	}
 	filled = Math.min( filled, seats );
 	$dots.empty();
@@ -2653,12 +2656,12 @@ function siqo_table_seats_apply( tableId, seats ) {
 }
 
 /**
- * Aggiunge o toglie una sedia dalla card della griglia.
+ * Aggiunge o toglie una sedia dal drawer Operazioni.
  */
-function siqo_table_seats_step( button, delta ) {
+function siqo_ops_seats_step( button, delta ) {
 	var $button = jQuery( button );
-	var $wrap   = $button.closest( '[data-siqo-seats-edit]' );
-	var tableId = $wrap.attr( 'data-siqo-seats-edit' );
+	var $wrap   = $button.closest( '[data-siqo-ops-seats]' );
+	var tableId = $wrap.attr( 'data-table-id' );
 	var current = parseInt( $wrap.attr( 'data-seats' ), 10 ) || 0;
 	var next    = current + delta;
 
@@ -2669,7 +2672,15 @@ function siqo_table_seats_step( button, delta ) {
 	$wrap.find( 'button' ).prop( 'disabled', true );
 	var request = siqo_pay_request( 'siqo_table_seats', { table_id: tableId, seats: next }, function ( data ) {
 		if ( data && data.seats !== undefined ) {
+			$wrap.attr( 'data-seats', data.seats );
+			$wrap.find( '[data-siqo-ops-seats-value]' ).text( data.seats );
 			siqo_table_seats_apply( tableId, data.seats );
+
+			/* Se la sezione Coperti e' aperta, ricostruisce le sedie. */
+			var $cover = jQuery( '[data-siqo-ops-cover]' );
+			if ( $cover.length && ! $cover.attr( 'hidden' ) ) {
+				siqo_ops_cover_load( tableId, '1' );
+			}
 		}
 	});
 	if ( request && request.always ) {
@@ -2700,6 +2711,53 @@ jQuery(function () {
 	});
 	jQuery( document ).on( 'click', '[data-siqo-ops-cover-apply]', function () {
 		siqo_ops_cover_apply();
+	});
+});
+
+/**
+ * Applica il numero di colonne scelto alla griglia tavoli.
+ *
+ * Su schermi stretti lascia la griglia responsive del CSS.
+ */
+function siqo_apply_grid_cols( cols ) {
+	cols = parseInt( cols, 10 ) || 3;
+	var grid   = document.querySelector( '.FO_table_grid' );
+	var select = document.querySelector( '[data-plan-cols]' );
+
+	if ( select ) {
+		select.value = String( cols );
+	}
+	if ( ! grid ) {
+		return;
+	}
+	if ( window.innerWidth >= 1000 ) {
+		grid.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+	} else {
+		grid.style.removeProperty( 'grid-template-columns' );
+	}
+}
+
+jQuery(function () {
+	var savedCols = 3;
+	try {
+		savedCols = parseInt( window.localStorage.getItem( 'siqoGridCols' ), 10 ) || 3;
+	} catch ( e ) {}
+	if ( savedCols < 3 || savedCols > 6 ) {
+		savedCols = 3;
+	}
+	siqo_apply_grid_cols( savedCols );
+
+	jQuery( document ).on( 'change', '[data-plan-cols]', function () {
+		var cols = parseInt( jQuery(this).val(), 10 ) || 3;
+		try {
+			window.localStorage.setItem( 'siqoGridCols', String( cols ) );
+		} catch ( e ) {}
+		siqo_apply_grid_cols( cols );
+	});
+
+	jQuery( window ).on( 'resize.siqoGridCols', function () {
+		var cols = parseInt( jQuery( '[data-plan-cols]' ).val(), 10 ) || 3;
+		siqo_apply_grid_cols( cols );
 	});
 });
 
@@ -2966,8 +3024,10 @@ function SIQO_tab_clear_table( def_confirm = false, hide = true ){
 
 function siqo_clear_all_tables( def_confirm = false ){
 	if ( def_confirm == false ) {
-		text = jQuery('#fo_tab_clear_all_table_text').text();
-		SIQO_confirm('siqo_clear_all_tables(true)',text);
+		SIQO_confirm(
+			'siqo_clear_all_tables(true)',
+			'Liberare tutti i tavoli? Gli ordini aperti verranno annullati. I tavoli con pagamenti parziali saranno saltati.'
+		);
 		return false;
 	}
 	jQuery('.FOloadingCardPublic').show();
@@ -2993,12 +3053,28 @@ function siqo_clear_all_tables( def_confirm = false ){
 			jQuery('.fo_table_cell').attr('fotable_status','0');
 			jQuery('.fo_table_cell').css('backgroundColor','var(--fo-tab-1)');
 			jQuery('.fo_table_cell').find('.fo_status_string').text(jQuery('#fo_tab_table_status_free_text').text());
+			jQuery('.fo_table_cell .fo_table_seats i').removeClass('is-filled');
+			jQuery('.fo_table_cell').attr('data-table-status-label', jQuery('#fo_tab_table_status_free_text').text());
 
 			jQuery(".FOloadingCardPublicMain").fadeOut(200);
 			jQuery('.fo_table_cell').attr('onclick','SIQO_tab_Card_show(this)');
 			jQuery('.fo_table_cell').find('.fo_tab_notify').hide();
 			jQuery('.FOloadingTable').hide();
-			return;
+
+			var message = 'Tavoli liberati: ' + ( response && response.freed ? response.freed : 0 ) + '.';
+			if ( response && response.cancelled ) {
+				message += ' Ordini annullati: ' + response.cancelled + '.';
+			}
+			if ( response && response.skipped && response.skipped.length ) {
+				message += ' Saltati per pagamenti parziali: ' + response.skipped.join(', ') + '.';
+			}
+			SIQO_alert( '', message );
+			window.location.reload();
+		},
+		error: function () {
+			jQuery('.fo_table_cell').attr('onclick','SIQO_tab_Card_show(this)');
+			jQuery('.FOloadingTable').hide();
+			SIQO_alert( '', 'Non è stato possibile liberare i tavoli. Riprova.' );
 		}
 	});
 }

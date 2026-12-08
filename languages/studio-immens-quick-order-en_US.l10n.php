@@ -1351,5 +1351,10 @@ return array (
     'Riduci sedie' => 'Remove a seat',
     'Aggiungi sedia' => 'Add a seat',
     'Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto.' => 'There are %d covers applied: set at least the same number of seats or remove the cover charge.',
+    'Libera tutti' => 'Free all',
+    'Libera tutti i tavoli' => 'Free all tables',
+    'Colonne' => 'Columns',
+    'Numero di colonne della griglia' => 'Number of grid columns',
+    'Tavolo liberato manualmente.' => 'Table freed manually.',
   ),
 );

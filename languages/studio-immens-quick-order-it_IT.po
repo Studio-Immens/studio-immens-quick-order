@@ -4580,3 +4580,18 @@ msgstr "Aggiungi sedia"
 
 msgid "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."
 msgstr "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."
+
+msgid "Libera tutti"
+msgstr "Libera tutti"
+
+msgid "Libera tutti i tavoli"
+msgstr "Libera tutti i tavoli"
+
+msgid "Colonne"
+msgstr "Colonne"
+
+msgid "Numero di colonne della griglia"
+msgstr "Numero di colonne della griglia"
+
+msgid "Tavolo liberato manualmente."
+msgstr "Tavolo liberato manualmente."

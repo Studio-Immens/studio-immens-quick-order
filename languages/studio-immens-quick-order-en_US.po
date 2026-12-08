@@ -4592,3 +4592,18 @@ msgstr "Add a seat"
 
 msgid "Ci sono %d coperti applicati: imposta almeno lo stesso numero di sedie oppure rimuovi il coperto."
 msgstr "There are %d covers applied: set at least the same number of seats or remove the cover charge."
+
+msgid "Libera tutti"
+msgstr "Free all"
+
+msgid "Libera tutti i tavoli"
+msgstr "Free all tables"
+
+msgid "Colonne"
+msgstr "Columns"
+
+msgid "Numero di colonne della griglia"
+msgstr "Number of grid columns"
+
+msgid "Tavolo liberato manualmente."
+msgstr "Table freed manually."

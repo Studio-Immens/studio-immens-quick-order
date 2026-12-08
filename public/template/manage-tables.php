@@ -151,6 +151,16 @@ function SIQO_manage_table( $embedded = false ){
             ?>
             <button type="button" class="siqo-plan-manage" data-plan-manage aria-expanded="false" aria-controls="siqo-plan-manager"><?php esc_html_e( 'Gestisci', 'studio-immens-quick-order' ); ?></button>
             <button type="button" data-plan-reload title="<?php esc_attr_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ricarica', 'studio-immens-quick-order' ); ?></button>
+            <button type="button" class="siqo-plan-free-all" onclick="siqo_clear_all_tables()" title="<?php esc_attr_e( 'Libera tutti i tavoli', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Libera tutti', 'studio-immens-quick-order' ); ?></button>
+            <label class="siqo-plan-cols">
+                <span><?php esc_html_e( 'Colonne', 'studio-immens-quick-order' ); ?></span>
+                <select data-plan-cols aria-label="<?php esc_attr_e( 'Numero di colonne della griglia', 'studio-immens-quick-order' ); ?>">
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                </select>
+            </label>
             <div class="siqo-plan-map-controls" data-plan-map-controls>
                 <button type="button" class="siqo-plan-edit" data-plan-edit aria-pressed="false" title="<?php esc_attr_e( 'Modifica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Modifica', 'studio-immens-quick-order' ); ?></button>
                 <div class="siqo-plan-zoom" role="group" aria-label="<?php esc_attr_e( 'Zoom', 'studio-immens-quick-order' ); ?>">
@@ -320,11 +330,6 @@ function SIQO_manage_table( $embedded = false ){
                             <?php endfor; ?>
                         </span>
                     <?php endif; ?>
-                    <span class="fo_table_seat_stepper" data-siqo-seats-edit="<?php echo esc_attr( $tavolo->ID ); ?>" data-seats="<?php echo esc_attr( $siqo_seats ); ?>" title="<?php esc_attr_e( 'Sedie del tavolo', 'studio-immens-quick-order' ); ?>">
-                        <button type="button" data-siqo-seats-dec onclick="event.stopPropagation();siqo_table_seats_step(this,-1);" aria-label="<?php esc_attr_e( 'Riduci sedie', 'studio-immens-quick-order' ); ?>">&minus;</button>
-                        <b data-siqo-seats-value><?php echo esc_html( $siqo_seats ); ?></b>
-                        <button type="button" data-siqo-seats-inc onclick="event.stopPropagation();siqo_table_seats_step(this,1);" aria-label="<?php esc_attr_e( 'Aggiungi sedia', 'studio-immens-quick-order' ); ?>">+</button>
-                    </span>
                 </div>
                 <?php if ( $merged_group_label ) : ?>
                     <span class="fo_merged_group"><?php echo esc_html( $merged_group_label ); ?></span>

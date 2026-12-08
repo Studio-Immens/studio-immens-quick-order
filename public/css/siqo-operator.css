@@ -476,37 +476,6 @@ html.siqo-operator-mode #main .entry-content {
     margin: 0;
 }
 
-#SIQO_Front_Content .fo_table_seat_stepper {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-}
-
-#SIQO_Front_Content .fo_table_seat_stepper button {
-    width: 19px;
-    height: 19px;
-    padding: 0;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    background: transparent;
-    color: inherit;
-    font-size: 12px;
-    line-height: 1;
-    cursor: pointer;
-    opacity: 0.7;
-}
-
-#SIQO_Front_Content .fo_table_seat_stepper button:hover {
-    opacity: 1;
-}
-
-#SIQO_Front_Content .fo_table_seat_stepper b {
-    min-width: 14px;
-    text-align: center;
-    font-size: 11px;
-    font-weight: 800;
-}
-
 #SIQO_Front_Content .fo_table_seats i {
     width: 8px;
     height: 8px;
@@ -4869,6 +4838,39 @@ body.siqo-story-open {
     color: #fff;
 }
 
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-free-all {
+    border-color: rgba(166, 70, 47, 0.42);
+    background: var(--siqo-red-soft);
+    color: var(--siqo-terracotta);
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-free-all:hover {
+    border-color: var(--siqo-terracotta);
+    background: var(--siqo-terracotta);
+    color: #fff;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-cols {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--siqo-muted);
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-cols select {
+    padding: 5px 8px;
+    border: 1px solid var(--siqo-sand);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--siqo-espresso);
+    cursor: pointer;
+}
+
 #SIQO_Front_Content .siqo-plan-toolbar [data-plan-zoom-value] {
     min-width: 40px;
     text-align: center;
@@ -6072,6 +6074,61 @@ body.siqo-story-open {
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--siqo-muted);
+}
+
+.siqo-ops-seats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--siqo-line);
+}
+
+.siqo-ops-seats-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.siqo-ops-seats-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.siqo-ops-seats-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1.5px solid var(--siqo-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--siqo-espresso);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.siqo-ops-seats-btn:hover {
+    border-color: var(--siqo-terracotta);
+    color: var(--siqo-terracotta);
+}
+
+.siqo-ops-seats-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.siqo-ops-seats-stepper b {
+    min-width: 22px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--siqo-espresso);
 }
 
 .siqo-ops-cover-seats {

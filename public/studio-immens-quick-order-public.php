@@ -5132,22 +5132,72 @@ function SIQO_flash_tab_clear_all_tables(){
 		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
 	}
 
-	$tables = SIQO_get_meta_by_assoc_id( 'table_status', 'OBJECT' );
+	$tables = get_posts(
+		array(
+			'post_type'      => 'siqo_tables',
+			'post_status'    => 'publish',
+			'numberposts'    => -1,
+			'orderby'        => 'title',
+			'order'          => 'ASC',
+		)
+	);
 
-	foreach ($tables as $table) {
-		SIQO_update_meta( $table->meta_key, 0, 'table_status' );
-		if (function_exists('SIQOP_update_table_from_table_id')) {
-			SIQOP_update_table_from_table_id( str_replace( "status_table_", "", $table->meta_key ), array(
-				'end_time' 	=> wp_date('Y-m-d H:i:s'),
-				'siqo_table_status' 	=> 10,
-			) );
+	$freed     = 0;
+	$cancelled = 0;
+	$skipped   = array();
+
+	foreach ( $tables as $table ) {
+		$table_id = (int) $table->ID;
+
+		/* I tavoli con pagamenti parziali non si toccano. */
+		$paid = class_exists( 'SIQO_Table_Billing' ) ? (float) SIQO_Table_Billing::paid_total( $table_id ) : 0.0;
+		if ( $paid > 0 ) {
+			$skipped[] = $table->post_title;
+			continue;
 		}
+
+		/* Annulla gli ordini ancora aperti: il tavolo torna davvero libero. */
+		if ( class_exists( 'SIQO_Table_Billing' ) ) {
+			foreach ( SIQO_Table_Billing::table_orders( $table_id ) as $order_id ) {
+				$order = wc_get_order( $order_id );
+				if ( ! $order ) {
+					continue;
+				}
+				if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'completed' ), true ) ) {
+					continue;
+				}
+				$order->update_status( 'cancelled', __( 'Tavolo liberato manualmente.', 'studio-immens-quick-order' ) );
+				$cancelled++;
+			}
+		}
+
+		SIQO_update_meta( 'status_table_' . $table_id, 0, 'table_status' );
+		delete_post_meta( $table_id, '_siqo_cover_covers' );
+		delete_post_meta( $table_id, '_siqo_merged_into' );
+		delete_post_meta( $table_id, '_siqo_merged_at' );
+
+		if ( function_exists( 'SIQOP_update_table_from_table_id' ) ) {
+			SIQOP_update_table_from_table_id(
+				$table_id,
+				array(
+					'end_time'          => wp_date( 'Y-m-d H:i:s' ),
+					'siqo_table_status' => 10,
+				)
+			);
+		}
+		if ( class_exists( 'SIQO_Table_Sessions' ) ) {
+			SIQO_Table_Sessions::close( $table_id, 'closed' );
+		}
+		$freed++;
 	}
 
-   wp_send_json(array(
-		// 'post' => $_POST,
-		'tables' => $tables,
-	));
+	wp_send_json(
+		array(
+			'freed'     => $freed,
+			'cancelled' => $cancelled,
+			'skipped'   => $skipped,
+		)
+	);
 	die();
 
 }
@@ -6286,6 +6336,14 @@ JS
 							<?php esc_html_e( 'LIBERA', 'studio-immens-quick-order' ); ?>
 						</div>
 					</div>
+				</div>
+				<div class="siqo-ops-seats" data-siqo-ops-seats data-seats="0" data-table-id="">
+					<span class="siqo-ops-seats-label"><?php esc_html_e( 'Sedie del tavolo', 'studio-immens-quick-order' ); ?></span>
+					<span class="siqo-ops-seats-stepper">
+						<button type="button" class="siqo-ops-seats-btn" data-siqo-ops-seats-dec onclick="siqo_ops_seats_step(this,-1);" aria-label="<?php esc_attr_e( 'Riduci sedie', 'studio-immens-quick-order' ); ?>">&minus;</button>
+						<b data-siqo-ops-seats-value>0</b>
+						<button type="button" class="siqo-ops-seats-btn" data-siqo-ops-seats-inc onclick="siqo_ops_seats_step(this,1);" aria-label="<?php esc_attr_e( 'Aggiungi sedia', 'studio-immens-quick-order' ); ?>">+</button>
+					</span>
 				</div>
 			</section>
 
