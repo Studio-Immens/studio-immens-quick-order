@@ -4559,3 +4559,6 @@ msgstr "Ordine del tavolo non trovato."
 
 msgid "Nessun ordine attivo per questo tavolo."
 msgstr "Nessun ordine attivo per questo tavolo."
+
+msgid "Posti occupati"
+msgstr "Posti occupati"

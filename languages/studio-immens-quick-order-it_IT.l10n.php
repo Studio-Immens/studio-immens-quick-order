@@ -1345,5 +1345,6 @@ return array (
     'Il coperto non può scendere sotto l’importo già incassato.' => 'Il coperto non può scendere sotto l’importo già incassato.',
     'Ordine del tavolo non trovato.' => 'Ordine del tavolo non trovato.',
     'Nessun ordine attivo per questo tavolo.' => 'Nessun ordine attivo per questo tavolo.',
+    'Posti occupati' => 'Posti occupati',
   ),
 );

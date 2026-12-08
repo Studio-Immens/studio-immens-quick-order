@@ -210,6 +210,9 @@ class SIQO_Table_Billing {
 			}
 		}
 		$info['total'] = round( $info['total'], 2 );
+		if ( $info['covers'] <= 0 ) {
+			$info['price'] = (float) get_post_meta( $table_id, '_siqo_cover_price', true );
+		}
 		return $info;
 	}
 
@@ -273,6 +276,11 @@ class SIQO_Table_Billing {
 
 		$primary->calculate_totals();
 		$primary->save();
+
+		update_post_meta( $table_id, '_siqo_cover_covers', $covers );
+		if ( $covers > 0 ) {
+			update_post_meta( $table_id, '_siqo_cover_price', $price );
+		}
 
 		return self::cover_info( $table_id );
 	}
@@ -1102,6 +1110,8 @@ class SIQO_Table_Billing {
 		}
 
 		do_action( 'siqo_table_paid_ledger', $table_id, $orders );
+
+		delete_post_meta( $table_id, '_siqo_cover_covers' );
 
 		return true;
 	}

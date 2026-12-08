@@ -5109,6 +5109,7 @@ function SIQO_flash_tab_clear_table( $poste = '' ){
 
 	// do_action( 'SIQO_flash_tab_clear_table', $order_id );
 	SIQO_update_meta( 'status_table_'.$table_id, 0, 'table_status' );
+	delete_post_meta( $table_id, '_siqo_cover_covers' );
 	if (function_exists('SIQOP_update_table_from_table_id')) {
 		SIQOP_update_table_from_table_id( $table_id, array(
 			'end_time' 	=> wp_date('Y-m-d H:i:s'),
@@ -6546,10 +6547,11 @@ function SIQO_pay_this_order_tab(){
 					<span class="siqo-cover-editor-title"><?php esc_html_e( 'Coperto', 'studio-immens-quick-order' ); ?></span>
 					<span class="siqo-cover-editor-total" data-siqo-cover-total>—</span>
 				</div>
+				<div class="siqo-cover-seats" data-siqo-cover-seats role="group" aria-label="<?php esc_attr_e( 'Posti occupati', 'studio-immens-quick-order' ); ?>"></div>
 				<div class="siqo-cover-editor-row">
-					<label class="siqo-cover-field">
+					<label class="siqo-cover-field siqo-cover-field-manual" data-siqo-cover-manual hidden>
 						<span><?php esc_html_e( 'Persone', 'studio-immens-quick-order' ); ?></span>
-						<input type="number" min="0" step="1" value="0" data-siqo-cover-covers>
+						<input type="number" min="0" step="1" value="0" data-siqo-cover-covers-manual>
 					</label>
 					<label class="siqo-cover-field">
 						<span><?php esc_html_e( 'Prezzo a persona', 'studio-immens-quick-order' ); ?></span>
@@ -6559,6 +6561,7 @@ function SIQO_pay_this_order_tab(){
 						<?php esc_html_e( 'Applica', 'studio-immens-quick-order' ); ?>
 					</button>
 				</div>
+				<input type="hidden" data-siqo-cover-covers value="0">
 			</div>
 
 			<details class="siqo-pay-fold" data-siqo-pay-customer hidden>

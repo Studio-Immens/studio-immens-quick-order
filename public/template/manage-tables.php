@@ -301,6 +301,22 @@ function SIQO_manage_table( $embedded = false ){
                     <strong> <?php echo esc_attr($zona->name);?> </strong>
                 <?php } } ?>
                 <p class="fo_status_string"> <?php echo esc_attr($status_string);?> </p>
+                <?php
+                /*
+                 * Sedie del tavolo: numero reale configurato nella pianta.
+                 * Le sedie piene indicano i coperti applicati al conto, così
+                 * l'operatore vede a colpo d'occhio quanti posti sono occupati.
+                 */
+                $siqo_seats = (int) get_post_meta( $tavolo->ID, '_siqo_plan_seats', true );
+                if ( $siqo_seats > 0 ) :
+                    $siqo_cover_covers = (int) get_post_meta( $tavolo->ID, '_siqo_cover_covers', true );
+                    ?>
+                    <span class="fo_table_seats" title="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>" aria-label="<?php echo esc_attr( sprintf( _n( '%d sedia', '%d sedie', $siqo_seats, 'studio-immens-quick-order' ), $siqo_seats ) ); ?>">
+                        <?php for ( $siqo_seat = 1; $siqo_seat <= $siqo_seats; $siqo_seat++ ) : ?>
+                            <i<?php echo $siqo_seat <= $siqo_cover_covers ? ' class="is-filled"' : ''; ?>></i>
+                        <?php endfor; ?>
+                    </span>
+                <?php endif; ?>
                 <?php if ( $merged_group_label ) : ?>
                     <span class="fo_merged_group"><?php echo esc_html( $merged_group_label ); ?></span>
                 <?php endif; ?>
@@ -311,17 +327,6 @@ function SIQO_manage_table( $embedded = false ){
                 <?php $date = new DateTime($tavolo->last_update); ?>
 
                 <span class="fo_tab_abs_data" title="<?php esc_html_e( 'Ora e data dell\'ultima modifica', 'studio-immens-quick-order' );?>"><?php echo esc_attr(date_format($date, 'H:i:s d/m')); ?></span>
-                <?php
-                if ( '0' !== (string) $status && class_exists( 'SIQO_Table_Billing' ) ) :
-                    $siqo_card_total  = SIQO_Table_Billing::table_total( $tavolo->ID );
-                    $siqo_card_orders = count( SIQO_Table_Billing::table_orders( $tavolo->ID ) );
-                    if ( $siqo_card_total > 0 ) :
-                        ?>
-                        <span class="fo_table_card_total"><?php echo wp_kses_post( wc_price( $siqo_card_total ) ); ?> · <?php echo esc_html( sprintf( _n( '%d ordine', '%d ordini', $siqo_card_orders, 'studio-immens-quick-order' ), $siqo_card_orders ) ); ?></span>
-                        <?php
-                    endif;
-                endif;
-                ?>
             </div>
         <?php } ?>
         <span class="siqo-plan-anchor" hidden></span>

@@ -1082,7 +1082,7 @@ function siqo_table_cover_ajax() {
 		array(
 			'message' => __( 'Coperto aggiornato.', 'studio-immens-quick-order' ),
 			'cover'   => $result,
-			'state'   => SIQO_Table_Billing::state( $table_id ),
+			'state'   => SIQO_Pay_Editor::state( $table_id ),
 		)
 	);
 }

@@ -4571,3 +4571,6 @@ msgstr "Table order not found."
 
 msgid "Nessun ordine attivo per questo tavolo."
 msgstr "No active order for this table."
+
+msgid "Posti occupati"
+msgstr "Occupied seats"

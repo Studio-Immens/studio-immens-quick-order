@@ -130,6 +130,7 @@ class SIQO_Pay_Editor {
 			'paid'      => (float) $billing['paid'],
 			'remaining' => (float) $billing['remaining'],
 			'cover'     => SIQO_Table_Billing::cover_info( $table_id ),
+			'seats'     => (int) get_post_meta( $table_id, '_siqo_plan_seats', true ),
 			'closed'    => (bool) $billing['closed'],
 			'can_edit'  => ! $billing['closed'] && ! empty( $items ),
 		);

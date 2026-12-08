@@ -459,6 +459,28 @@ html.siqo-operator-mode #main .entry-content {
     background: currentColor;
 }
 
+#SIQO_Front_Content .fo_table_seats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin: 2px 0 0;
+}
+
+#SIQO_Front_Content .fo_table_seats i {
+    width: 8px;
+    height: 8px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.45;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+#SIQO_Front_Content .fo_table_seats i.is-filled {
+    background: currentColor;
+    opacity: 1;
+}
+
 #SIQO_Front_Content .fo_table_cell[fotable_status="1"] .fo_status_string {
     background: var(--siqo-red-soft);
     color: var(--siqo-terracotta-dark) !important;
@@ -6204,17 +6226,59 @@ body.siqo-story-open {
 }
 
 .FO_flash_tab_order_pay_container .siqo-cover-editor-row {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: end;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-seats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-seat {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1.5px solid var(--siqo-line);
+    border-radius: 50%;
+    background: #fff;
+    color: var(--siqo-espresso);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-seat.is-selected {
+    border-color: var(--siqo-terracotta);
+    background: var(--siqo-terracotta);
+    color: #fff;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-seat:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }
 
 .FO_flash_tab_order_pay_container .siqo-cover-field {
     display: grid;
     gap: 4px;
+    flex: 1 1 120px;
     font-size: 11px;
     color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-field[hidden],
+.FO_flash_tab_order_pay_container .siqo-cover-seats[hidden] {
+    display: none !important;
+}
+
+.FO_flash_tab_order_pay_container .siqo-cover-field-manual {
+    flex: 0 0 90px;
 }
 
 .FO_flash_tab_order_pay_container .siqo-cover-field input {
@@ -6284,11 +6348,11 @@ body.siqo-story-open {
 }
 
 @media (max-width: 640px) {
-    .FO_flash_tab_order_pay_container .siqo-cover-editor-row {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    .FO_flash_tab_order_pay_container .siqo-cover-field {
+        flex: 1 1 100%;
     }
     .FO_flash_tab_order_pay_container .siqo-cover-apply {
-        grid-column: 1 / -1;
+        flex: 1 1 100%;
     }
 }
 

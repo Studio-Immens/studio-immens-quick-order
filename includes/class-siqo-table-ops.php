@@ -92,7 +92,10 @@ class SIQO_Table_Ops {
 
 		if ( class_exists( 'SIQO_Table_Billing' ) ) {
 			SIQO_Table_Billing::move_payments( $source_id, $target_id );
+			$siqo_cover = SIQO_Table_Billing::cover_info( $target_id );
+			update_post_meta( $target_id, '_siqo_cover_covers', (int) $siqo_cover['covers'] );
 		}
+		delete_post_meta( $source_id, '_siqo_cover_covers' );
 
 		delete_post_meta( $target_id, '_siqo_merged_into' );
 
@@ -233,7 +236,10 @@ class SIQO_Table_Ops {
 
 		if ( class_exists( 'SIQO_Table_Billing' ) ) {
 			SIQO_Table_Billing::move_payments( $source_id, $target_id );
+			$siqo_cover = SIQO_Table_Billing::cover_info( $target_id );
+			update_post_meta( $target_id, '_siqo_cover_covers', (int) $siqo_cover['covers'] );
 		}
+		delete_post_meta( $source_id, '_siqo_cover_covers' );
 
 		/**
 		 * Tavoli uniti.
@@ -289,6 +295,7 @@ class SIQO_Table_Ops {
 		foreach ( $freed as $freed_id ) {
 			delete_post_meta( $freed_id, '_siqo_merged_into' );
 			delete_post_meta( $freed_id, '_siqo_merged_at' );
+			delete_post_meta( $freed_id, '_siqo_cover_covers' );
 
 			if ( function_exists( 'SIQO_update_meta' ) ) {
 				SIQO_update_meta( 'status_table_' . $freed_id, 0, 'table_status' );

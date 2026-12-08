@@ -1344,5 +1344,6 @@ return array (
     'Il coperto non può scendere sotto l’importo già incassato.' => 'The cover charge cannot drop below the amount already collected.',
     'Ordine del tavolo non trovato.' => 'Table order not found.',
     'Nessun ordine attivo per questo tavolo.' => 'No active order for this table.',
+    'Posti occupati' => 'Occupied seats',
   ),
 );

@@ -2876,6 +2876,24 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 		success: function (response) {
 			console.log(response);
 
+			/*
+			 * Se il server risponde con qualcosa che non e' un oggetto (output
+			 * inatteso, warning PHP, BOM, pagina di errore) non dobbiamo
+			 * lasciare il tavolo bloccato su "return false": lo rendiamo di
+			 * nuovo cliccabile e avvisiamo l'operatore.
+			 */
+			if ( ! response || 'object' !== typeof response ) {
+				var siqoFallbackTable = jQuery('input[name="table_ID"]').val();
+				jQuery('.fo_table_cell[fo_tableid="' + siqoFallbackTable + '"]')
+					.attr('onclick', 'SIQO_tab_Card_show(this)')
+					.find('.FOloadingTable').hide();
+				SIQO_alert('', 'Risposta non valida dal server. Ricarica la pagina e riprova.');
+				return;
+			}
+			if ( ! response.table_id ) {
+				response.table_id = jQuery('input[name="table_ID"]').val();
+			}
+
 			if (response && response.warning) {
 				siqo_pay_show_warning(response.warning);
 			}
@@ -2995,6 +3013,16 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			// Qualunque sia l'esito, il loader non deve restare acceso.
 			jQuery('.FOloadingCardPublic, .FOloadingCardPublicMain, .FOloadingMessage').stop(true, true).fadeOut(200);
 			jQuery('.fo_table_cell .FOloadingTable').hide();
+			/*
+			 * Rete di sicurezza: il tavolo inviato deve tornare cliccabile
+			 * anche se la risposta e' andata persa o non e' stata parsata.
+			 */
+			var siqoCompleteTable = jQuery('input[name="table_ID"]').val();
+			if (siqoCompleteTable) {
+				jQuery('.fo_table_cell[fo_tableid="' + siqoCompleteTable + '"]')
+					.attr('onclick', 'SIQO_tab_Card_show(this)')
+					.find('.FOloadingTable').hide();
+			}
 		}
 	});
 }
@@ -3480,13 +3508,41 @@ function siqo_pay_sync_cover( state ) {
 	if ( ! $editor.length || ! state ) {
 		return;
 	}
-	var cover = state.cover || {};
+	var cover  = state.cover || {};
 	var covers = parseInt( cover.covers, 10 ) || 0;
 	var price  = Number( cover.price ) || 0;
 	var total  = Number( cover.total ) || 0;
+	var seats  = parseInt( state.seats, 10 ) || 0;
 
-	$editor.find( '[data-siqo-cover-covers]' ).val( covers > 0 ? covers : '' );
-	$editor.find( '[data-siqo-cover-price]' ).val( covers > 0 ? siqo_pay_money( price ).replace( /\s*€\s*/, '' ) : '' );
+	$editor.attr( 'data-cover-applied', covers > 0 && total > 0 ? '1' : '0' );
+	$editor.find( '[data-siqo-cover-covers]' ).val( covers );
+	$editor.find( '[data-siqo-cover-covers-manual]' ).val( covers > 0 ? covers : '' );
+	$editor.find( '[data-siqo-cover-price]' ).val( price > 0 ? siqo_pay_money( price ).replace( /\s*€\s*/, '' ) : '' );
+
+	var $seats  = $editor.find( '[data-siqo-cover-seats]' );
+	var $manual = $editor.find( '[data-siqo-cover-manual]' );
+	if ( seats > 0 ) {
+		$manual.attr( 'hidden', 'hidden' );
+		$seats.removeAttr( 'hidden' );
+		if ( String( $seats.attr( 'data-seats' ) || '' ) !== String( seats ) ) {
+			$seats.attr( 'data-seats', seats ).empty();
+			for ( var i = 1; i <= seats; i++ ) {
+				jQuery( '<button type="button" class="siqo-cover-seat"></button>' )
+					.attr( 'data-siqo-cover-seat', i )
+					.attr( 'aria-label', i + ( i === 1 ? ' posto' : ' posti' ) )
+					.text( i )
+					.appendTo( $seats );
+			}
+		}
+	} else {
+		$seats.attr( 'hidden', 'hidden' ).empty();
+		$manual.removeAttr( 'hidden' );
+	}
+
+	$seats.find( '[data-siqo-cover-seat]' ).each(function () {
+		jQuery(this).toggleClass( 'is-selected', parseInt( jQuery(this).attr( 'data-siqo-cover-seat' ), 10 ) <= covers );
+	});
+
 	$editor.toggleClass( 'is-locked', ! state.can_edit );
 	$editor.find( 'input, button' ).prop( 'disabled', ! state.can_edit );
 
@@ -3515,14 +3571,26 @@ function siqo_pay_sync_cover( state ) {
  */
 function siqo_pay_update_cover_preview() {
 	var $editor = jQuery( '[data-siqo-cover-editor]' );
+	var $manual = $editor.find( '[data-siqo-cover-manual]' );
 	var covers  = parseInt( $editor.find( '[data-siqo-cover-covers]' ).val(), 10 ) || 0;
-	var price   = siqo_pay_parse_money( $editor.find( '[data-siqo-cover-price]' ).val() );
-	var $apply  = $editor.find( '[data-siqo-cover-apply]' );
-	$apply.prop( 'disabled', $editor.hasClass( 'is-locked' ) );
+
+	if ( ! $manual.attr( 'hidden' ) ) {
+		covers = parseInt( $manual.find( '[data-siqo-cover-covers-manual]' ).val(), 10 ) || 0;
+		$editor.find( '[data-siqo-cover-covers]' ).val( covers );
+	}
+
+	var price    = siqo_pay_parse_money( $editor.find( '[data-siqo-cover-price]' ).val() );
+	var $apply   = $editor.find( '[data-siqo-cover-apply]' );
+	var applied  = '1' === String( $editor.attr( 'data-cover-applied' ) || '0' );
+	var disabled = $editor.hasClass( 'is-locked' ) || ( covers > 0 && price <= 0 );
+	$apply.prop( 'disabled', disabled );
+
 	if ( covers > 0 && price > 0 ) {
 		$apply.text( 'Applica ' + siqo_pay_money( covers * price ) );
+	} else if ( 0 === covers && applied ) {
+		$apply.text( 'Rimuovi' );
 	} else {
-		$apply.text( covers === 0 ? 'Rimuovi' : 'Applica' );
+		$apply.text( 'Applica' );
 	}
 }
 
@@ -3535,8 +3603,13 @@ function siqo_pay_save_cover() {
 		return;
 	}
 	var $editor = jQuery( '[data-siqo-cover-editor]' );
+	var $manual = $editor.find( '[data-siqo-cover-manual]' );
 	var covers  = parseInt( $editor.find( '[data-siqo-cover-covers]' ).val(), 10 ) || 0;
 	var price   = siqo_pay_parse_money( $editor.find( '[data-siqo-cover-price]' ).val() );
+
+	if ( ! $manual.attr( 'hidden' ) ) {
+		covers = parseInt( $manual.find( '[data-siqo-cover-covers-manual]' ).val(), 10 ) || 0;
+	}
 
 	if ( covers > 0 && price <= 0 ) {
 		SIQO_alert( '', 'Inserisci il prezzo del coperto.' );
@@ -3547,7 +3620,6 @@ function siqo_pay_save_cover() {
 		if ( data.state ) {
 			siqo_pay_apply_state( data.state );
 		}
-		siqo_pay_refresh_state();
 	});
 }
 
@@ -3701,7 +3773,20 @@ function siqo_pay_bind_tools() {
 	}
 	$pay.data( 'siqoToolsBound', true );
 
-	$pay.on( 'input', '[data-siqo-cover-covers], [data-siqo-cover-price]', function () {
+	$pay.on( 'input', '[data-siqo-cover-covers-manual], [data-siqo-cover-price]', function () {
+		siqo_pay_update_cover_preview();
+	});
+	$pay.on( 'click', '[data-siqo-cover-seat]', function () {
+		var $seat   = jQuery(this);
+		var $editor = $seat.closest( '[data-siqo-cover-editor]' );
+		var seats   = parseInt( $seat.attr( 'data-siqo-cover-seat' ), 10 ) || 0;
+		var current = parseInt( $editor.find( '[data-siqo-cover-covers]' ).val(), 10 ) || 0;
+		var next    = current === seats ? seats - 1 : seats;
+
+		$editor.find( '[data-siqo-cover-covers]' ).val( next );
+		$editor.find( '[data-siqo-cover-seat]' ).each(function () {
+			jQuery(this).toggleClass( 'is-selected', parseInt( jQuery(this).attr( 'data-siqo-cover-seat' ), 10 ) <= next );
+		});
 		siqo_pay_update_cover_preview();
 	});
 	$pay.on( 'click', '[data-siqo-cover-apply]', function () {
