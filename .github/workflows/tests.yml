@@ -102,8 +102,9 @@ jobs:
             --exclude='wp' \
             "$GITHUB_WORKSPACE/" \
             "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order/"
-          wp plugin activate studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp"
-          wp plugin is-active studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp" || (wp plugin list --path="$GITHUB_WORKSPACE/wp"; exit 1)
+          wp plugin activate studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp" || true
+          wp eval 'require_once ABSPATH . "wp-admin/includes/plugin.php"; $r = activate_plugin( "studio-immens-quick-order/studio-immens-quick-order.php" ); if ( is_wp_error( $r ) ) { fwrite( STDERR, $r->get_error_message() . "\n" ); exit( 1 ); } echo "SIQO activated\n";' --path="$GITHUB_WORKSPACE/wp"
+          wp plugin is-active studio-immens-quick-order --path="$GITHUB_WORKSPACE/wp" || (ls -la "$GITHUB_WORKSPACE/wp/wp-content/plugins/studio-immens-quick-order" | head; wp plugin list --path="$GITHUB_WORKSPACE/wp"; exit 1)
 
           wp option update permalink_structure '/%postname%/' --path="$GITHUB_WORKSPACE/wp"
           wp option update woocommerce_currency EUR --path="$GITHUB_WORKSPACE/wp"
