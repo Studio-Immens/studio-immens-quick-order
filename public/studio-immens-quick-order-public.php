@@ -6289,6 +6289,25 @@ JS
 				</div>
 			</section>
 
+			<section class="siqo-ops-section" data-siqo-ops-cover hidden>
+				<h3><?php esc_html_e( 'Coperti', 'studio-immens-quick-order' ); ?></h3>
+				<p class="fo_pay_hint"><?php esc_html_e( 'Tocca le sedie occupate e applica il coperto.', 'studio-immens-quick-order' ); ?></p>
+				<div class="siqo-ops-cover-seats" data-siqo-ops-cover-seats role="group" aria-label="<?php esc_attr_e( 'Posti occupati', 'studio-immens-quick-order' ); ?>"></div>
+				<label class="siqo-ops-cover-manual" data-siqo-ops-cover-manual hidden>
+					<span><?php esc_html_e( 'Persone', 'studio-immens-quick-order' ); ?></span>
+					<input type="number" min="0" step="1" value="0" data-siqo-ops-cover-manual-input>
+				</label>
+				<div class="siqo-ops-cover-row">
+					<label class="siqo-ops-cover-price">
+						<span><?php esc_html_e( 'Prezzo a persona', 'studio-immens-quick-order' ); ?></span>
+						<input type="text" inputmode="decimal" placeholder="0,00" data-siqo-ops-cover-price>
+					</label>
+					<button type="button" class="fo_button_fix siqo-primary" data-siqo-ops-cover-apply><?php esc_html_e( 'Applica', 'studio-immens-quick-order' ); ?></button>
+				</div>
+				<input type="hidden" data-siqo-ops-cover-covers value="0">
+				<p class="siqo-ops-cover-status" data-siqo-ops-cover-status></p>
+			</section>
+
 			<?php echo wp_kses( siqo_table_ops_move_merge_html(), siqo_allowed_html() ); ?>
 
 			<section class="siqo-ops-section" data-siqo-ops-unmerge hidden data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_table_unmerge' ) ); ?>">
@@ -6548,6 +6567,7 @@ function SIQO_pay_this_order_tab(){
 					<span class="siqo-cover-editor-total" data-siqo-cover-total>—</span>
 				</div>
 				<div class="siqo-cover-seats" data-siqo-cover-seats role="group" aria-label="<?php esc_attr_e( 'Posti occupati', 'studio-immens-quick-order' ); ?>"></div>
+				<p class="siqo-cover-hint"><?php esc_html_e( 'Tocca le sedie occupate, poi applica.', 'studio-immens-quick-order' ); ?></p>
 				<div class="siqo-cover-editor-row">
 					<label class="siqo-cover-field siqo-cover-field-manual" data-siqo-cover-manual hidden>
 						<span><?php esc_html_e( 'Persone', 'studio-immens-quick-order' ); ?></span>

@@ -1346,5 +1346,7 @@ return array (
     'Ordine del tavolo non trovato.' => 'Ordine del tavolo non trovato.',
     'Nessun ordine attivo per questo tavolo.' => 'Nessun ordine attivo per questo tavolo.',
     'Posti occupati' => 'Posti occupati',
+    'Tocca le sedie occupate e applica il coperto.' => 'Tocca le sedie occupate e applica il coperto.',
+    'Tocca le sedie occupate, poi applica.' => 'Tocca le sedie occupate, poi applica.',
   ),
 );

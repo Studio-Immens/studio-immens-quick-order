@@ -4574,3 +4574,9 @@ msgstr "No active order for this table."
 
 msgid "Posti occupati"
 msgstr "Occupied seats"
+
+msgid "Tocca le sedie occupate e applica il coperto."
+msgstr "Tap the occupied seats and apply the cover charge."
+
+msgid "Tocca le sedie occupate, poi applica."
+msgstr "Tap the occupied seats, then apply."

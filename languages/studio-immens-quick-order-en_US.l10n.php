@@ -1345,5 +1345,7 @@ return array (
     'Ordine del tavolo non trovato.' => 'Table order not found.',
     'Nessun ordine attivo per questo tavolo.' => 'No active order for this table.',
     'Posti occupati' => 'Occupied seats',
+    'Tocca le sedie occupate e applica il coperto.' => 'Tap the occupied seats and apply the cover charge.',
+    'Tocca le sedie occupate, poi applica.' => 'Tap the occupied seats, then apply.',
   ),
 );

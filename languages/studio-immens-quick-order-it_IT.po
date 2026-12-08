@@ -4562,3 +4562,9 @@ msgstr "Nessun ordine attivo per questo tavolo."
 
 msgid "Posti occupati"
 msgstr "Posti occupati"
+
+msgid "Tocca le sedie occupate e applica il coperto."
+msgstr "Tocca le sedie occupate e applica il coperto."
+
+msgid "Tocca le sedie occupate, poi applica."
+msgstr "Tocca le sedie occupate, poi applica."

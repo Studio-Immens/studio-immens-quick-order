@@ -2265,6 +2265,18 @@ function SIQO_tab_Card_show( target ){
 			.addClass('fo_tab_prod_story');
 	}
 
+	/*
+	 * Tavolo libero: lo storico non deve comparire.
+	 * Le righe restano nel DOM per gli altri tavoli, ma qui vengono nascoste
+	 * e la colonna mostra un messaggio neutro.
+	 */
+	if ( '0' === String( jQuery(target).attr('fotable_status') ) ) {
+		jQuery('.fo_story[fotableid="' + tavoloScelto + '"], .fo_order_table_story[fotableid="' + tavoloScelto + '"]').hide();
+		jQuery('.fo_column_story').addClass('is-free-table');
+	} else {
+		jQuery('.fo_column_story').removeClass('is-free-table');
+	}
+
 	jQuery('input[name="table_name_cpt"]').val( jQuery(target).attr('fotable') );
 	jQuery('input[name="table_ID"]').val( jQuery(target).attr('fo_tableid') );
 
@@ -2402,6 +2414,10 @@ function SIQO_table_ops_open( button ) {
 	var $history = $drawer.find( '[data-siqo-ops-history]' ).empty();
 	var rows = 0;
 	var historyTotal = 0;
+	var tableStatus = String( $card.attr( 'fotable_status' ) || '0' );
+	if ( '0' === tableStatus ) {
+		$history.append( '<p class="siqo-ops-empty">Tavolo libero: nessuno storico da mostrare.</p>' );
+	} else {
 	jQuery( '.fo_order_table_story[fotableid="' + tableId + '"]' ).each(function () {
 		var orderId = jQuery(this).attr( 'fo_order_id' );
 		if ( ! orderId ) {
@@ -2435,9 +2451,9 @@ function SIQO_table_ops_open( button ) {
 		$block.append( $button ).append( $items );
 		$history.append( $block );
 	});
-	if ( ! rows ) {
+	if ( '0' !== tableStatus && ! rows ) {
 		$history.append( '<p class="siqo-ops-empty">Nessun ordine registrato per questo tavolo.</p>' );
-	} else {
+	} else if ( '0' !== tableStatus ) {
 		var metaParts = [];
 		if ( statusLabel ) {
 			metaParts.push( statusLabel );
@@ -2446,6 +2462,9 @@ function SIQO_table_ops_open( button ) {
 		metaParts.push( siqo_pay_money( historyTotal ) );
 		$drawer.find( '[data-siqo-ops-meta]' ).text( metaParts.join( ' · ' ) );
 	}
+	}
+
+	siqo_ops_cover_load( tableId, tableStatus );
 
 	$drawer.removeAttr( 'hidden' ).addClass( 'is-open' );
 	jQuery( 'body' ).addClass( 'siqo-ops-open' );
@@ -2461,6 +2480,159 @@ function SIQO_table_ops_close() {
 	$drawer.removeClass( 'is-open' ).attr( 'hidden', 'hidden' );
 	jQuery( 'body' ).removeClass( 'siqo-ops-open' );
 }
+
+/**
+ * Carica il controllo coperti nel drawer Operazioni.
+ *
+ * @param {string} tableId ID tavolo.
+ * @param {string} tableStatus Stato della card (0 = libero).
+ */
+function siqo_ops_cover_load( tableId, tableStatus ) {
+	var $section = jQuery( '[data-siqo-table-ops] [data-siqo-ops-cover]' );
+	if ( ! $section.length ) {
+		return;
+	}
+	if ( '0' === String( tableStatus ) ) {
+		$section.attr( 'hidden', 'hidden' );
+		return;
+	}
+	$section.removeAttr( 'hidden' );
+	siqo_pay_request( 'siqo_pay_state', { table_id: tableId }, function ( data ) {
+		if ( data && data.state ) {
+			siqo_ops_cover_render( data.state );
+		}
+	});
+}
+
+/**
+ * Disegna sedie, prezzo e stato del coperto nel drawer.
+ */
+function siqo_ops_cover_render( state ) {
+	var $section = jQuery( '[data-siqo-table-ops] [data-siqo-ops-cover]' );
+	if ( ! $section.length || ! state ) {
+		return;
+	}
+	var cover  = state.cover || {};
+	var covers = parseInt( cover.covers, 10 ) || 0;
+	var price  = Number( cover.price ) || 0;
+	var total  = Number( cover.total ) || 0;
+	var seats  = parseInt( state.seats, 10 ) || 0;
+
+	$section.data( 'coverState', state );
+	$section.find( '[data-siqo-ops-cover-covers]' ).val( covers );
+	$section.find( '[data-siqo-ops-cover-price]' ).val( price > 0 ? siqo_pay_money( price ).replace( /\s*€\s*/, '' ) : '' );
+
+	var $seats  = $section.find( '[data-siqo-ops-cover-seats]' );
+	var $manual = $section.find( '[data-siqo-ops-cover-manual]' );
+	if ( seats > 0 ) {
+		$manual.attr( 'hidden', 'hidden' );
+		$seats.removeAttr( 'hidden' ).empty();
+		for ( var i = 1; i <= seats; i++ ) {
+			jQuery( '<button type="button" class="siqo-ops-cover-seat"></button>' )
+				.attr( 'data-siqo-ops-cover-seat', i )
+				.attr( 'aria-label', i + ( i === 1 ? ' posto' : ' posti' ) )
+				.text( i )
+				.appendTo( $seats );
+		}
+	} else {
+		$seats.attr( 'hidden', 'hidden' ).empty();
+		$manual.removeAttr( 'hidden' ).find( '[data-siqo-ops-cover-manual-input]' ).val( covers > 0 ? covers : '' );
+	}
+
+	$seats.find( '[data-siqo-ops-cover-seat]' ).each(function () {
+		jQuery(this).toggleClass( 'is-selected', parseInt( jQuery(this).attr( 'data-siqo-ops-cover-seat' ), 10 ) <= covers );
+	});
+
+	$section.attr( 'data-cover-applied', covers > 0 && total > 0 ? '1' : '0' );
+	siqo_ops_cover_preview();
+}
+
+/**
+ * Anteprima e testo del pulsante Applica nel drawer.
+ */
+function siqo_ops_cover_preview() {
+	var $section = jQuery( '[data-siqo-table-ops] [data-siqo-ops-cover]' );
+	var $manual  = $section.find( '[data-siqo-ops-cover-manual]' );
+	var covers   = parseInt( $section.find( '[data-siqo-ops-cover-covers]' ).val(), 10 ) || 0;
+
+	if ( ! $manual.attr( 'hidden' ) ) {
+		covers = parseInt( $manual.find( '[data-siqo-ops-cover-manual-input]' ).val(), 10 ) || 0;
+		$section.find( '[data-siqo-ops-cover-covers]' ).val( covers );
+	}
+
+	var price   = siqo_pay_parse_money( $section.find( '[data-siqo-ops-cover-price]' ).val() );
+	var applied = '1' === String( $section.attr( 'data-cover-applied' ) || '0' );
+	var $apply  = $section.find( '[data-siqo-ops-cover-apply]' );
+
+	if ( covers > 0 && price > 0 ) {
+		$apply.text( 'Applica ' + siqo_pay_money( covers * price ) );
+	} else if ( 0 === covers && applied ) {
+		$apply.text( 'Rimuovi' );
+	} else {
+		$apply.text( 'Applica' );
+	}
+
+	var status = '';
+	if ( covers > 0 ) {
+		status = covers + ( 1 === covers ? ' coperto' : ' coperti' );
+		var total = covers * price;
+		if ( total > 0 ) {
+			status += ' · ' + siqo_pay_money( total );
+		}
+	} else {
+		status = 'Nessun coperto applicato';
+	}
+	$section.find( '[data-siqo-ops-cover-status]' ).text( status );
+}
+
+/**
+ * Salva i coperti dal drawer Operazioni.
+ */
+function siqo_ops_cover_apply() {
+	var $section = jQuery( '[data-siqo-table-ops] [data-siqo-ops-cover]' );
+	var state    = $section.data( 'coverState' ) || {};
+	var $manual  = $section.find( '[data-siqo-ops-cover-manual]' );
+	var covers   = parseInt( $section.find( '[data-siqo-ops-cover-covers]' ).val(), 10 ) || 0;
+	var price    = siqo_pay_parse_money( $section.find( '[data-siqo-ops-cover-price]' ).val() );
+
+	if ( ! $manual.attr( 'hidden' ) ) {
+		covers = parseInt( $manual.find( '[data-siqo-ops-cover-manual-input]' ).val(), 10 ) || 0;
+	}
+	if ( covers > 0 && price <= 0 ) {
+		SIQO_alert( '', 'Inserisci il prezzo del coperto.' );
+		return;
+	}
+
+	var tableId = state.table_id || jQuery( 'input[name="table_ID"]' ).val() || '';
+	siqo_pay_request( 'siqo_table_cover', { table_id: tableId, covers: covers, price: price }, function ( data ) {
+		if ( data && data.state ) {
+			siqo_ops_cover_render( data.state );
+			siqo_pay_apply_state( data.state );
+		}
+	});
+}
+
+jQuery(function () {
+	jQuery( document ).on( 'click', '[data-siqo-ops-cover-seat]', function () {
+		var $seat   = jQuery(this);
+		var $section = $seat.closest( '[data-siqo-ops-cover]' );
+		var seats   = parseInt( $seat.attr( 'data-siqo-ops-cover-seat' ), 10 ) || 0;
+		var current = parseInt( $section.find( '[data-siqo-ops-cover-covers]' ).val(), 10 ) || 0;
+		var next    = current === seats ? seats - 1 : seats;
+
+		$section.find( '[data-siqo-ops-cover-covers]' ).val( next );
+		$section.find( '[data-siqo-ops-cover-seat]' ).each(function () {
+			jQuery(this).toggleClass( 'is-selected', parseInt( jQuery(this).attr( 'data-siqo-ops-cover-seat' ), 10 ) <= next );
+		});
+		siqo_ops_cover_preview();
+	});
+	jQuery( document ).on( 'input', '[data-siqo-ops-cover-price], [data-siqo-ops-cover-manual-input]', function () {
+		siqo_ops_cover_preview();
+	});
+	jQuery( document ).on( 'click', '[data-siqo-ops-cover-apply]', function () {
+		siqo_ops_cover_apply();
+	});
+});
 
 /**
  * Righe prodotto di un ordine dello storico, lette dal DOM del pannello.
