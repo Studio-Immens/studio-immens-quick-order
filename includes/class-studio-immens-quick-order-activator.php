@@ -34,6 +34,9 @@ class SIQO_Activator {
 		if ( class_exists( 'SIQO_Meta_DB' ) ) {
 			SIQO_Meta_DB::create_meta_table();
 		}
+		if ( class_exists( 'SIQO_Audit' ) ) {
+			SIQO_Audit::maybe_install();
+		}
 
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			set_transient( 'siqo_woocommerce_missing', 1, 60 );

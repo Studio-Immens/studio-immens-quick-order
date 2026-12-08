@@ -5108,6 +5108,7 @@ function SIQO_flash_tab_clear_table( $poste = '' ){
 	}
 
 	// do_action( 'SIQO_flash_tab_clear_table', $order_id );
+	$siqo_released = class_exists( 'SIQO_Table_Billing' ) ? SIQO_Table_Billing::release_table_orders( $table_id ) : array();
 	SIQO_update_meta( 'status_table_'.$table_id, 0, 'table_status' );
 	delete_post_meta( $table_id, '_siqo_cover_covers' );
 	if (function_exists('SIQOP_update_table_from_table_id')) {
@@ -5119,6 +5120,7 @@ function SIQO_flash_tab_clear_table( $poste = '' ){
 	if (!SIQOcheck($poste) && !is_array($poste) ) {
 	    wp_send_json(array(
 			'table_id' => $table_id,
+			'released' => count( $siqo_released ),
 		));
 		die();
 	}
@@ -5142,9 +5144,9 @@ function SIQO_flash_tab_clear_all_tables(){
 		)
 	);
 
-	$freed     = 0;
-	$cancelled = 0;
-	$skipped   = array();
+	$freed    = 0;
+	$archived = 0;
+	$skipped  = array();
 
 	foreach ( $tables as $table ) {
 		$table_id = (int) $table->ID;
@@ -5156,20 +5158,9 @@ function SIQO_flash_tab_clear_all_tables(){
 			continue;
 		}
 
-		/* Annulla gli ordini ancora aperti: il tavolo torna davvero libero. */
+		/* Archivia gli ordini aperti: restano nello storico, non nel conto. */
 		if ( class_exists( 'SIQO_Table_Billing' ) ) {
-			foreach ( SIQO_Table_Billing::table_orders( $table_id ) as $order_id ) {
-				$order = wc_get_order( $order_id );
-				if ( ! $order ) {
-					continue;
-				}
-				if ( in_array( (string) $order->get_status(), array( 'cancelled', 'refunded', 'completed' ), true ) ) {
-					continue;
-				}
-				$order->set_status( 'cancelled', __( 'Tavolo liberato manualmente.', 'studio-immens-quick-order' ) );
-				$order->save();
-				$cancelled++;
-			}
+			$archived += count( SIQO_Table_Billing::release_table_orders( $table_id ) );
 		}
 
 		SIQO_update_meta( 'status_table_' . $table_id, 0, 'table_status' );
@@ -5194,9 +5185,9 @@ function SIQO_flash_tab_clear_all_tables(){
 
 	wp_send_json(
 		array(
-			'freed'     => $freed,
-			'cancelled' => $cancelled,
-			'skipped'   => $skipped,
+			'freed'    => $freed,
+			'archived' => $archived,
+			'skipped'  => $skipped,
 		)
 	);
 	die();
@@ -5724,7 +5715,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 							$story = ( $data_table != null ) ? json_decode( $data_table->orders ) : array();
 							foreach ((array)$story as $story_v) {
 								$order = wc_get_order( absint( $story_v ) );
-								if ( ! $order ) { continue; }
+								if ( ! $order || $order->get_meta( '_siqo_released_from_table' ) ) { continue; }
 								$history_dt = $order->get_date_created();
 								if ( ! $history_dt ) {
 									$history_dt = $order->get_date_paid();
@@ -5748,7 +5739,7 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 							foreach ((array)$story as $story_v) {
 								$f_i = 200000;
 								$order = wc_get_order( absint( $story_v ) );
-								if ( ! $order ) { continue; }
+								if ( ! $order || $order->get_meta( '_siqo_released_from_table' ) ) { continue; }
 								$items = $order->get_items();
 								$meta_data = SIQO_get_all_order_meta( $order->get_id() );
 								$meta_array = SIQO_extract_meta_object( $meta_data );

@@ -4595,3 +4595,6 @@ msgstr "Numero di colonne della griglia"
 
 msgid "Tavolo liberato manualmente."
 msgstr "Tavolo liberato manualmente."
+
+msgid "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."
+msgstr "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."

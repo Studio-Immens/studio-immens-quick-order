@@ -4607,3 +4607,6 @@ msgstr "Number of grid columns"
 
 msgid "Tavolo liberato manualmente."
 msgstr "Table freed manually."
+
+msgid "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."
+msgstr "Table %s freed manually: order archived, no longer active on the bill."

@@ -1357,5 +1357,6 @@ return array (
     'Colonne' => 'Colonne',
     'Numero di colonne della griglia' => 'Numero di colonne della griglia',
     'Tavolo liberato manualmente.' => 'Tavolo liberato manualmente.',
+    'Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto.' => 'Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto.',
   ),
 );

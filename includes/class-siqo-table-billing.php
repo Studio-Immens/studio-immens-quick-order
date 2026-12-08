@@ -90,8 +90,17 @@ class SIQO_Table_Billing {
 				'limit'      => -1,
 				'return'     => 'ids',
 				'status'     => array( 'pending', 'processing', 'on-hold' ),
-				'meta_key'   => 'Table_cpt',
-				'meta_value' => $title,
+				'meta_query' => array(
+					'relation' => 'AND',
+					array(
+						'key'   => 'Table_cpt',
+						'value' => $title,
+					),
+					array(
+						'key'     => '_siqo_released_from_table',
+						'compare' => 'NOT EXISTS',
+					),
+				),
 			)
 		);
 		$ids = array_values( array_unique( array_filter( array_map( 'absint', (array) $ids ) ) ) );
@@ -104,11 +113,83 @@ class SIQO_Table_Billing {
 		if ( $row ) {
 			$legacy = json_decode( (string) $row->orders, true );
 			if ( is_array( $legacy ) ) {
-				return array_values( array_unique( array_filter( array_map( 'absint', $legacy ) ) ) );
+				$legacy = array_values( array_unique( array_filter( array_map( 'absint', $legacy ) ) ) );
+				$out    = array();
+				foreach ( $legacy as $order_id ) {
+					if ( ! self::order_is_released( $order_id ) ) {
+						$out[] = $order_id;
+					}
+				}
+				return $out;
 			}
 		}
 
 		return array();
+	}
+
+	/**
+	 * L'ordine è stato staccato dal tavolo con "Libera"?
+	 *
+	 * @param int $order_id ID ordine.
+	 * @return bool
+	 */
+	public static function order_is_released( $order_id ) {
+		$order = wc_get_order( absint( $order_id ) );
+		return $order ? (bool) $order->get_meta( '_siqo_released_from_table' ) : false;
+	}
+
+	/**
+	 * Archivia gli ordini aperti di un tavolo senza cancellarli.
+	 *
+	 * "Libera tavolo" non deve cancellare vendite o storico: toglie gli
+	 * ordini dal conto attivo, li marca come archiviati e scrive una nota.
+	 *
+	 * @param int $table_id ID tavolo.
+	 * @return int[] ID ordini archiviati.
+	 */
+	public static function release_table_orders( $table_id ) {
+		$table_id = absint( $table_id );
+		if ( $table_id <= 0 ) {
+			return array();
+		}
+
+		$orders     = self::table_orders( $table_id );
+		$released   = array();
+		$table_name = get_the_title( $table_id );
+
+		foreach ( $orders as $order_id ) {
+			$order = wc_get_order( $order_id );
+			if ( ! $order || $order->get_meta( '_siqo_released_from_table' ) ) {
+				continue;
+			}
+
+			$order->update_meta_data( '_siqo_released_from_table', $table_id );
+			$order->update_meta_data( '_siqo_released_at', current_time( 'mysql' ) );
+			$order->update_meta_data( '_siqo_released_by', get_current_user_id() );
+			$order->add_order_note(
+				sprintf(
+					/* translators: %s: table name. */
+					__( 'Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto.', 'studio-immens-quick-order' ),
+					$table_name
+				)
+			);
+			$order->save();
+			$released[] = (int) $order_id;
+		}
+
+		if ( ! empty( $released ) && class_exists( 'SIQO_Audit' ) ) {
+			SIQO_Audit::log(
+				'table_orders_archived',
+				'table',
+				$table_id,
+				array(
+					'orders' => $released,
+					'count'  => count( $released ),
+				)
+			);
+		}
+
+		return $released;
 	}
 
 	/**

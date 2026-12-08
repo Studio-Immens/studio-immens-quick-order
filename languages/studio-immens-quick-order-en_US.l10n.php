@@ -1356,5 +1356,6 @@ return array (
     'Colonne' => 'Columns',
     'Numero di colonne della griglia' => 'Number of grid columns',
     'Tavolo liberato manualmente.' => 'Table freed manually.',
+    'Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto.' => 'Table %s freed manually: order archived, no longer active on the bill.',
   ),
 );

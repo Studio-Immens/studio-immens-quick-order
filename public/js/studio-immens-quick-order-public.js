@@ -3026,7 +3026,7 @@ function siqo_clear_all_tables( def_confirm = false ){
 	if ( def_confirm == false ) {
 		SIQO_confirm(
 			'siqo_clear_all_tables(true)',
-			'Liberare tutti i tavoli? Gli ordini aperti verranno annullati. I tavoli con pagamenti parziali saranno saltati.'
+			'Liberare tutti i tavoli? Gli ordini aperti verranno archiviati (restano nello storico, non nel conto). I tavoli con pagamenti parziali saranno saltati.'
 		);
 		return false;
 	}
@@ -3062,8 +3062,8 @@ function siqo_clear_all_tables( def_confirm = false ){
 			jQuery('.FOloadingTable').hide();
 
 			var message = 'Tavoli liberati: ' + ( response && response.freed ? response.freed : 0 ) + '.';
-			if ( response && response.cancelled ) {
-				message += ' Ordini annullati: ' + response.cancelled + '.';
+			if ( response && response.archived ) {
+				message += ' Ordini archiviati: ' + response.archived + '.';
 			}
 			if ( response && response.skipped && response.skipped.length ) {
 				message += ' Saltati per pagamenti parziali: ' + response.skipped.join(', ') + '.';
