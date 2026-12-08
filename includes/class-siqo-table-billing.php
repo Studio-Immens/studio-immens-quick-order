@@ -116,9 +116,11 @@ class SIQO_Table_Billing {
 				$legacy = array_values( array_unique( array_filter( array_map( 'absint', $legacy ) ) ) );
 				$out    = array();
 				foreach ( $legacy as $order_id ) {
-					if ( ! self::order_is_released( $order_id ) ) {
-						$out[] = $order_id;
+					$order = wc_get_order( $order_id );
+					if ( ! $order || $order->get_meta( '_siqo_released_from_table' ) ) {
+						continue;
 					}
+					$out[] = $order_id;
 				}
 				return $out;
 			}
