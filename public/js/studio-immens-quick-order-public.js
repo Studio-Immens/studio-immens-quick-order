@@ -2682,13 +2682,6 @@ function siqo_table_seats_step( button, delta ) {
 }
 
 jQuery(function () {
-	jQuery( document ).on( 'click', '[data-siqo-seats-edit] [data-siqo-seats-dec], [data-siqo-seats-edit] [data-siqo-seats-inc]', function ( event ) {
-		event.preventDefault();
-		event.stopPropagation();
-		var $button = jQuery(this);
-		var delta   = $button.is( '[data-siqo-seats-inc]' ) ? 1 : -1;
-		siqo_table_seats_step( $button, delta );
-	});
 	jQuery( document ).on( 'click', '[data-siqo-ops-cover-seat]', function () {
 		var $seat   = jQuery(this);
 		var $section = $seat.closest( '[data-siqo-ops-cover]' );

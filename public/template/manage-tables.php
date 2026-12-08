@@ -321,9 +321,9 @@ function SIQO_manage_table( $embedded = false ){
                         </span>
                     <?php endif; ?>
                     <span class="fo_table_seat_stepper" data-siqo-seats-edit="<?php echo esc_attr( $tavolo->ID ); ?>" data-seats="<?php echo esc_attr( $siqo_seats ); ?>" title="<?php esc_attr_e( 'Sedie del tavolo', 'studio-immens-quick-order' ); ?>">
-                        <button type="button" data-siqo-seats-dec onclick="event.stopPropagation();" aria-label="<?php esc_attr_e( 'Riduci sedie', 'studio-immens-quick-order' ); ?>">&minus;</button>
+                        <button type="button" data-siqo-seats-dec onclick="event.stopPropagation();siqo_table_seats_step(this,-1);" aria-label="<?php esc_attr_e( 'Riduci sedie', 'studio-immens-quick-order' ); ?>">&minus;</button>
                         <b data-siqo-seats-value><?php echo esc_html( $siqo_seats ); ?></b>
-                        <button type="button" data-siqo-seats-inc onclick="event.stopPropagation();" aria-label="<?php esc_attr_e( 'Aggiungi sedia', 'studio-immens-quick-order' ); ?>">+</button>
+                        <button type="button" data-siqo-seats-inc onclick="event.stopPropagation();siqo_table_seats_step(this,1);" aria-label="<?php esc_attr_e( 'Aggiungi sedia', 'studio-immens-quick-order' ); ?>">+</button>
                     </span>
                 </div>
                 <?php if ( $merged_group_label ) : ?>
