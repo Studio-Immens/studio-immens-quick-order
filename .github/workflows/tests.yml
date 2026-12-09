@@ -171,20 +171,6 @@ jobs:
           wp rewrite flush --path="$GITHUB_WORKSPACE/wp"
           wp eval-file tests/e2e/seed.php --path="$GITHUB_WORKSPACE/wp"
 
-      - name: Start WordPress
-        run: |
-          set -e
-          setsid wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 < /dev/null &
-          for i in $(seq 1 60); do
-            if curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
-              echo "WordPress ready"
-              exit 0
-            fi
-            sleep 2
-          done
-          cat /tmp/wp-server.log
-          exit 1
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -202,13 +188,18 @@ jobs:
           E2E_USER: admin
           E2E_PASS: password
         run: |
-          if ! curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
-            setsid wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 < /dev/null &
-            for i in $(seq 1 30); do
-              curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php" && break
-              sleep 2
-            done
-          fi
+          set -e
+          wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"; then
+              echo "WordPress ready"
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"
           npx playwright test -c tests/e2e/playwright.config.js
 
       - name: Upload artifacts on failure
