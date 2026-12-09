@@ -1932,6 +1932,7 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 					<time><?php echo esc_html( $time ); ?></time>
 				<?php endif; ?>
 				<?php echo wp_kses( siqo_render_author_badge( $order ), siqo_allowed_html() ); ?>
+				<?php do_action( 'siqo_station_order_meta', $order ); ?>
 			</div>
 			<?php if ( $station_total > 0 ) : ?>
 				<span class="siqo-station-badge siqo-station-badge--<?php echo esc_attr( $derived_stage ); ?>">
@@ -1993,6 +1994,8 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+
+		<?php do_action( 'siqo_station_order_delivery', $order ); ?>
 
 		<?php if ( 'pending' === $order->get_meta( '_siqo_approval' ) ) : ?>
 			<div class="siqo-order-approval"
