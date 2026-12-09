@@ -4598,3 +4598,54 @@ msgstr "Tavolo liberato manualmente."
 
 msgid "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."
 msgstr "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."
+
+msgid "Nuovo delivery"
+msgstr "Nuovo delivery"
+
+msgid "Crea un ordine delivery o asporto"
+msgstr "Crea un ordine delivery o asporto"
+
+msgid "Ordine delivery"
+msgstr "Ordine delivery"
+
+msgid "Scegli articoli dal catalogo, poi compila i dati e avvia."
+msgstr "Scegli articoli dal catalogo, poi compila i dati e avvia."
+
+msgid "Tipo"
+msgstr "Tipo"
+
+msgid "Canale"
+msgstr "Canale"
+
+msgid "Cliente"
+msgstr "Cliente"
+
+msgid "Telefono"
+msgstr "Telefono"
+
+msgid "Indirizzo"
+msgstr "Indirizzo"
+
+msgid "Orario richiesto"
+msgstr "Orario richiesto"
+
+msgid "Costo consegna (€)"
+msgstr "Costo consegna (€)"
+
+msgid "Note"
+msgstr "Note"
+
+msgid "Consegna"
+msgstr "Consegna"
+
+msgid "Asporto"
+msgstr "Asporto"
+
+msgid "Interno"
+msgstr "Interno"
+
+msgid "Altro"
+msgstr "Altro"
+
+msgid "Ordine delivery creato dalla sala."
+msgstr "Ordine delivery creato dalla sala."

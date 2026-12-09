@@ -4415,6 +4415,22 @@ function SIQO_flash_tab_order_ajax( $poste = '', $clear = false, $verified = fal
 		wp_send_json_error( array( 'message' => __( 'Accesso negato.', 'studio-immens-quick-order' ) ), 403 );
 	}
 
+	$siqo_delivery_mode = isset( $_POST['siqo_order_mode'] ) && 'delivery' === sanitize_key( wp_unslash( $_POST['siqo_order_mode'] ) );
+	$siqo_delivery      = array();
+	if ( $siqo_delivery_mode && isset( $_POST['siqo_delivery'] ) && is_array( $_POST['siqo_delivery'] ) ) {
+		$raw_delivery  = wp_unslash( $_POST['siqo_delivery'] );
+		$siqo_delivery = array(
+			'type'      => isset( $raw_delivery['type'] ) && 'pickup' === sanitize_key( $raw_delivery['type'] ) ? 'pickup' : 'delivery',
+			'channel'   => isset( $raw_delivery['channel'] ) ? sanitize_key( $raw_delivery['channel'] ) : 'interno',
+			'name'      => isset( $raw_delivery['name'] ) ? sanitize_text_field( $raw_delivery['name'] ) : '',
+			'phone'     => isset( $raw_delivery['phone'] ) ? sanitize_text_field( $raw_delivery['phone'] ) : '',
+			'address'   => isset( $raw_delivery['address'] ) ? sanitize_text_field( $raw_delivery['address'] ) : '',
+			'scheduled' => isset( $raw_delivery['scheduled'] ) ? sanitize_text_field( $raw_delivery['scheduled'] ) : '',
+			'fee'       => isset( $raw_delivery['fee'] ) ? (float) str_replace( ',', '.', (string) $raw_delivery['fee'] ) : 0.0,
+			'notes'     => isset( $raw_delivery['notes'] ) ? sanitize_textarea_field( $raw_delivery['notes'] ) : '',
+		);
+	}
+
 	$requested_table_id = isset( $_POST['table_id'] ) ? absint( wp_unslash( $_POST['table_id'] ) ) : 0;
 	if ( $verified && $requested_table_id && 'siqo_tables' !== get_post_type( $requested_table_id ) ) {
 		wp_send_json_error( array( 'message' => __( 'Tavolo non valido.', 'studio-immens-quick-order' ) ), 400 );
@@ -4771,7 +4787,44 @@ if (isset($_POST['foserialmap'])) {
 		$order->update_meta_data( 'table_surname', sanitize_text_field(wp_unslash($_POST['table_surname'])) );
 	}
 
-	$order->update_meta_data( 'delivery_type', 'table' );
+	if ( $siqo_delivery_mode ) {
+		$order->update_meta_data( 'delivery_type', $siqo_delivery['type'] );
+		$order->delete_meta_data( 'Table_cpt' );
+		$order->update_meta_data( '_siqo_channel', $siqo_delivery['channel'] );
+		$order->update_meta_data( '_siqo_delivery_stage', 'new' );
+		$order->update_meta_data( '_siqo_delivery_phone', $siqo_delivery['phone'] );
+		$order->update_meta_data( '_siqo_delivery_address', $siqo_delivery['address'] );
+		$order->update_meta_data( '_siqo_delivery_notes', $siqo_delivery['notes'] );
+		if ( '' !== $siqo_delivery['scheduled'] ) {
+			$order->update_meta_data( '_siqo_delivery_scheduled', $siqo_delivery['scheduled'] );
+		}
+		$order->set_address(
+			array(
+				'first_name' => $siqo_delivery['name'],
+				'last_name'  => '',
+				'phone'      => $siqo_delivery['phone'],
+				'address_1'  => $siqo_delivery['address'],
+			),
+			'billing'
+		);
+		$order->set_address(
+			array(
+				'first_name' => $siqo_delivery['name'],
+				'last_name'  => '',
+				'address_1'  => $siqo_delivery['address'],
+			),
+			'shipping'
+		);
+		if ( $siqo_delivery['fee'] > 0 ) {
+			$delivery_fee = new WC_Order_Item_Fee();
+			$delivery_fee->set_name( __( 'Consegna', 'studio-immens-quick-order' ) );
+			$delivery_fee->set_total( $siqo_delivery['fee'] );
+			$order->add_item( $delivery_fee );
+		}
+		$order->add_order_note( __( 'Ordine delivery creato dalla sala.', 'studio-immens-quick-order' ) );
+	} else {
+		$order->update_meta_data( 'delivery_type', 'table' );
+	}
 
 	$order->set_payment_method('cod');
 	$order->set_created_via( $created_via );
@@ -4965,7 +5018,7 @@ if ( $verified && '' !== $table_id && function_exists('SIQOP_get_table_by_table_
 
 $table_total = (float)$table_total + (float)$order->get_total();
 
-	if ( '' !== $table_id ) {
+	if ( ! $siqo_delivery_mode && '' !== $table_id ) {
 		SIQO_update_meta( 'status_table_'.$table_id, 1, 'table_status' );
 		if ( function_exists('SIQOP_update_table_from_table_id') ) {
 			SIQOP_update_table_from_table_id( $table_id, array(
@@ -4978,7 +5031,7 @@ $table_total = (float)$table_total + (float)$order->get_total();
 		}
 	}
 
-	if ($clear && '' !== $table_id) {
+	if ( $clear && ! $siqo_delivery_mode && '' !== $table_id ) {
 		/*
 		 * Ripartizione dell'incasso e interruttore fiscale.
 		 *
@@ -5047,6 +5100,7 @@ if ( function_exists( 'siqo_payment_warning' ) ) {
 			// 'time_exec' => $time,
 			// 'post' => $_POST,
 			'table_id' => $table_id,
+			'delivery' => $siqo_delivery_mode,
 			'order_id'=> wp_json_encode($order_id),
 			'order_date' => $order->get_date_created() ? wp_date( 'd/m/Y H:i', $order->get_date_created()->getTimestamp() ) : '',
 			'order_total'=> (string)$order->get_total(),
@@ -5058,6 +5112,7 @@ if ( function_exists( 'siqo_payment_warning' ) ) {
 	} else {
 		wp_send_json(array(
 			'table_id' => $table_id,
+			'delivery' => $siqo_delivery_mode,
 			'order_id'=> wp_json_encode($order_id),
 			'order_date' => $order->get_date_created() ? wp_date( 'd/m/Y H:i', $order->get_date_created()->getTimestamp() ) : '',
 			'order_total'=> (string)$order->get_total(),
@@ -5683,6 +5738,48 @@ function SIQO_flash_tab_order( $tavoli = array() ){
 			<?php } ?>
 			<div class="fo_button Advanced_Card_Close_float" onclick="SIQO_tab_Card_hide()" style="margin-left:auto!important;">
 				<?php esc_html_e('CHIUDI','studio-immens-quick-order');?>
+			</div>
+		</div>
+
+		<div class="siqo-delivery-order-bar" data-siqo-delivery-bar hidden>
+			<div class="siqo-delivery-order-head">
+				<strong><?php esc_html_e( 'Ordine delivery', 'studio-immens-quick-order' ); ?></strong>
+				<span><?php esc_html_e( 'Scegli articoli dal catalogo, poi compila i dati e avvia.', 'studio-immens-quick-order' ); ?></span>
+			</div>
+			<div class="siqo-delivery-order-grid">
+				<label><?php esc_html_e( 'Tipo', 'studio-immens-quick-order' ); ?>
+					<select data-siqo-delivery-type>
+						<option value="delivery"><?php esc_html_e( 'Consegna', 'studio-immens-quick-order' ); ?></option>
+						<option value="pickup"><?php esc_html_e( 'Asporto', 'studio-immens-quick-order' ); ?></option>
+					</select>
+				</label>
+				<label><?php esc_html_e( 'Canale', 'studio-immens-quick-order' ); ?>
+					<select data-siqo-delivery-channel>
+						<option value="interno"><?php esc_html_e( 'Interno', 'studio-immens-quick-order' ); ?></option>
+						<option value="glovo">Glovo</option>
+						<option value="deliveroo">Deliveroo</option>
+						<option value="just-eat">Just Eat</option>
+						<option value="altro"><?php esc_html_e( 'Altro', 'studio-immens-quick-order' ); ?></option>
+					</select>
+				</label>
+				<label><?php esc_html_e( 'Cliente', 'studio-immens-quick-order' ); ?>
+					<input type="text" data-siqo-delivery-name autocomplete="name">
+				</label>
+				<label><?php esc_html_e( 'Telefono', 'studio-immens-quick-order' ); ?>
+					<input type="tel" data-siqo-delivery-phone autocomplete="tel">
+				</label>
+				<label class="siqo-delivery-address-field"><?php esc_html_e( 'Indirizzo', 'studio-immens-quick-order' ); ?>
+					<input type="text" data-siqo-delivery-address autocomplete="street-address">
+				</label>
+				<label><?php esc_html_e( 'Orario richiesto', 'studio-immens-quick-order' ); ?>
+					<input type="datetime-local" data-siqo-delivery-scheduled>
+				</label>
+				<label><?php esc_html_e( 'Costo consegna (€)', 'studio-immens-quick-order' ); ?>
+					<input type="number" min="0" step="0.01" value="0" data-siqo-delivery-fee>
+				</label>
+				<label class="siqo-delivery-notes-field"><?php esc_html_e( 'Note', 'studio-immens-quick-order' ); ?>
+					<input type="text" data-siqo-delivery-notes>
+				</label>
 			</div>
 		</div>
 

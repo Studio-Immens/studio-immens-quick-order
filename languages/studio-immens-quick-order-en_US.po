@@ -4610,3 +4610,54 @@ msgstr "Table freed manually."
 
 msgid "Tavolo %s liberato manualmente: ordine archiviato, non è più attivo sul conto."
 msgstr "Table %s freed manually: order archived, no longer active on the bill."
+
+msgid "Nuovo delivery"
+msgstr "New delivery"
+
+msgid "Crea un ordine delivery o asporto"
+msgstr "Create a delivery or takeaway order"
+
+msgid "Ordine delivery"
+msgstr "Delivery order"
+
+msgid "Scegli articoli dal catalogo, poi compila i dati e avvia."
+msgstr "Pick items from the catalog, fill in the details and start."
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Canale"
+msgstr "Channel"
+
+msgid "Cliente"
+msgstr "Customer"
+
+msgid "Telefono"
+msgstr "Phone"
+
+msgid "Indirizzo"
+msgstr "Address"
+
+msgid "Orario richiesto"
+msgstr "Requested time"
+
+msgid "Costo consegna (€)"
+msgstr "Delivery fee (€)"
+
+msgid "Note"
+msgstr "Notes"
+
+msgid "Consegna"
+msgstr "Delivery"
+
+msgid "Asporto"
+msgstr "Takeaway"
+
+msgid "Interno"
+msgstr "Internal"
+
+msgid "Altro"
+msgstr "Other"
+
+msgid "Ordine delivery creato dalla sala."
+msgstr "Delivery order created from the dining room."

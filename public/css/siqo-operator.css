@@ -7104,3 +7104,99 @@ body.siqo-story-open {
 
 
 
+
+/* Nuovo delivery dalla pagina Sala. */
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-new-delivery {
+    border-color: rgba(47, 138, 37, 0.35);
+    background: rgba(47, 138, 37, 0.08);
+    color: #1e6b12;
+}
+
+#SIQO_Front_Content .siqo-plan-toolbar .siqo-plan-new-delivery:hover {
+    border-color: #1e6b12;
+    background: #1e6b12;
+    color: #fff;
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-bar {
+    display: grid;
+    gap: 10px;
+    margin: 10px 16px 0;
+    padding: 12px 14px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-bar[hidden] {
+    display: none !important;
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-head strong {
+    font-size: 13px;
+    color: var(--siqo-espresso);
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-head span {
+    font-size: 11px;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-grid label {
+    display: grid;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--siqo-muted);
+}
+
+.FO_flash_tab_order_container .siqo-delivery-order-grid input,
+.FO_flash_tab_order_container .siqo-delivery-order-grid select {
+    min-height: 36px;
+    padding: 6px 8px;
+    border: 1px solid var(--siqo-line);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--siqo-espresso);
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.FO_flash_tab_order_container .siqo-delivery-address-field,
+.FO_flash_tab_order_container .siqo-delivery-notes-field {
+    grid-column: span 2;
+}
+
+@media (max-width: 700px) {
+    .FO_flash_tab_order_container .siqo-delivery-address-field,
+    .FO_flash_tab_order_container .siqo-delivery-notes-field {
+        grid-column: span 1;
+    }
+}
+
+.FO_flash_tab_order_container.siqo-delivery-mode .fo_clear_table_button,
+.FO_flash_tab_order_container.siqo-delivery-mode .fo_pay_table_button,
+.FO_flash_tab_order_container.siqo-delivery-mode .fo_session_button {
+    display: none !important;
+}
+
+.FO_flash_tab_order_container.siqo-delivery-mode .fo_column_story {
+    display: none !important;
+}
+

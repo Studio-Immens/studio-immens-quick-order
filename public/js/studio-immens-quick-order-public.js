@@ -2202,7 +2202,41 @@ jQuery('.fo_column_riepilogo .fo_tab_prod_special[foprodid="'+text+index+'"]').c
 
 
 
+/**
+ * Apre il pannello ordine in modalità delivery/asporto, senza tavolo.
+ */
+function SIQO_delivery_order_open() {
+	var fake = jQuery( '<div></div>' ).attr({
+		fotable: 'Delivery',
+		fo_tableid: '0',
+		fotable_status: '1',
+		'data-session-active': '0',
+		'data-table-name': 'Delivery'
+	});
+	jQuery( 'body' ).append( fake );
+
+	SIQO_tab_Card_show( fake[0] );
+	fake.remove();
+
+	window.siqoOrderMode = 'delivery';
+	jQuery( '.FO_flash_tab_order_container' ).addClass( 'siqo-delivery-mode' );
+	jQuery( '[data-siqo-delivery-bar]' ).removeAttr( 'hidden' );
+	jQuery( '.fo_tab_table_name' ).text( 'Delivery' );
+
+	/* Il carrello della modalità delivery parte vuoto. */
+	jQuery( '.fo_column_riepilogo .fo_tab_prod' ).remove();
+	jQuery( '.fo_tab_prod_index' ).text( 1 );
+	jQuery( '.fo_tab_prod_ghost_draft_index' ).text( 1 );
+	jQuery( '.fo_list_final_order' ).empty();
+	if ( typeof SIQO_calc_totals === 'function' ) {
+		SIQO_calc_totals();
+	}
+}
+
 function SIQO_tab_Card_show( target ){
+	window.siqoOrderMode = 'table';
+	jQuery('.FO_flash_tab_order_container').removeClass('siqo-delivery-mode');
+	jQuery('[data-siqo-delivery-bar]').attr('hidden', 'hidden');
 	jQuery('.fo_tab_show').show();
 	SIQO_capture_theme_chrome();
 	SIQO_toggle_header_footer();
@@ -2916,6 +2950,9 @@ function SIQO_tab_toggle_session( button ){
 }
 function SIQO_tab_Card_hide(){
 	jQuery('.fo_tab_show').hide();
+	window.siqoOrderMode = 'table';
+	jQuery('.FO_flash_tab_order_container').removeClass('siqo-delivery-mode');
+	jQuery('[data-siqo-delivery-bar]').attr('hidden', 'hidden');
 	SIQO_restore_theme_chrome();
 }
 
@@ -3101,6 +3138,20 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 	}
 	var table = jQuery(input);
 	var item;
+	var siqo_is_delivery = window.siqoOrderMode === 'delivery';
+	var siqo_delivery_snapshot = null;
+	if ( siqo_is_delivery ) {
+		siqo_delivery_snapshot = {
+			type: jQuery( '[data-siqo-delivery-type]' ).val() || 'delivery',
+			channel: jQuery( '[data-siqo-delivery-channel]' ).val() || 'interno',
+			name: jQuery( '[data-siqo-delivery-name]' ).val() || '',
+			phone: jQuery( '[data-siqo-delivery-phone]' ).val() || '',
+			address: jQuery( '[data-siqo-delivery-address]' ).val() || '',
+			scheduled: jQuery( '[data-siqo-delivery-scheduled]' ).val() || '',
+			fee: jQuery( '[data-siqo-delivery-fee]' ).val() || '0',
+			notes: jQuery( '[data-siqo-delivery-notes]' ).val() || ''
+		};
+	}
 	var foserial = jQuery(table).find('input, textarea').serializeArray();
 	/*
 	 * I coupon vanno letti SUBITO, prima di chiudere i pannelli.
@@ -3166,16 +3217,20 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 		}
 	}
 
+	var siqo_delivery_payload = siqo_delivery_snapshot;
+
 	jQuery.ajax({
 		type: 'POST',
 		url: ( typeof siqo_move_ajax_url === 'function' ? siqo_move_ajax_url( siqo_ajax_view_orders_vars.ajaxurl ) : siqo_ajax_view_orders_vars.ajaxurl ),
 		data: jQuery.extend({
 			action: action,
 			nonce: siqo_ajax_view_orders_vars.nonce,
-			table_name_cpt: jQuery('input[name="table_name_cpt"]').val(),
+			table_name_cpt: siqo_is_delivery ? '' : jQuery('input[name="table_name_cpt"]').val(),
 			order_note: jQuery('textarea[name="order_note"]').val(),
-			table_id: jQuery('input[name="table_ID"]').val(),
+			table_id: siqo_is_delivery ? 0 : jQuery('input[name="table_ID"]').val(),
 			table_total: jQuery('input[name="table_total"]').val(),
+			siqo_order_mode: siqo_is_delivery ? 'delivery' : 'table',
+			siqo_delivery: siqo_delivery_payload,
 
 			user_id: jQuery('input[name="user_ID"]').val(),
 			// customer_id: jQuery('input[name="customer_ID"]').val(),
@@ -3209,6 +3264,14 @@ function SIQO_order_tab_ajax(input = '.fo_column_riepilogo', action = 'SIQO_flas
 			}
 			if ( ! response.table_id ) {
 				response.table_id = jQuery('input[name="table_ID"]').val();
+			}
+
+			if ( siqo_is_delivery ) {
+				var deliveryId = String( response.order_id || '' ).replace( /"/g, '' );
+				SIQO_alert( '', 'Ordine delivery #' + deliveryId + ' creato. Lo trovi nella board Delivery.' );
+				var deliveryUrl = jQuery( 'a[href*="view=delivery"]' ).first().attr( 'href' ) || '/gestione/?view=delivery';
+				window.location.href = deliveryUrl;
+				return;
 			}
 
 			if (response && response.warning) {
@@ -6290,3 +6353,4 @@ document.addEventListener('click', function (event) {
         }
     });
 });
+
