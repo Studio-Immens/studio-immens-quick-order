@@ -152,7 +152,9 @@ function SIQO_manage_table( $embedded = false ){
             <button type="button" class="siqo-plan-manage" data-plan-manage aria-expanded="false" aria-controls="siqo-plan-manager"><?php esc_html_e( 'Gestisci', 'studio-immens-quick-order' ); ?></button>
             <button type="button" data-plan-reload title="<?php esc_attr_e( 'Ricarica disposizione', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Ricarica', 'studio-immens-quick-order' ); ?></button>
             <button type="button" class="siqo-plan-free-all" onclick="siqo_clear_all_tables()" title="<?php esc_attr_e( 'Libera tutti i tavoli', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Libera tutti', 'studio-immens-quick-order' ); ?></button>
-            <button type="button" class="siqo-plan-new-delivery" onclick="SIQO_delivery_order_open()" title="<?php esc_attr_e( 'Crea un ordine delivery o asporto', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Nuovo delivery', 'studio-immens-quick-order' ); ?></button>
+            <?php if ( class_exists( 'SIQO_Delivery' ) ) : ?>
+                <button type="button" class="siqo-plan-new-delivery" onclick="SIQO_delivery_order_open()" title="<?php esc_attr_e( 'Crea un ordine delivery o asporto', 'studio-immens-quick-order' ); ?>"><?php esc_html_e( 'Nuovo delivery', 'studio-immens-quick-order' ); ?></button>
+            <?php endif; ?>
             <label class="siqo-plan-cols">
                 <span><?php esc_html_e( 'Colonne', 'studio-immens-quick-order' ); ?></span>
                 <select data-plan-cols aria-label="<?php esc_attr_e( 'Numero di colonne della griglia', 'studio-immens-quick-order' ); ?>">
