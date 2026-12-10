@@ -1610,3 +1610,33 @@
         gap: 10px !important;
     }
 }
+
+/* Filtro canale in Riepilogo ordini */
+.siqo-station-channel-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+}
+
+.siqo-station-channel-filter button {
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.siqo-station-channel-filter button.is-active {
+    background: #fff;
+    border-color: #fff;
+    color: #1c1714;
+}
+
+#siqo-station-orders[data-channel-filter="delivery"] .siqo-station-order[data-channel="table"],
+#siqo-station-orders[data-channel-filter="table"] .siqo-station-order[data-channel="delivery"] {
+    display: none !important;
+}

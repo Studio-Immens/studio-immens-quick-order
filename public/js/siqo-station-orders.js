@@ -33,6 +33,41 @@
     var timerMinutesLabel = root.getAttribute('data-timer-minutes') || 'minuti trascorsi';
     var timerInterval = null;
 
+    var channelFilter = root.querySelector('[data-station-channel-filter]');
+    function setChannelFilter(value) {
+        if (value !== 'table' && value !== 'delivery') {
+            value = 'all';
+        }
+        root.setAttribute('data-channel-filter', value);
+        if (channelFilter) {
+            Array.prototype.forEach.call(channelFilter.querySelectorAll('[data-channel-filter]'), function (button) {
+                button.classList.toggle('is-active', button.getAttribute('data-channel-filter') === value);
+            });
+        }
+        if (window.history && window.history.replaceState) {
+            var url = new URL(window.location.href);
+            if (value === 'all') {
+                url.searchParams.delete('channel');
+            } else {
+                url.searchParams.set('channel', value);
+            }
+            window.history.replaceState({}, '', url.toString());
+        }
+    }
+    if (channelFilter) {
+        channelFilter.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-channel-filter]');
+            if (!button) {
+                return;
+            }
+            setChannelFilter(button.getAttribute('data-channel-filter'));
+        });
+        var initialChannel = new URLSearchParams(window.location.search).get('channel');
+        if (initialChannel === 'table' || initialChannel === 'delivery') {
+            setChannelFilter(initialChannel);
+        }
+    }
+
     function formatTimer(minutes) {
         if (minutes < 60) {
             return minutes + '′';

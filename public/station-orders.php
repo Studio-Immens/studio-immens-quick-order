@@ -529,6 +529,7 @@ function siqo_station_orders_render( $embedded = false ) {
 		data-ajax-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
 		data-nonce="<?php echo esc_attr( wp_create_nonce( 'siqo_station_orders' ) ); ?>"
 		data-active-station="<?php echo esc_attr( $station ); ?>"
+		data-channel-filter="all"
 		data-total-orders="<?php echo esc_attr( isset( $counts['__all'] ) ? $counts['__all'] : 0 ); ?>"
 		data-server-now="<?php echo esc_attr( time() ); ?>"
 		data-timer-minute="<?php echo esc_attr__( 'minuto trascorso', 'studio-immens-quick-order' ); ?>"
@@ -587,6 +588,12 @@ function siqo_station_orders_render( $embedded = false ) {
 		<nav class="siqo-station-tabs" role="tablist" aria-label="<?php esc_attr_e( 'Filtra per punto di preparazione', 'studio-immens-quick-order' ); ?>">
 			<?php echo wp_kses( siqo_station_render_tabs( $station, $counts ), siqo_allowed_html() ); ?>
 		</nav>
+
+		<div class="siqo-station-channel-filter" data-station-channel-filter role="group" aria-label="<?php esc_attr_e( 'Filtra per canale', 'studio-immens-quick-order' ); ?>">
+			<button type="button" class="is-active" data-channel-filter="all"><?php esc_html_e( 'Tutti', 'studio-immens-quick-order' ); ?></button>
+			<button type="button" data-channel-filter="table"><?php esc_html_e( 'Tavoli', 'studio-immens-quick-order' ); ?></button>
+			<button type="button" data-channel-filter="delivery"><?php esc_html_e( 'Delivery', 'studio-immens-quick-order' ); ?></button>
+		</div>
 
 		<div id="siqo-station-list" class="siqo-station-list" aria-live="polite" aria-busy="false">
 			<?php echo wp_kses( siqo_station_render_list( $data, $station ), siqo_allowed_html() ); ?>
@@ -1920,8 +1927,9 @@ function siqo_station_render_order_card( $order, $items, $station ) {
 	$station_total = count( $order_stations );
 
 	ob_start();
+	$siqo_card_delivery = in_array( (string) $order->get_meta( 'delivery_type' ), array( 'pickup', 'delivery' ), true );
 	?>
-	<article class="siqo-station-order siqo-station-order--<?php echo esc_attr( $derived_stage ); ?>">
+	<article class="siqo-station-order siqo-station-order--<?php echo esc_attr( $derived_stage ); ?>" data-channel="<?php echo $siqo_card_delivery ? 'delivery' : 'table'; ?>" data-delivery-type="<?php echo esc_attr( (string) $order->get_meta( 'delivery_type' ) ); ?>">
 		<header class="siqo-station-order-head">
 			<div class="siqo-station-order-id">#<?php echo esc_html( $order_id ); ?></div>
 			<div class="siqo-station-order-meta">

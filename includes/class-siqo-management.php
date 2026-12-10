@@ -20,6 +20,7 @@ class SIQO_Management {
 		add_action( 'admin_init', array( __CLASS__, 'handle_settings_save' ) );
 		add_action( 'admin_init', array( __CLASS__, 'redirect_legacy_pages' ) );
 		add_action( 'template_redirect', array( __CLASS__, 'redirect_standalone_tables' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'redirect_delivery_view' ) );
 		add_action( 'admin_post_siqo_create_pages', array( __CLASS__, 'handle_create_pages' ) );
 		add_action( 'wp_ajax_siqo_management_dashboard', array( __CLASS__, 'ajax_dashboard' ) );
 		add_action( 'wp_ajax_siqo_save_table_layout', array( __CLASS__, 'ajax_save_table_layout' ) );
@@ -219,6 +220,23 @@ class SIQO_Management {
 	public static function get_brand_css() {
 		$brand = self::get_brand();
 		return ':root{--siqo-brand:' . esc_attr( $brand['primary'] ) . ';--siqo-accent:' . esc_attr( $brand['accent'] ) . ';}';
+	}
+
+	/**
+	 * La vecchia vista Delivery confluisce in Riepilogo ordini, filtro delivery.
+	 *
+	 * @return void
+	 */
+	public static function redirect_delivery_view() {
+		if ( is_admin() || wp_doing_ajax() || ! is_page( self::PAGE_SLUG ) ) {
+			return;
+		}
+		$view = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
+		if ( 'delivery' !== $view ) {
+			return;
+		}
+		wp_safe_redirect( self::page_url( array( 'view' => 'stations', 'channel' => 'delivery' ) ) );
+		exit;
 	}
 
 	public static function body_class( $classes ) {
@@ -769,7 +787,7 @@ JS;
 		}
 
 		$view  = isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : 'dashboard';
-		$views = array( 'dashboard', 'tables', 'stations', 'cashier', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal', 'delivery' );
+		$views = array( 'dashboard', 'tables', 'stations', 'cashier', 'account', 'inventory', 'products', 'printers', 'receipts', 'reservations', 'staff', 'reports', 'catering', 'users', 'discounts', 'fiscal' );
 		if ( ! in_array( $view, $views, true ) ) {
 			$view = 'dashboard';
 		}
@@ -786,7 +804,6 @@ JS;
 			'users'        => array( 'SIQO_Users', 'manage_users' ),
 			'discounts'    => array( 'SIQO_Discounts', 'manage_discounts' ),
 			'fiscal'       => array( 'SIQO_Fiscal', 'manage_settings' ),
-			'delivery'     => array( 'SIQO_Delivery', 'manage_tables' ),
 		);
 		/*
 		 * Moduli configurabili anche senza licenza Pro (D11): l'anagrafica
