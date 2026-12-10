@@ -599,6 +599,8 @@ function siqo_station_orders_render( $embedded = false ) {
 			<?php echo wp_kses( siqo_station_render_list( $data, $station ), siqo_allowed_html() ); ?>
 		</div>
 
+		<?php do_action( 'siqo_station_orders_after_list', $station ); ?>
+
 		<div class="siqo-order-details-modal" data-order-details-modal hidden>
 			<div class="siqo-order-details-backdrop" data-order-details-close></div>
 			<div class="siqo-order-details-dialog" role="dialog" aria-modal="true" aria-labelledby="siqo-order-details-title">
