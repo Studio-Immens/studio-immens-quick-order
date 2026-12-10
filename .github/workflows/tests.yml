@@ -189,7 +189,7 @@ jobs:
           E2E_PASS: password
         run: |
           set -e
-          wp server --host=127.0.0.1 --port=8080 --path="$GITHUB_WORKSPACE/wp" > /tmp/wp-server.log 2>&1 &
+          php -S 127.0.0.1:8080 -t "$GITHUB_WORKSPACE/wp" "$GITHUB_WORKSPACE/tests/e2e/router.php" > /tmp/wp-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
@@ -200,7 +200,7 @@ jobs:
             sleep 2
           done
           curl -fsS -o /dev/null "http://127.0.0.1:8080/wp-login.php"
-          npx playwright test -c tests/e2e/playwright.config.js
+          npx playwright test -c tests/e2e/playwright.config.js || { echo '--- server log ---'; cat /tmp/wp-server.log; exit 1; }
 
       - name: Upload artifacts on failure
         if: failure()
